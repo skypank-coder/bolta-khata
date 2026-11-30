@@ -10,6 +10,8 @@
 ![API keys](https://img.shields.io/badge/API%20keys-none-1D2766?style=for-the-badge)
 ![Run](https://img.shields.io/badge/docker%20compose%20up-port%203000-E0A100?style=for-the-badge)
 
+### ▶ Try it live: **[bolta-khata.onrender.com](https://bolta-khata.onrender.com)**
+
 *India Runs on Voice* (Scaler × Wispr Flow) · Theme: **Livelihoods and small business**
 
 <img src="docs/screens/website.jpg" width="900" alt="The Bolta Khata website in Hindi: the headline, a meeting playing live in the hero with the member's words highlighted, the one-click trial button and key numbers">
@@ -25,11 +27,15 @@
 
 ## For reviewers: the 60-second path
 
+**Nothing to install:** open **https://bolta-khata.onrender.com** in **Chrome or Edge** and allow the microphone. (Free hosting: if nobody has visited for a while, the first load can take up to a minute.)
+
+**Or run it yourself:**
+
 ```bash
 docker compose up --build
 ```
 
-1. Open **http://localhost:3000** in **Chrome or Edge** and allow the microphone.
+1. Open the live link, or **http://localhost:3000** if you ran it yourself.
 2. **Sakhi Didi**, an animated guide, greets you and walks through the page aloud. Choose **EN** (top right) for English.
 3. Press **▶ Try it in one click** (*एक क्लिक में आज़माइए*). No number, no form: a guest account and a saved group of 12 members with 14 months of history are created on the server, and the meeting opens with Sakhi's tour.
 4. Press the mic once and say **"meeting shuru karo"**, then **"main Meena hoon"**, **"haazri poori"**, **"main Meena, sau rupaye bachat"**, **"sahi hai"**. Every step also has a tap-to-say button under *Now say*, so it works without a mic too.

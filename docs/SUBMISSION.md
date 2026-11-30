@@ -9,7 +9,7 @@
 | 1 · Code on GitHub | https://github.com/skypank-coder/bolta-khata |
 | 2 · YouTube demo | Your unlisted YouTube link (3 minutes or less; script in `docs/DEMO_SCRIPT.md`) |
 | 3 · Pitch deck (PDF) | `docs/Bolta-Khata-Pitch-Deck.pdf` (16 pages, under 1 MB) |
-| 4 · Live link (optional) | Leave empty unless you deploy it; never a reason to fail |
+| 4 · Live link (optional) | https://bolta-khata.onrender.com |
 
 **Before you submit:** keep the GitHub repo public and the YouTube video public or unlisted **until 2 Dec**, because the team will test every link. Tick the four checkboxes only after checking each one.
 

@@ -1,0 +1,13 @@
+# The free Render plan sleeps after 15 idle minutes. Visiting the health check
+# every few minutes keeps the live link fast for anyone who opens it.
+name: Keep the live site awake
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS --retry 3 --retry-delay 20 --max-time 90 https://bolta-khata.onrender.com/api/health
