@@ -10,7 +10,7 @@
 ![API keys](https://img.shields.io/badge/API%20keys-none-1D2766?style=for-the-badge)
 ![Run](https://img.shields.io/badge/docker%20compose%20up-port%203000-E0A100?style=for-the-badge)
 
-### ▶ Try it live: **[bolta-khata.onrender.com](https://bolta-khata.onrender.com)**
+### ▶ Try it live: **[bolta-khata.onrender.com](https://bolta-khata.onrender.com)** · 🎬 [3-minute demo video](https://youtu.be/O0-KN264s1s)
 
 *India Runs on Voice* (Scaler × Wispr Flow) · Theme: **Livelihoods and small business**
 
