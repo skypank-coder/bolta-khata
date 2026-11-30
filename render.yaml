@@ -1,0 +1,12 @@
+# One-click hosting on Render (free plan): New → Blueprint → pick this repo.
+# The free plan sleeps after 15 idle minutes and its disk is not kept across restarts;
+# the offline demo and one-click trial work regardless. Add a disk on a paid plan to keep accounts.
+services:
+  - type: web
+    name: bolta-khata
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: COOKIE_SECURE
+        value: "1"
