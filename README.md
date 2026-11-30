@@ -104,7 +104,7 @@ The meeting already happens out loud. **Bolta Khata makes the record happen out 
 
 ### Working product (25%)
 - **A full product, not a mock-up:** website, mobile + PIN accounts, a groups dashboard, roles with join codes, offline-first cloud sync, guest trials. All in one container.
-- **158 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
+- **159 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
 - **Works without network:** the ledger lives on the phone (IndexedDB) and syncs when signal returns; installable as an app (PWA).
 - **Every spoken question also has a big button**, for noisy rooms and for judges without a mic.
 
@@ -182,7 +182,7 @@ This exact meeting is the built-in demo, and it runs through the real engine in 
 ## Proof it works: stress-tested, not demo-tested
 
 ```
- 158 tests · all passing · npm test
+ 159 tests · all passing · npm test
  ├─ 91,000  spoken Hindi amounts (10 → 99,999) parsed back exactly
  ├─  2,000  random amounts × 3 formats (₹, rs, Indian digit grouping)
  ├─    600  seeded random meetings × 45 noisy utterances each
@@ -276,7 +276,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 npm install
 npm run dev:api   # API + SQLite on :8787 (Node 22.18+ runs the TypeScript directly)
 npm run dev       # website on http://localhost:3000, /api proxied to :8787
-npm test          # 158 tests
+npm test          # 159 tests
 ```
 
 Production without Docker: `npm run build && npm start` serves everything on port 3000. All settings in [`.env.example`](.env.example) are optional.
