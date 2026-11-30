@@ -7,7 +7,7 @@
 | Theme | **Livelihoods and small business** |
 | State | The state where you are based |
 | 1 · Code on GitHub | https://github.com/skypank-coder/bolta-khata |
-| 2 · YouTube demo | https://youtu.be/O0-KN264s1s (unlisted, 2:58) |
+| 2 · YouTube demo | https://youtu.be/O0-KN264s1s (public, 2:58) |
 | 3 · Pitch deck (PDF) | `docs/Bolta-Khata-Pitch-Deck.pdf` (16 pages, under 1 MB) |
 | 4 · Live link (optional) | https://bolta-khata.onrender.com |
 
