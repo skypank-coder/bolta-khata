@@ -14,6 +14,7 @@ import { Petals } from './components/Petals';
 import { VoiceSettings } from './components/VoiceSettings';
 import { Labs } from './components/Labs';
 import { FaceCheck } from './components/FaceCheck';
+import { VoiceDebug, VoiceEnrol } from './components/VoiceEnrol';
 import { SakhiButton, Tour } from './components/Tour';
 import { MEETING_TOUR, markTourSeen, tourSeen } from './lib/tours';
 import type { Milestone } from './lib/coach';
@@ -181,7 +182,16 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
                 {!voiceOk && <p className="mt-2 text-sm text-haldi-light">{t.settings.voiceMissing}</p>}
               </fieldset>
               <VoiceSettings lang={lang} />
-              {!app.readOnly && <Labs lang={lang} group={app.storageKey} />}
+              {!app.readOnly && (
+                <Labs
+                  lang={lang}
+                  group={app.storageKey}
+                  extra={{
+                    voiceId: <VoiceEnrol lang={lang} group={app.storageKey} members={data.group.members} />,
+                    debug: <VoiceDebug lang={lang} decision={app.voiceDebug} members={data.group.members} />,
+                  }}
+                />
+              )}
               {!app.isDemo && app.joinCode && (
                 <div className="space-y-1 rounded-lg p-3 ring-1 ring-patra/25">
                   <p className="font-semibold">{gt.share}</p>

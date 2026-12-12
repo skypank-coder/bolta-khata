@@ -19,6 +19,8 @@ const T: Record<Lang, {
       { key: 'voiceReceipt', media: 'receipts', title: 'आवाज़ की रसीद', body: '"सही है" और "मंज़ूर" की आवाज़ एंट्री के साथ रखी जाती है। खाता पेज पर सुनी जा सकती है।', consent: 'समूह की सहमति: "सही है" और "मंज़ूर" बोलते समय कुछ सेकंड की आवाज़ इसी फ़ोन में रिकॉर्ड होगी। कहीं भेजी नहीं जाएगी। सब सदस्य राज़ी हैं?' },
       { key: 'passbook', title: 'मेरी पासबुक', body: 'हर सदस्य का अपना पन्ना: बचत, लोन, हाज़िरी और हाल की एंट्री, सिर्फ़ खाते से बना। यह क्रेडिट स्कोर नहीं है।' },
       { key: 'faceCheck', media: 'face', title: 'लोन से पहले चेहरे की जाँच', body: 'नेता के "मंज़ूर" के बाद कैमरा खुलता है। चेहरा मिलने और एक बार पलक झपकाने पर ही लोन लिखा जाता है। 2 बार न मिले तो नेता का PIN।', consent: 'नेता की सहमति ज़रूरी है: नेता के चेहरे का गणितीय निशान (फ़ोटो नहीं) सिर्फ़ इसी फ़ोन में रहेगा। चालू करें?' },
+      { key: 'voiceId', media: 'voices', title: 'आवाज़ से पहचान', body: 'नाम न बोला जाए तो आवाज़ से अंदाज़ा: "आवाज़ से लगा: मीना देवी"। ऐप हमेशा नाम पढ़कर "सही है" का इंतज़ार करता है; सिर्फ़ आवाज़ से कभी कुछ नहीं लिखता। साफ़ मिलान न हो तो पूछता है: आपका नाम?', consent: 'सदस्यों की सहमति: जिनकी आवाज़ जोड़ी जाएगी, उनकी आवाज़ का गणितीय निशान सिर्फ़ इसी फ़ोन में रहेगा। मीटिंग में हर वाक्य फ़ोन पर ही जाँचा जाएगा। आवाज़ का मॉडल (लगभग 100 MB) पहली बार इंटरनेट से आएगा। चालू करें?' },
+      { key: 'debug', title: 'जाँच के लिए: मिलान के अंक', body: 'आवाज़ मिलान के अंक और सीमाएँ दिखाता है, ताकि असली फ़ोन पर ठीक की जा सकें।' },
     ],
   },
   mr: {
@@ -30,6 +32,8 @@ const T: Record<Lang, {
       { key: 'voiceReceipt', media: 'receipts', title: 'आवाजाची पावती', body: '"बरोबर" आणि "मंजूर" चा आवाज नोंदीसोबत ठेवला जातो. खाते पानावर ऐकता येतो.', consent: 'गटाची संमती: "बरोबर" आणि "मंजूर" म्हणताना काही सेकंदांचा आवाज याच फोनवर रेकॉर्ड होईल. कुठेही पाठवला जाणार नाही. सर्व सदस्य तयार आहेत का?' },
       { key: 'passbook', title: 'माझं पासबुक', body: 'प्रत्येक सदस्याचं स्वतःचं पान: बचत, कर्ज, हजेरी आणि अलीकडच्या नोंदी, फक्त खात्यातून बनलेलं. हा क्रेडिट स्कोर नाही.' },
       { key: 'faceCheck', media: 'face', title: 'कर्जाआधी चेहऱ्याची तपासणी', body: 'अध्यक्षांच्या "मंजूर" नंतर कॅमेरा उघडतो. चेहरा जुळल्यावर आणि एकदा पापणी मिटल्यावरच कर्ज लिहिलं जातं. 2 वेळा न जुळल्यास अध्यक्षांचा PIN.', consent: 'अध्यक्षांची संमती आवश्यक: अध्यक्षांच्या चेहऱ्याची गणिती खूण (फोटो नाही) फक्त याच फोनवर राहील. चालू करायचं?' },
+      { key: 'voiceId', media: 'voices', title: 'आवाजावरून ओळख', body: 'नाव न सांगितल्यास आवाजावरून अंदाज: "आवाजावरून वाटलं: मीना देवी". अॅप नेहमी नाव वाचून "बरोबर" ची वाट पाहतं; फक्त आवाजावरून कधीच काही लिहित नाही. स्पष्ट जुळलं नाही तर विचारतं: तुमचं नाव?', consent: 'सदस्यांची संमती: ज्यांचा आवाज जोडला जाईल, त्यांच्या आवाजाची गणिती खूण फक्त याच फोनवर राहील. बैठकीत प्रत्येक वाक्य फोनवरच तपासलं जाईल. आवाजाचं मॉडेल (सुमारे 100 MB) पहिल्यांदा इंटरनेटवरून येईल. चालू करायचं?' },
+      { key: 'debug', title: 'तपासणीसाठी: जुळण्याचे गुण', body: 'आवाज जुळण्याचे गुण आणि मर्यादा दाखवतं, म्हणजे खऱ्या फोनवर ठीक करता येतील.' },
     ],
   },
   en: {
@@ -41,6 +45,8 @@ const T: Record<Lang, {
       { key: 'voiceReceipt', media: 'receipts', title: 'Voice receipt', body: 'The "sahi hai" and "manzoor" replies are kept with the entries they confirmed, and can be played on the Ledger page.', consent: 'Group consent: a few seconds of audio will be recorded on this phone while members say "sahi hai" or "manzoor". It is never sent anywhere. Do all members agree?' },
       { key: 'passbook', title: 'My Passbook', body: 'A page for each member: savings, loans, attendance and recent entries, built only from the ledger. It is not a credit score.' },
       { key: 'faceCheck', media: 'face', title: 'Face check before a loan', body: 'After the leader says "manzoor", the camera opens. The loan is written only when her face matches and she blinks once. After 2 misses, her PIN.', consent: 'The leader must agree: a mathematical signature of her face (not a photo) stays on this phone only. Turn on?' },
+      { key: 'voiceId', media: 'voices', title: 'Know the speaker by voice', body: 'If no name is said, a guess from the voice: "from the voice it sounds like Meena Devi". The app always reads the name back and waits for "sahi hai"; it never writes anything on a voice match alone. If the match is not clear, it asks: your name?', consent: 'Member consent: for each enrolled member, a mathematical signature of her voice stays on this phone only. In meetings every sentence is checked on the phone. The voice model (about 100 MB) is downloaded once from the internet. Turn on?' },
+      { key: 'debug', title: 'For testing: match scores', body: 'Shows voice-match scores and thresholds so they can be tuned on a real phone.' },
     ],
   },
 };

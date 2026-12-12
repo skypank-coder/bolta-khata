@@ -22,7 +22,7 @@ export function recordingSupported(): boolean {
   return typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
 }
 
-export async function startClip(): Promise<Clip | null> {
+export async function startClip(maxMs = MAX_MS): Promise<Clip | null> {
   if (!recordingSupported()) return null;
   let stream: MediaStream;
   try {
@@ -48,7 +48,7 @@ export async function startClip(): Promise<Clip | null> {
     release();
     return null;
   }
-  const cap = setTimeout(() => { try { if (rec.state !== 'inactive') rec.stop(); } catch { /* ignore */ } }, MAX_MS);
+  const cap = setTimeout(() => { try { if (rec.state !== 'inactive') rec.stop(); } catch { /* ignore */ } }, maxMs);
   let done = false;
 
   const finish = async (): Promise<Blob | null> => {

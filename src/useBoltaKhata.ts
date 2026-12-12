@@ -13,7 +13,9 @@ import { mergeLedgers } from './lib/sync';
 import { getDeviceLang, setDeviceLang } from './lib/prefs';
 import { getFeatures } from './lib/features';
 import { startClip, type Clip } from './lib/recorder';
-import { getFace, saveReceipt, setMark, type Verified } from './lib/media';
+import { getFace, saveReceipt, setMark, voicesOf, type Verified } from './lib/media';
+import { parseIntent } from './lib/intent';
+import { decideSpeaker, getTune, type VoiceDecision } from './lib/speakerMath';
 import { newId } from './lib/ledger';
 import type { Pending } from './lib/meeting';
 
@@ -72,6 +74,8 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
   /** A loan waiting for the leader's face (or PIN): the camera screen is open while this is set. */
   const [verifyReq, setVerifyReq] = useState<{ draft: Draft } | null>(null);
   const verifyResolveRef = useRef<((r: { ok: true; method: Verified } | { ok: false }) => void) | null>(null);
+  /** Last voice-match scores, for the debug view (thresholds can be tuned from settings). */
+  const [voiceDebug, setVoiceDebug] = useState<(VoiceDecision & { heard: string; ms: number; error?: string }) | null>(null);
 
   const dataRef = useRef<AppData | null>(null);
   const stateRef = useRef<MeetingState>(initialState);
@@ -215,6 +219,16 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     return () => { window.removeEventListener('online', on); clearInterval(every); };
   }, [push, remoteId]);
 
+  // Speaker ID: warm the voice model in the background, so the first nameless entry is not slow.
+  useEffect(() => {
+    if (!getFeatures().voiceId) return;
+    let live = true;
+    void voicesOf(storageKey).then((v) => {
+      if (live && v.length && getFeatures().voiceId) void import('./lib/speaker').then((m) => m.loadSpeakerModel()).catch(() => {});
+    });
+    return () => { live = false; };
+  }, [storageKey]);
+
   // Re-check the hash chain whenever the khata changes.
   useEffect(() => {
     if (!data) return;
@@ -240,14 +254,37 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
    * must never both read the same ledger and overwrite each other's entry.
    */
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
-  const understand = useCallback((heard: { text: string; alternatives?: string[]; confidence?: number }) => {
+  const understand = useCallback((heard: { text: string; alternatives?: string[]; confidence?: number }, voiceBlob?: Blob | null) => {
     const run = queueRef.current.then(async () => {
       const current = dataRef.current;
       if (!current) return null;
       if (remoteId && roleRef.current === 'viewer') return null; // view-only: never write
+      // Voice differentiation: only for a money entry with no name said, and only as a hint.
+      let speakerHint: string | undefined;
+      if (voiceBlob) {
+        const it = parseIntent(heard.text, current.group.members);
+        const nameless = it.kind === 'entry' && !it.member.best && !it.member.ambiguous
+          && (it.items.length > 0 || it.unassigned.length > 0 || it.missingAmount.length > 0);
+        if (nameless) {
+          const t0 = performance.now();
+          try {
+            const { embedClip } = await import('./lib/speaker');
+            const enrolled = await voicesOf(storageKey);
+            const result = await Promise.race([
+              embedClip(voiceBlob),
+              new Promise<never>((_, rej) => setTimeout(() => rej(new Error('model-not-ready')), 4000)),
+            ]);
+            const d = decideSpeaker(result.embedding, enrolled, getTune());
+            speakerHint = d.memberId ?? undefined;
+            setVoiceDebug({ ...d, heard: heard.text, ms: Math.round(performance.now() - t0) });
+          } catch (e) {
+            setVoiceDebug({ memberId: null, scores: [], top: 0, margin: 0, reason: 'none', heard: heard.text, ms: Math.round(performance.now() - t0), error: (e as Error).message });
+          }
+        }
+      }
       // Face check gates loans only when it is switched on and the leader is enrolled (never in the demo player).
       const verifyLoans = getFeatures().faceCheck && !demoRef.current && !!(await getFace(storageKey));
-      const r = step(stateRef.current, heard, { members: current.group.members, ledger: current.ledger, verifyLoans });
+      const r = step(stateRef.current, heard, { members: current.group.members, ledger: current.ledger, verifyLoans, speakerHint });
       stateRef.current = r.state;
       setMstate(r.state);
       let next = current;
@@ -298,9 +335,10 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     heard: { text: string; alternatives?: string[]; confidence?: number },
     shownAs?: string,
     clip?: { blob: Blob; kind: 'confirm' | 'approve' } | null,
+    voiceBlob?: Blob | null,
   ) => {
     setStatus('thinking');
-    const done = await understand(heard);
+    const done = await understand(heard, voiceBlob);
     if (!done) return null;
     let { r, next, added } = done;
     let verified: Verified | undefined;
@@ -378,7 +416,11 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
       listenRef.current = handle;
       // Voice receipt: record alongside recognition only when the answer is the final yes / approval.
       const yesKind = awaitingYes(stateRef.current.pending);
-      const clipStart: Promise<Clip | null> | null = yesKind && getFeatures().voiceReceipt && !recorderBrokenRef.current
+      const feats = getFeatures();
+      // Speaker ID needs every sentence, but only when members' voices are enrolled.
+      const voiceOn = feats.voiceId && !recorderBrokenRef.current && (await voicesOf(storageKey)).length > 0;
+      const wantReceipt = !!yesKind && feats.voiceReceipt;
+      const clipStart: Promise<Clip | null> | null = (wantReceipt || voiceOn) && !recorderBrokenRef.current
         ? startClip().catch(() => null) : null;
       let heard: Heard;
       try {
@@ -407,13 +449,13 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
       }
       silent = 0;
       setError(null);
-      const r = await process(heard, undefined, blob && yesKind ? { blob, kind: yesKind } : null);
+      const r = await process(heard, undefined, blob && yesKind && wantReceipt ? { blob, kind: yesKind } : null, voiceOn ? blob : null);
       const handsFree = dataRef.current?.settings.handsFree ?? true;
       if (!r || !handsFree || r.state.phase === 'closed') loopRef.current = false;
     }
     listenRef.current = null;
     setStatus('idle');
-  }, [process]);
+  }, [process, storageKey]);
 
   const toggleTalk = useCallback(() => {
     if (loopRef.current || demoRef.current || status !== 'idle') { stopLoop(); return; }
@@ -516,7 +558,7 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     data, lang, mstate, status, interim, exchanges, error, level, chain, balances, stampKey, petalKey,
     toggleTalk, say, updateSettings, resetDemo, tamper, undoTamper, stopLoop, playDemo, demoPlaying, startNewGroup,
     isDemo: !remoteId, syncStatus, role, readOnly: !!remoteId && role === 'viewer', joinCode, loadError, conflict,
-    storageKey, receiptsVersion, verifyReq, resolveVerify,
+    storageKey, receiptsVersion, verifyReq, resolveVerify, voiceDebug,
     syncNow: push,
     lastExchange: exchanges[exchanges.length - 1] ?? null,
   };
