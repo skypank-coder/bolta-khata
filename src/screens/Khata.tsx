@@ -1,13 +1,50 @@
+import { useEffect, useRef, useState } from 'react';
 import { reversedIds, type LedgerEntry } from '../lib/ledger';
+import { useFeatures } from '../lib/features';
+import { marksByEntry, receiptsByEntry, type ApprovalMark, type VoiceReceipt } from '../lib/media';
+import { playBlob } from '../lib/recorder';
+import type { Lang } from '../lib/store';
 import { formatRupees } from '../lib/numbers';
 import { UI } from '../lib/ui';
 import type { useBoltaKhata } from '../useBoltaKhata';
 
 type App = ReturnType<typeof useBoltaKhata>;
 
+const R: Record<Lang, { play: string; stop: string; title: string; face: string; pin: string; hint: string }> = {
+  hi: { play: 'आवाज़ सुनिए', stop: 'रोकिए', title: 'आवाज़ की रसीद', face: 'चेहरे से पक्का', pin: 'PIN से पक्का', hint: 'समूह ने जो "सही है" या "मंज़ूर" बोला, वही आवाज़ इस एंट्री के साथ फ़ोन में रखी है।' },
+  mr: { play: 'आवाज ऐका', stop: 'थांबवा', title: 'आवाजाची पावती', face: 'चेहऱ्याने पक्के', pin: 'PIN ने पक्के', hint: 'गटाने जे "बरोबर" किंवा "मंजूर" म्हटलं, तोच आवाज या नोंदीसोबत फोनवर ठेवला आहे.' },
+  en: { play: 'Hear it', stop: 'Stop', title: 'Voice receipt', face: 'Face-checked', pin: 'PIN-checked', hint: 'The group\'s own "sahi hai" or "manzoor" is kept on this phone with the entry it confirmed.' },
+};
+
+/** Entry id -> its voice receipt and approval mark, for this group, reloaded when a new one is saved. */
+function useReceipts(group: string, version: number, on: boolean) {
+  const [receipts, setReceipts] = useState<Map<string, VoiceReceipt>>(new Map());
+  const [marks, setMarks] = useState<Map<string, ApprovalMark>>(new Map());
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    void Promise.all([receiptsByEntry(group), marksByEntry(group)]).then(([r, m]) => { if (live) { setReceipts(r); setMarks(m); } });
+    return () => { live = false; };
+  }, [group, version, on]);
+  return { receipts, marks };
+}
+
 /** The whole register, with the lock (hash) of every entry and a live tamper check. */
 export function Khata({ app }: { app: App }) {
   const { data, lang, chain } = app;
+  const features = useFeatures();
+  const showReceipts = features.voiceReceipt || features.faceCheck;
+  const { receipts, marks } = useReceipts(app.storageKey, app.receiptsVersion, showReceipts);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const stopRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopRef.current?.(), []);
+  const toggle = (r: VoiceReceipt) => {
+    stopRef.current?.();
+    stopRef.current = null;
+    if (playing === r.id) { setPlaying(null); return; }
+    setPlaying(r.id);
+    stopRef.current = playBlob(r.blob, () => setPlaying((p) => (p === r.id ? null : p)));
+  };
   if (!data) return null;
   const t = UI[lang];
   const k = t.khata;
@@ -17,6 +54,7 @@ export function Khata({ app }: { app: App }) {
     return m ? (lang === 'en' ? m.name : m.nameLocal ?? m.name) : '';
   };
   const reversed = reversedIds(data.ledger);
+  const rt = R[lang];
 
   // Group entries by meeting, newest meeting first.
   const groups = new Map<string, LedgerEntry[]>();
@@ -100,6 +138,31 @@ export function Khata({ app }: { app: App }) {
                     >
                       {broken ? '✗' : '🔒'} {k.lock} {e.hash.slice(0, 12)}… ← {e.prevHash.slice(0, 8)}…
                     </span>
+                    {showReceipts && (receipts.get(e.id) || marks.get(e.id)) && (() => {
+                      const rc = receipts.get(e.id);
+                      const verified = rc?.verified ?? marks.get(e.id)?.verified;
+                      return (
+                        <span className="col-span-2 flex flex-wrap items-center gap-2 pb-1">
+                          {rc && features.voiceReceipt && (
+                            <button
+                              type="button"
+                              onClick={() => toggle(rc)}
+                              title={rt.hint}
+                              aria-label={`${rt.title}: ${playing === rc.id ? rt.stop : rt.play}`}
+                              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-mohar px-3 text-sm font-semibold text-patra"
+                            >
+                              <span aria-hidden>{playing === rc.id ? '■' : '▶'}</span>
+                              {rt.title} · {playing === rc.id ? rt.stop : rt.play}
+                            </button>
+                          )}
+                          {verified && features.faceCheck && (
+                            <span className="rounded-full bg-neel px-2.5 py-1 text-xs font-semibold text-patra">
+                              {verified === 'face' ? `🙂 ${rt.face}` : `🔢 ${rt.pin}`}
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })()}
                   </li>
                 );
               })}

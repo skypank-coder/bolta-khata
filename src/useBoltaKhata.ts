@@ -11,6 +11,11 @@ import { buildDemoData, buildNewGroup, loadData, saveData, type AppData, type La
 import { api, type Role } from './lib/api';
 import { mergeLedgers } from './lib/sync';
 import { getDeviceLang, setDeviceLang } from './lib/prefs';
+import { getFeatures } from './lib/features';
+import { startClip, type Clip } from './lib/recorder';
+import { saveReceipt } from './lib/media';
+import { newId } from './lib/ledger';
+import type { Pending } from './lib/meeting';
 
 export type Status = 'idle' | 'listening' | 'thinking' | 'speaking';
 export type SyncStatus = 'local' | 'saved' | 'syncing' | 'offline' | 'error';
@@ -26,6 +31,15 @@ const SAVED_KEYS = new Set<Reply['key']>(['saved', 'loanSaved', 'present', 'clos
 const ERROR_KEYS = new Set<Reply['key']>(['notHeard', 'notUnderstood', 'loanNoCash', 'noLoanToRepay']);
 /** In hands-free mode, silent turns before the app stops listening on its own. */
 const MAX_SILENT_TURNS = 4;
+const MONEY_TYPES = new Set(['savings', 'repayment', 'loan']);
+
+/** The next answer will be the final "sahi hai" or the leader's "manzoor": worth keeping as a voice receipt. */
+function awaitingYes(p: Pending | null): 'confirm' | 'approve' | null {
+  if (!p) return null;
+  if (p.kind === 'approveLoan') return 'approve';
+  if (p.kind === 'confirm' && (!p.doubleCheck || p.stage === 2)) return 'confirm';
+  return null;
+}
 
 export interface Exchange {
   id: number;
@@ -53,6 +67,8 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
   const [joinCode, setJoinCode] = useState<string | undefined>();
   const [loadError, setLoadError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
+  /** Bumped when a voice receipt is saved, so the ledger screen shows its play button. */
+  const [receiptsVersion, setReceiptsVersion] = useState(0);
 
   const dataRef = useRef<AppData | null>(null);
   const stateRef = useRef<MeetingState>(initialState);
@@ -60,6 +76,8 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
   const listenRef = useRef<ListenHandle | null>(null);
   const exchangeId = useRef(0);
   const demoRef = useRef(false);
+  /** Recording got in the way of recognition on this phone: stop trying until the page reloads. */
+  const recorderBrokenRef = useRef(false);
 
   const syncedRef = useRef(0);
   const membersRef = useRef('');
@@ -239,18 +257,32 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
         next = { ...next, settings: { ...next.settings, learned: [...(next.settings.learned ?? []), ms] } };
       }
       if (next !== current) commitData(next);
-      return { r, next };
+      return { r, next, added: next.ledger.slice(current.ledger.length) };
     });
     queueRef.current = run.catch(() => undefined);
     return run;
   }, [commitData, remoteId]);
 
   /** One turn of the conversation: understand, write, answer out loud. */
-  const process = useCallback(async (heard: { text: string; alternatives?: string[]; confidence?: number }, shownAs?: string) => {
+  const process = useCallback(async (
+    heard: { text: string; alternatives?: string[]; confidence?: number },
+    shownAs?: string,
+    clip?: { blob: Blob; kind: 'confirm' | 'approve' } | null,
+  ) => {
     setStatus('thinking');
     const done = await understand(heard);
     if (!done) return null;
-    const { r, next } = done;
+    const { r, next, added } = done;
+    // Awaaz ki Raseed: the group's own "sahi hai" / "manzoor", kept with the entries it confirmed.
+    if (clip && (r.reply.key === 'saved' || r.reply.key === 'loanSaved')) {
+      const entryIds = added.filter((e) => MONEY_TYPES.has(e.type)).map((e) => e.id);
+      if (entryIds.length) {
+        void saveReceipt({
+          id: newId('vr'), group: storageKey, entryIds, blob: clip.blob, mime: clip.blob.type,
+          ts: new Date().toISOString(), kind: r.reply.key === 'loanSaved' ? 'approve' : clip.kind,
+        }).then(() => setReceiptsVersion((v) => v + 1));
+      }
+    }
     const rendered = render(r.reply, next.settings.lang, next.group.members);
     const id = ++exchangeId.current;
     setExchanges((xs) => [...xs.slice(-30), { id, heard: shownAs ?? heard.text, reply: r.reply, rendered }]);
@@ -267,7 +299,7 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     setStatus('speaking');
     await speak(rendered.say, SPEECH_LANG[next.settings.lang]);
     return r;
-  }, [understand]);
+  }, [storageKey, understand]);
 
   const stopLoop = useCallback(() => {
     loopRef.current = false;
@@ -292,25 +324,38 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
       if (silent === 0) cueListen();
       const handle = listen(SPEECH_LANG[d.settings.lang], setInterim);
       listenRef.current = handle;
+      // Voice receipt: record alongside recognition only when the answer is the final yes / approval.
+      const yesKind = awaitingYes(stateRef.current.pending);
+      const clipStart: Promise<Clip | null> | null = yesKind && getFeatures().voiceReceipt && !recorderBrokenRef.current
+        ? startClip().catch(() => null) : null;
       let heard: Heard;
       try {
         heard = await handle.result;
       } catch (e) {
         const err = e as ListenError;
+        const clip = clipStart ? await clipStart : null;
+        clip?.cancel();
+        // The recorder may have taken the microphone from recognition (seen on some Android phones):
+        // stop recording for good and listen again, without bothering anyone.
+        if (clip && err !== 'aborted' && err !== 'mic-denied') { recorderBrokenRef.current = true; continue; }
         if (err !== 'aborted') { setError(err); cueError(); }
         loopRef.current = false;
         break;
       }
+      const clip = clipStart ? await clipStart : null;
+      const blob = clip ? await clip.stop() : null;
       if (!loopRef.current) break;
       setInterim('');
       if (!heard.text) {
+        // Silence twice in a row while recording also suggests the recorder is in the way.
+        if (clip && silent >= 1) recorderBrokenRef.current = true;
         // Pauses between speakers are normal. Only give up after a long quiet stretch.
         if (++silent >= MAX_SILENT_TURNS) { loopRef.current = false; break; }
         continue;
       }
       silent = 0;
       setError(null);
-      const r = await process(heard);
+      const r = await process(heard, undefined, blob && yesKind ? { blob, kind: yesKind } : null);
       const handsFree = dataRef.current?.settings.handsFree ?? true;
       if (!r || !handsFree || r.state.phase === 'closed') loopRef.current = false;
     }
@@ -419,6 +464,7 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     data, lang, mstate, status, interim, exchanges, error, level, chain, balances, stampKey, petalKey,
     toggleTalk, say, updateSettings, resetDemo, tamper, undoTamper, stopLoop, playDemo, demoPlaying, startNewGroup,
     isDemo: !remoteId, syncStatus, role, readOnly: !!remoteId && role === 'viewer', joinCode, loadError, conflict,
+    storageKey, receiptsVersion,
     syncNow: push,
     lastExchange: exchanges[exchanges.length - 1] ?? null,
   };
