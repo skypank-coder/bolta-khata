@@ -6,7 +6,7 @@
 **Every member speaks her own entry. The phone reads it back to the whole group. Nothing is written until the group says *"sahi hai"*, and after that nobody can quietly change it.**
 
 ![Voice-first](https://img.shields.io/badge/voice--first-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-9E1B1F?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-159%20passing-1C7A48?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-207%20passing-1C7A48?style=for-the-badge)
 ![API keys](https://img.shields.io/badge/API%20keys-none-1D2766?style=for-the-badge)
 ![Run](https://img.shields.io/badge/docker%20compose%20up-port%203000-E0A100?style=for-the-badge)
 
@@ -21,7 +21,7 @@
 ---
 
 ## Contents
-[60-second review](#for-reviewers-the-60-second-path) · [Rules checklist](#submission-rules-checklist) · [Pain point](#the-pain-point-being-solved) · [Impact](#impact-in-real-world-india) · [Scorecard](#how-it-meets-each-judging-criterion) · [A meeting, spoken](#a-real-meeting-spoken) · [Screens](#screens) · [Proof it works](#proof-it-works-stress-tested-not-demo-tested) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Dependencies](#what-it-depends-on-and-what-happens-if-it-gets-costly-or-stops) · [Limits](#honest-limitations) · [Run without Docker](#run-without-docker)
+[60-second review](#for-reviewers-the-60-second-path) · [Rules checklist](#submission-rules-checklist) · [Pain point](#the-pain-point-being-solved) · [Impact](#impact-in-real-world-india) · [Scorecard](#how-it-meets-each-judging-criterion) · [A meeting, spoken](#a-real-meeting-spoken) · [Screens](#screens) · [New for the finale](#new-for-the-finale-four-features-each-behind-its-own-switch) · [Proof it works](#proof-it-works-stress-tested-not-demo-tested) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Dependencies](#what-it-depends-on-and-what-happens-if-it-gets-costly-or-stops) · [Limits](#honest-limitations) · [Run without Docker](#run-without-docker)
 
 ---
 
@@ -104,7 +104,7 @@ The meeting already happens out loud. **Bolta Khata makes the record happen out 
 
 ### Working product (25%)
 - **A full product, not a mock-up:** website, mobile + PIN accounts, a groups dashboard, roles with join codes, offline-first cloud sync, guest trials. All in one container.
-- **159 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
+- **207 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
 - **Works without network:** the ledger lives on the phone (IndexedDB) and syncs when signal returns; installable as an app (PWA).
 - **Every spoken question also has a big button**, for noisy rooms and for judges without a mic.
 
@@ -182,7 +182,7 @@ This exact meeting is the built-in demo, and it runs through the real engine in 
 ## Proof it works: stress-tested, not demo-tested
 
 ```
- 159 tests · all passing · npm test
+ 207 tests · all passing · npm test
  ├─ 91,000  spoken Hindi amounts (10 → 99,999) parsed back exactly
  ├─  2,000  random amounts × 3 formats (₹, rs, Indian digit grouping)
  ├─    600  seeded random meetings × 45 noisy utterances each
@@ -246,6 +246,20 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 
 ---
 
+## New for the finale: four features, each behind its own switch
+
+Turn them on in **☰ → ✨ नई सुविधाएँ (New features)**. Every switch is **off by default**, and with all of them off the app behaves exactly as before. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
+
+| Feature | What it does | Tested so far |
+|---|---|---|
+| **Only a clean yes saves** (always on) | *Ruko / ek minute / wait* never confirm; any *nahi / galat* rejects; "manzoor nahi hai" never approves | 28 automated cases, plus the 600-meeting stress test |
+| **Awaaz ki Raseed** | Keeps the group's own "sahi hai" / "manzoor" with the entries it confirmed; ▶ play on the Ledger page | Chrome with a fake microphone; not yet on a real Android phone |
+| **Meri Passbook** | One page per member, built only from the ledger, read aloud on request. Not a credit score | Unit tests and Chrome |
+| **Face check before a loan** | After "manzoor", the leader's face must match and blink, on the phone; PIN after 2 misses; entry labelled face or PIN | Gate, PIN and blink logic tested; **not yet tested with a real face** (the test camera has none) |
+| **Voice differentiation** | A nameless entry ("do sau bachat") can be matched to an enrolled member's voice, then is always read back and needs "sahi hai"; otherwise it asks "aapka naam?" | Measured in Chrome on 5 voices: right for a clearly different voice, asks for similar voices, **can mistake an unenrolled voice**, which is why it never saves on its own |
+
+Details, measured results and how to test each one on a phone: [`docs/FINALE_FEATURES.md`](docs/FINALE_FEATURES.md).
+
 ## Security and privacy
 
 - **PINs** are stored only as scrypt hashes; **sessions** are random tokens stored only as SHA-256 hashes, in `HttpOnly`, `SameSite=Lax` cookies.
@@ -253,6 +267,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 - **Write routes accept only JSON**; every synced entry is checked field by field (known type, amount between ₹0 and ₹1 crore, real hashes) **and** against the hash chain.
 - **Followers are read-only** on the server and on their phone.
 - The **offline demo never leaves the phone**; groups in an account are saved to the server you run. Guest trials are deleted after 3 days unless claimed.
+- **New features (off by default):** voice clips, the leader's face descriptor (128 numbers, not a photo) and members' voice profiles are kept only on the phone, in a separate database, after consent, and can be deleted from settings. The leader's backup PIN is kept only as a salted PBKDF2 hash.
 
 ## What it depends on, and what happens if it gets costly or stops
 
@@ -261,6 +276,8 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 | Browser speech recognition (Chrome, Edge, Android) | Speech → text | Free today, needs internet. The engine only needs text, so an on-device model or an Indian speech API (Bhashini, Sarvam) can be dropped in behind `listen()`. Typing and buttons always work offline. |
 | Browser speech synthesis | Speaking replies | Free and on-device. Without a Marathi voice it uses the Hindi voice and still shows the text. |
 | Our own Node server + SQLite | Accounts, groups, cloud copy, live view | Built-in modules only, one container. If it is down, meetings carry on offline and sync later. |
+| `@vladmandic/face-api` (MIT), models served from this app | Optional face check before a loan | Free, on-device. Loaded only when the switch is on. If it fails, the leader's PIN still works. |
+| `@huggingface/transformers` (Apache-2.0) and the free `Xenova/wavlm-base-plus-sv` model | Optional voice differentiation | Runtime served from this app; the ~100 MB model is fetched once from the Hugging Face hub (no key) and cached. If unavailable, the app simply asks the member's name. |
 | **Nothing paid** | | **No AI API, no paid speech, no external database: ₹0 per meeting.** |
 
 ## Honest limitations
@@ -276,7 +293,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 npm install
 npm run dev:api   # API + SQLite on :8787 (Node 22.18+ runs the TypeScript directly)
 npm run dev       # website on http://localhost:3000, /api proxied to :8787
-npm test          # 159 tests
+npm test          # 207 tests
 ```
 
 Production without Docker: `npm run build && npm start` serves everything on port 3000. All settings in [`.env.example`](.env.example) are optional.
@@ -289,7 +306,7 @@ Every instruction, feature idea and bug report for this build was spoken to an A
 
 - On-device speech recognition for full offline use, and Bhashini for more Indian languages
 - Missed-call / IVR mode so members with feature phones hear their own balance
-- Speaker check on loan approval, so only the leader's own voice can say *manzoor*
+- Real-phone tuning of the face check and voice differentiation built for this round (see above)
 - Encrypted backup and LokOS-format export
 
 ## License
