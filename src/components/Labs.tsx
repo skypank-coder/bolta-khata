@@ -16,6 +16,7 @@ const T: Record<Lang, {
     count: (n) => `${n} सहेजी हुई`, faceSaved: 'नेता का चेहरा सहेजा है',
     items: [
       { key: 'voiceReceipt', media: 'receipts', title: 'आवाज़ की रसीद', body: '"सही है" और "मंज़ूर" की आवाज़ एंट्री के साथ रखी जाती है। खाता पेज पर सुनी जा सकती है।', consent: 'समूह की सहमति: "सही है" और "मंज़ूर" बोलते समय कुछ सेकंड की आवाज़ इसी फ़ोन में रिकॉर्ड होगी। कहीं भेजी नहीं जाएगी। सब सदस्य राज़ी हैं?' },
+      { key: 'passbook', title: 'मेरी पासबुक', body: 'हर सदस्य का अपना पन्ना: बचत, लोन, हाज़िरी और हाल की एंट्री, सिर्फ़ खाते से बना। यह क्रेडिट स्कोर नहीं है।' },
     ],
   },
   mr: {
@@ -25,6 +26,7 @@ const T: Record<Lang, {
     count: (n) => `${n} जतन`, faceSaved: 'अध्यक्षांचा चेहरा जतन आहे',
     items: [
       { key: 'voiceReceipt', media: 'receipts', title: 'आवाजाची पावती', body: '"बरोबर" आणि "मंजूर" चा आवाज नोंदीसोबत ठेवला जातो. खाते पानावर ऐकता येतो.', consent: 'गटाची संमती: "बरोबर" आणि "मंजूर" म्हणताना काही सेकंदांचा आवाज याच फोनवर रेकॉर्ड होईल. कुठेही पाठवला जाणार नाही. सर्व सदस्य तयार आहेत का?' },
+      { key: 'passbook', title: 'माझं पासबुक', body: 'प्रत्येक सदस्याचं स्वतःचं पान: बचत, कर्ज, हजेरी आणि अलीकडच्या नोंदी, फक्त खात्यातून बनलेलं. हा क्रेडिट स्कोर नाही.' },
     ],
   },
   en: {
@@ -34,6 +36,7 @@ const T: Record<Lang, {
     count: (n) => `${n} saved`, faceSaved: 'Leader\'s face is saved',
     items: [
       { key: 'voiceReceipt', media: 'receipts', title: 'Voice receipt', body: 'The "sahi hai" and "manzoor" replies are kept with the entries they confirmed, and can be played on the Ledger page.', consent: 'Group consent: a few seconds of audio will be recorded on this phone while members say "sahi hai" or "manzoor". It is never sent anywhere. Do all members agree?' },
+      { key: 'passbook', title: 'My Passbook', body: 'A page for each member: savings, loans, attendance and recent entries, built only from the ledger. It is not a credit score.' },
     ],
   },
 };

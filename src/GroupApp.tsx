@@ -6,6 +6,8 @@ import { LANG_NAMES, UI } from './lib/ui';
 import { Khata } from './screens/Khata';
 import { Report } from './screens/Report';
 import { Sabha } from './screens/Sabha';
+import { Passbook } from './screens/Passbook';
+import { useFeatures } from './lib/features';
 import { Welcome } from './components/Welcome';
 import { HelpSheet } from './components/HelpSheet';
 import { Petals } from './components/Petals';
@@ -16,7 +18,8 @@ import { MEETING_TOUR, markTourSeen, tourSeen } from './lib/tours';
 import type { Milestone } from './lib/coach';
 import { useBoltaKhata, type KhataOptions, type SyncStatus } from './useBoltaKhata';
 
-type Tab = 'sabha' | 'khata' | 'report';
+type Tab = 'sabha' | 'khata' | 'report' | 'passbook';
+const PASSBOOK_TAB: Record<Lang, string> = { hi: 'पासबुक', mr: 'पासबुक', en: 'Passbook' };
 
 const SYNC: Record<Lang, Record<SyncStatus, string>> = {
   hi: { local: 'सिर्फ़ इस फ़ोन पर', saved: 'सुरक्षित, ऑनलाइन', syncing: 'भेज रहे हैं…', offline: 'ऑफ़लाइन, फ़ोन पर सुरक्षित', error: 'भेजने में दिक्कत' },
@@ -42,6 +45,10 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   const [newGroup, setNewGroup] = useState({ name: '', village: '', cash: '' });
   const { data, lang } = app;
   const t = UI[lang];
+  const features = useFeatures();
+  const tabs: Tab[] = features.passbook ? ['sabha', 'khata', 'report', 'passbook'] : ['sabha', 'khata', 'report'];
+  // Switching the passbook off while it is open goes back to the meeting.
+  useEffect(() => { if (tab === 'passbook' && !features.passbook) setTab('sabha'); }, [features.passbook, tab]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -137,7 +144,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
           </button>
         </div>
         <nav className="mx-auto flex max-w-6xl gap-1 px-4 pt-2" aria-label="Screens" data-tour="tabs">
-          {(['sabha', 'khata', 'report'] as Tab[]).map((k) => (
+          {tabs.map((k) => (
             <button
               key={k}
               type="button"
@@ -147,7 +154,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
                 tab === k ? 'bg-patra text-bahi' : 'text-patra/80 hover:text-patra'
               }`}
             >
-              {t.tabs[k]}
+              {k === 'passbook' ? PASSBOOK_TAB[lang] : t.tabs[k]}
               {k === 'khata' && !app.chain.ok && <span className="ml-1.5 inline-block h-2.5 w-2.5 rounded-full bg-haldi" aria-hidden />}
             </button>
           ))}
@@ -284,6 +291,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
         {tab === 'sabha' && <Sabha app={app} onHelp={() => setHelpOpen(true)} />}
         {tab === 'khata' && <Khata app={app} />}
         {tab === 'report' && <Report app={app} />}
+        {tab === 'passbook' && features.passbook && <Passbook app={app} />}
       </main>
     </div>
   );

@@ -1,0 +1,154 @@
+import { useMemo, useState } from 'react';
+import { useFeatures } from '../lib/features';
+import { formatRupees } from '../lib/numbers';
+import { buildPassbook, type Passbook as PB } from '../lib/passbook';
+import { SPEECH_LANG, typeLabel } from '../lib/phrases';
+import { speak } from '../lib/speech';
+import type { Lang, Member } from '../lib/store';
+import { ReceiptBits, usePlayer, useReceipts } from '../components/Receipt';
+import type { useBoltaKhata } from '../useBoltaKhata';
+
+type App = ReturnType<typeof useBoltaKhata>;
+
+const T: Record<Lang, {
+  title: string; pick: string; demo: string; carried: string; months: string; meetings: string; savings: string; loans: string;
+  repaid: string; outstanding: string; recent: string; none: string; chainOk: string; chainBad: string; listen: string;
+  disclaimer: string; since: string; carriedTag: string; fullyRepaid: (n: number) => string; loanCount: (n: number) => string;
+  of: string; say: (name: string, p: PB) => string;
+}> = {
+  hi: {
+    title: 'मेरी पासबुक', pick: 'किसकी पासबुक देखें?', demo: 'डेमो डेटा: असली सदस्य नहीं', carried: 'कुछ आँकड़े पुराने कागज़ी रजिस्टर से लाए गए हैं।',
+    months: 'समूह में महीने', meetings: 'मीटिंग में हाज़िर', savings: 'कुल बचत', loans: 'लोन लिए', repaid: 'वापस किया',
+    outstanding: 'बाकी लोन', recent: 'हाल की एंट्री', none: 'अभी कोई एंट्री नहीं', chainOk: 'खाता सुरक्षित: किसी ने चुपके से बदलाव नहीं किया',
+    chainBad: 'खाते में छेड़छाड़ मिली: ये आँकड़े अभी भरोसे लायक नहीं', listen: 'सुनिए',
+    disclaimer: 'यह पासबुक सिर्फ़ समूह के खाते से बनी है, जिसमें हर एंट्री समूह ने "सही है" बोलकर पक्की की। यह क्रेडिट स्कोर नहीं है।',
+    since: 'से', carriedTag: 'पुराना रजिस्टर', fullyRepaid: (n) => `${n} पूरा चुकाया`, loanCount: (n) => `${n} बार`, of: 'में से',
+    say: (name, p) => `${name} की पासबुक। ${p.monthsActive} महीने से समूह में। ${p.meetingsHeld} में से ${p.meetingsAttended} मीटिंग में हाज़िर। कुल बचत ${p.totalSavings} रुपये। ${p.outstanding ? `बाकी लोन ${p.outstanding} रुपये।` : 'कोई लोन बाकी नहीं।'}`,
+  },
+  mr: {
+    title: 'माझं पासबुक', pick: 'कोणाचं पासबुक पाहायचं?', demo: 'डेमो माहिती: खरे सदस्य नाहीत', carried: 'काही आकडे जुन्या कागदी रजिस्टरमधून आणले आहेत.',
+    months: 'गटात महिने', meetings: 'बैठकींना हजर', savings: 'एकूण बचत', loans: 'कर्ज घेतलं', repaid: 'परत केलं',
+    outstanding: 'बाकी कर्ज', recent: 'अलीकडच्या नोंदी', none: 'अजून नोंदी नाहीत', chainOk: 'खाते सुरक्षित: कोणी गुपचूप बदल केला नाही',
+    chainBad: 'खात्यात छेडछाड आढळली: हे आकडे सध्या विश्वासार्ह नाहीत', listen: 'ऐका',
+    disclaimer: 'हे पासबुक फक्त गटाच्या खात्यातून बनलं आहे, ज्यातली प्रत्येक नोंद गटाने "बरोबर" म्हणून पक्की केली. हा क्रेडिट स्कोर नाही.',
+    since: 'पासून', carriedTag: 'जुनं रजिस्टर', fullyRepaid: (n) => `${n} पूर्ण फेडलं`, loanCount: (n) => `${n} वेळा`, of: 'पैकी',
+    say: (name, p) => `${name} यांचं पासबुक. ${p.monthsActive} महिने गटात. ${p.meetingsHeld} पैकी ${p.meetingsAttended} बैठकींना हजर. एकूण बचत ${p.totalSavings} रुपये. ${p.outstanding ? `बाकी कर्ज ${p.outstanding} रुपये.` : 'कोणतं कर्ज बाकी नाही.'}`,
+  },
+  en: {
+    title: 'My Passbook', pick: 'Whose passbook?', demo: 'Demo data: not real members', carried: 'Some figures were carried over from the old paper register.',
+    months: 'months in the group', meetings: 'meetings attended', savings: 'Total savings', loans: 'Loans taken', repaid: 'Repaid',
+    outstanding: 'Loan outstanding', recent: 'Recent entries', none: 'No entries yet', chainOk: 'Ledger intact: nothing was quietly changed',
+    chainBad: 'Ledger tampering found: these figures cannot be trusted right now', listen: 'Listen',
+    disclaimer: 'This passbook is built only from the group\'s ledger, where the group confirmed every entry by saying "sahi hai". It is not a credit score.',
+    since: 'since', carriedTag: 'paper register', fullyRepaid: (n) => `${n} repaid in full`, loanCount: (n) => `${n}×`, of: 'of',
+    say: (name, p) => `${name}'s passbook. ${p.monthsActive} months in the group. Attended ${p.meetingsAttended} of ${p.meetingsHeld} meetings. Total savings ${p.totalSavings} rupees. ${p.outstanding ? `Loan outstanding ${p.outstanding} rupees.` : 'No loan outstanding.'}`,
+  },
+};
+
+const nameOf = (m: Member, lang: Lang) => (lang === 'en' ? m.name : m.nameLocal ?? m.name);
+
+/** Meri Passbook: one screen per member, made only from the ledger. */
+export function Passbook({ app }: { app: App }) {
+  const { data, lang, chain } = app;
+  const t = T[lang];
+  const features = useFeatures();
+  const members = data?.group.members ?? [];
+  const [selected, setSelected] = useState<string | null>(app.mstate.lastSpeaker ?? members[0]?.id ?? null);
+  const pb = useMemo(() => (data && selected ? buildPassbook(data.ledger, selected) : null), [data, selected]);
+  const { receipts, marks } = useReceipts(app.storageKey, app.receiptsVersion, features.voiceReceipt || features.faceCheck);
+  const { playing, toggle } = usePlayer();
+  if (!data) return null;
+  const member = members.find((m) => m.id === selected);
+  const dateFmt = (ts: string) => new Date(ts).toLocaleDateString(lang === 'en' ? 'en-IN' : 'hi-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  const stats: Array<[string, string, string?]> = pb ? [
+    [String(pb.monthsActive), t.months, pb.firstSeen ? `${dateFmt(pb.firstSeen)} ${t.since}` : undefined],
+    [`${pb.meetingsAttended}/${pb.meetingsHeld}`, t.meetings],
+    [formatRupees(pb.totalSavings), t.savings],
+    [pb.loansTaken ? `${t.loanCount(pb.loansTaken)} · ${formatRupees(pb.loanAmountTaken)}` : '0', t.loans, pb.loansRepaidInFull ? t.fullyRepaid(pb.loansRepaidInFull) : undefined],
+    [formatRupees(pb.amountRepaid), t.repaid],
+    [formatRupees(pb.outstanding), t.outstanding],
+  ] : [];
+
+  return (
+    <div className="mx-auto max-w-5xl gap-5 px-4 pb-16 pt-4 lg:grid lg:grid-cols-[260px_1fr]">
+      <nav aria-label={t.pick} className="mb-4 lg:mb-0">
+        <p className="mb-2 font-display text-lg text-patra">{t.pick}</p>
+        <ul className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
+          {members.map((m) => (
+            <li key={m.id}>
+              <button
+                type="button"
+                onClick={() => setSelected(m.id)}
+                aria-current={selected === m.id ? 'true' : undefined}
+                className={`w-full whitespace-nowrap rounded-lg px-3 py-2 text-left text-lg ${selected === m.id ? 'bg-patra font-semibold text-bahi' : 'text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/40'}`}
+              >
+                {nameOf(m, lang)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {member && pb && (
+        <article className="overflow-hidden rounded-2xl bg-patra shadow-2xl ring-4 ring-bahi-dark/60">
+          <header className="cloth flex flex-wrap items-center gap-3 px-5 py-4 text-patra">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm uppercase tracking-[0.2em] text-haldi-light">{t.title}</p>
+              <h1 className="font-display text-3xl leading-tight">{nameOf(member, lang)}</h1>
+              <p className="text-sm text-patra/80">{lang === 'en' ? data.group.name : data.group.nameLocal}{data.group.village ? `, ${data.group.village}` : ''}</p>
+            </div>
+            {app.isDemo && <span className="rounded-full bg-haldi px-3 py-1 text-sm font-semibold text-bahi-dark">{t.demo}</span>}
+            <button
+              type="button"
+              onClick={() => void speak(t.say(nameOf(member, lang), pb), SPEECH_LANG[lang])}
+              className="min-h-[44px] rounded-full bg-patra px-4 font-display text-lg text-bahi shadow-[0_3px_0_#4a0a0c]"
+            >
+              🔊 {t.listen}
+            </button>
+          </header>
+
+          <p className={`flex items-center gap-2 px-5 py-2.5 font-semibold ${chain.ok ? 'bg-mohar text-patra' : 'bg-bahi text-patra'}`} role="status">
+            <span aria-hidden>{chain.ok ? '✓' : '!'}</span>{chain.ok ? t.chainOk : t.chainBad}
+          </p>
+
+          <dl className="grid grid-cols-2 gap-px bg-patra-line/60 sm:grid-cols-3">
+            {stats.map(([value, label, sub]) => (
+              <div key={label} className="bg-patra px-4 py-3">
+                <dt className="text-sm text-neel-soft">{label}</dt>
+                <dd className="font-display text-2xl text-neel num">{value}</dd>
+                {sub && <dd className="text-xs text-neel-faint">{sub}</dd>}
+              </div>
+            ))}
+          </dl>
+
+          <section className="bg-patra px-5 pb-5 pt-3">
+            <h2 className="font-display text-xl text-bahi">{t.recent}</h2>
+            {pb.recent.length === 0 ? <p className="py-3 text-neel-soft">{t.none}</p> : (
+              <ol className="mt-1">
+                {pb.recent.map((e) => (
+                  <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-patra-line/70 py-2 last:border-0">
+                    <span className="w-28 text-sm text-neel-soft">{dateFmt(e.ts)}</span>
+                    <span className="flex-1 text-lg">
+                      {typeLabel(e.type, lang)}
+                      {e.carriedOver && <span className="ml-2 rounded bg-patra-deep px-1.5 text-xs text-neel-soft">{t.carriedTag}</span>}
+                    </span>
+                    <span className={`font-display text-xl num ${e.type === 'loan' ? 'text-bahi' : 'text-neel'}`}>{formatRupees(e.amount)}</span>
+                    <span className="basis-full sm:basis-auto">
+                      <ReceiptBits
+                        lang={lang} receipt={receipts.get(e.id)} mark={marks.get(e.id)} playing={playing} onToggle={toggle}
+                        showVoice={features.voiceReceipt} showVerified={features.faceCheck}
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {pb.hasCarriedOver && <p className="mt-3 text-sm text-neel-soft">{t.carried}</p>}
+            <p className="mt-3 rounded-lg bg-patra-deep/70 p-3 text-sm text-neel">{t.disclaimer}</p>
+          </section>
+        </article>
+      )}
+    </div>
+  );
+}
