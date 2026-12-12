@@ -65,7 +65,7 @@ function hi(r: Reply, f: Fmt): string {
     case 'present': return `${f.name(r.member)}, हाज़िर।`;
     case 'alreadyPresent': return `${f.name(r.member)} की हाज़िरी पहले से लगी है।`;
     case 'attendanceDone':
-      return `${r.presentCount} लोग हाज़िर।${r.absent.length ? ` ${f.list(r.absent)} नहीं आईं।` : ' सब आ गईं।'} अब अपना नाम, बचत और किस्त बोलिए।`;
+      return `${r.presentCount} सदस्य हाज़िर।${r.absent.length ? ` ${f.list(r.absent)} नहीं आईं।` : ' सब आ गईं।'} अब अपना नाम, बचत और किस्त बोलिए।`;
     case 'readback': {
       const after = Object.entries(r.after).filter(() => r.drafts.some((d) => d.type === 'repayment')).map(([id, v]) =>
         v > 0 ? ` ${f.name(id)} का बाकी लोन ${f.money(v)}।` : ` ${f.name(id)} का लोन पूरा चुक गया।`).join('');
@@ -97,7 +97,7 @@ function hi(r: Reply, f: Fmt): string {
       return `पिछली एंट्री हटाई: ${f.name(r.entry.memberId)}, ${TYPE.hi[r.entry.type]} ${f.money(r.entry.amount)}। खाते में यह भी लिखा गया।`;
     case 'nothingToUndo': return 'आज की कोई एंट्री हटाने को नहीं है।';
     case 'summary':
-      return `आज ${r.presentCount} लोग हाज़िर। बचत ${f.money(r.savings)}, किस्त ${f.money(r.repayments)}, नया लोन ${f.money(r.loans)}। ग्रुप के पास ${f.money(r.cash)} होने चाहिए।${r.notPaid.length ? ` ${f.list(r.notPaid)} ने आज कुछ जमा नहीं किया।` : ''} नकद गिनकर बोलिए: हाथ में कितना है। फिर बोलिए: सही है।`;
+      return `आज ${r.presentCount} सदस्य हाज़िर। बचत ${f.money(r.savings)}, किस्त ${f.money(r.repayments)}, नया लोन ${f.money(r.loans)}। ग्रुप के पास ${f.money(r.cash)} होने चाहिए।${r.notPaid.length ? ` ${f.list(r.notPaid)} ने आज कुछ जमा नहीं किया।` : ''} नकद गिनकर बोलिए: हाथ में कितना है। फिर बोलिए: सही है।`;
     case 'closed': return 'मीटिंग बंद। रिपोर्ट और सबकी रसीद तैयार है।';
     case 'stillOpen': return 'ठीक है, मीटिंग चालू है।';
     case 'confirmWaiting': return 'पहले बताइए: सही है या ग़लत?';

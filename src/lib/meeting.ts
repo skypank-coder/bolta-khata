@@ -284,6 +284,17 @@ function balanceQuery(state: MeetingState, ctx: Ctx, m: MatchResult, selfRef: bo
     { key: 'selfBalance', member: who.id, savings: b.savings, loan: b.loanOutstanding });
 }
 
+/** The speaker clearly moved on ("meeting band karo", "pichli entry hatao"): a question about a name, amount or type lapses. */
+function movedOn(intent: Intent): boolean {
+  return intent.kind === 'end' || intent.kind === 'undo' || intent.kind === 'attendanceDone';
+}
+
+/** A full entry for a different member ("Rekha 300 bachat") is her own entry, never the answer about someone else. */
+function otherMember(intent: Intent, memberId: string): boolean {
+  return intent.kind === 'entry' && !!intent.member.best && intent.member.best.memberId !== memberId
+    && (intent.items.length > 0 || intent.unassigned.length > 0);
+}
+
 function emptyEntry(): EntryIntent {
   return { kind: 'entry', member: { best: null, ambiguous: null }, selfRef: false, items: [], unassigned: [], missingAmount: [] };
 }
@@ -401,7 +412,9 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
   // Counting the cash box: compare with what the khata says, and lock the count into the chain.
   if (intent.kind === 'cashCount') {
     const expected = computeBalances(ctx.ledger).groupCash;
-    return reply(s, { key: 'cashCount', counted: intent.amount, expected }, [{
+    // A pending question about a name, amount or type lapses; a read-back or "close the meeting?" keeps waiting.
+    const lapses = s.pending && ['needMember', 'needAmount', 'needType', 'pickMember', 'needNewName'].includes(s.pending.kind);
+    return reply(lapses ? { ...s, pending: null } : s, { key: 'cashCount', counted: intent.amount, expected }, [{
       type: 'cash_count', memberId: null, amount: intent.amount, meetingId: s.meetingId, spoken: text, note: String(expected),
     }]);
   }
@@ -481,9 +494,11 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
           return handleEntry({ ...s, pending: null }, ctx, merged, text);
         }
         if (intent.kind === 'reject') return reply({ ...s, pending: null }, { key: 'rejected' });
+        if (movedOn(intent)) break;
         return reply(s, { key: 'needMember' });
       }
       case 'needAmount': {
+        if (movedOn(intent) || otherMember(intent, p.memberId)) break;
         const amount = intent.kind === 'amountOnly' ? intent.amount
           : intent.kind === 'entry' ? (intent.items[0]?.amount ?? intent.unassigned[0]) : undefined;
         if (amount) {
@@ -496,6 +511,7 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
         return reply(s, { key: 'needAmount', member: p.memberId, type: p.type });
       }
       case 'needType': {
+        if (movedOn(intent) || otherMember(intent, p.memberId)) break;
         const type = intent.kind === 'entry' ? (intent.items[0]?.type ?? intent.missingAmount[0]) : undefined;
         if (type) {
           return handleEntry({ ...s, pending: null }, ctx, {
@@ -521,6 +537,12 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
   switch (intent.kind) {
     case 'attendanceDone': {
       const present = presentIds(ctx.ledger, s.meetingId);
+      if (intent.everyone && s.meetingId) {
+        // "Sab aa gaye": the leader vouches for the whole group, as she would tick every name on paper.
+        const missing = ctx.members.filter((m) => !present.has(m.id));
+        return reply({ ...free, phase: 'entries' }, { key: 'attendanceDone', presentCount: ctx.members.length, absent: [] },
+          missing.map((m) => attendanceDraft(s.meetingId!, m.id, text)));
+      }
       return reply({ ...free, phase: 'entries' }, {
         key: 'attendanceDone', presentCount: present.size,
         absent: ctx.members.filter((m) => !present.has(m.id)).map((m) => m.id),

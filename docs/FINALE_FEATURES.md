@@ -70,7 +70,7 @@ Each decision took 0.9 to 1.5 seconds. **Two limits, stated plainly:** similar v
 
 ## How these were checked
 
-- `npm test`: 216 tests (was 159), including 98 off-script sentences and 8 tests for the try-to-break-it page.
+- `npm test`: 231 tests (was 159), including 98 off-script sentences, whole meetings in natural Hindi, Marathi and English, and 8 tests for the try-to-break-it page.
 - `npm run build`, and `docker compose up --build`: the container serves the app, the face models, and the speech runtime with the right content types (`.mjs` as JavaScript, `.wasm` as WebAssembly; this was a real bug found while testing and fixed).
 - Chrome end-to-end runs: live meeting with switches off (unchanged), voice receipts, passbook, face check to PIN, voice enrolment and identification, and the built-in demo player with every switch on (plays through, no camera).
 - The new face and voice code loads only when used: the offline pre-download is 450 KB (it was 386 KB).

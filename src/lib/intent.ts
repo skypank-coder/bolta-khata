@@ -17,7 +17,8 @@ export interface MoneyItem {
 
 export type Intent =
   | { kind: 'start' }
-  | { kind: 'attendanceDone' }
+  /** "Haziri poori" closes attendance; "sab aa gaye" / "everyone is present" also marks every member present. */
+  | { kind: 'attendanceDone'; everyone?: boolean }
   | { kind: 'end' }
   | { kind: 'confirm' }
   | { kind: 'reject'; correction?: EntryIntent }
@@ -65,7 +66,7 @@ const REJECT = w(['galat', 'galath', 'nahi', 'nahin', 'nai', 'na', 'no', 'nako',
   'not', 'dont', 'nope', 'never', 'reject', 'rejected', 'deny', 'denied', 'incorrect', 'mana', 'nakar']);
 /** Words that ask the app to hold on. They never count as a yes, even next to "haan" or "ji". */
 const WAIT = w(['ruko', 'rukiye', 'rukie', 'ruk', 'ruka', 'rukna', 'rukho', 'rukjao', 'rukiyega', 'thamba', 'thamb', 'thambaa',
-  'thaamba', 'thamb', 'thambva', 'wait', 'hold', 'thehro', 'thehriye', 'tehro', 'theharo', 'thairo']);
+  'thaamba', 'thamb', 'thambva', 'thanba', 'thaanbaa', 'thanbaa', 'thanb', 'thaanb', 'wait', 'hold', 'thehro', 'thehriye', 'tehro', 'theharo', 'thairo']);
 const WAIT_PHRASES = ['ek minute', 'ek minat', 'ek mint', 'ek min', 'ek second', 'ek sekand', 'ek sec', 'do minute', 'do minat',
   'one minute', 'one second', 'just a minute', 'just a second', 'ek minit', 'zara ruko', 'abhi ruko', 'ek kshan'];
 /** Words that may sit next to a clean yes ("haan ji, bilkul sahi hai didi") without making it chatter. */
@@ -73,11 +74,14 @@ const YES_FILLER = w(['hai', 'he', 'hain', 'h', 'ahe', 'aahe', 'aaahe', 'bilkul'
   'sabhi', 'didi', 'behen', 'bahan', 'tai', 'mausi', 'is', 'its', 'it', 'thats', 'that', 'all', 'everything', 'sir', 'madam',
   'bhai', 'ekdam', 'pakka', 'absolutely', 'perfect', 'fine', 'good', 'theek', 'thik', 'aahe', 'hota', 'hoti',
   // "likh lo", "likh dijiye", "save it", "that's right", "go ahead": still a clean yes.
-  'likh', 'lo', 'lijiye', 'likhiye', 'likho', 'dijiye', 'kar', 'karo', 'kariye', 'save', 's', 'go', 'ahead', 'write', 'liya', 'lena', 'please']);
+  'likh', 'lo', 'lijiye', 'likhiye', 'likho', 'dijiye', 'kar', 'karo', 'kariye', 'save', 's', 'go', 'ahead', 'write', 'liya', 'lena', 'please',
+  // "yes, close it" when asked whether to close the meeting.
+  'close']);
 const APPROVE = w(['manzoor', 'manjoor', 'manjur', 'manzur', 'approve', 'approved', 'sweekar', 'svikar', 'mangoor', 'pass']);
 const SELF = w(['main', 'mai', 'mein', 'mera', 'meri', 'mere', 'mujhe', 'maine', 'mi', 'majha', 'majhi', 'mazha', 'mazi', 'my', 'i', 'me', 'mine']);
 const QUESTION = w(['kitna', 'kitni', 'kitne', 'kiti', 'kevdha', 'how', 'much', 'kya', 'batao', 'bataiye', 'sangaa', 'sanga', 'balance', 'hisab', 'hisaab']);
-const GROUP = w(['group', 'samuh', 'samooh', 'sabha', 'gat', 'sangh']);
+const GROUP = w(['group', 'samuh', 'samooh', 'sabha', 'gat', 'sangh', 'gataakde', 'gatakade', 'gatakde', 'gataat', 'gatat',
+  'gataache', 'gatache', 'gataachya', 'gatachya', 'gatala', 'groupkade', 'samuhkade']);
 /** Words used when the cash box is counted: "haath mein 20,100 hai", "nakad gina 20100", "rokh 20100". */
 const CASH = w(['haath', 'hath', 'haat', 'nakad', 'nakd', 'nakdi', 'cash', 'rokad', 'rokh', 'rok', 'ginti', 'gina', 'gini',
   'ginkar', 'counted', 'count', 'hand', 'galla', 'peti', 'dabba', 'bakse', 'baksa']);
@@ -115,13 +119,14 @@ const PHRASES = {
   start: ['meeting shuru', 'meeting suru', 'sabha shuru', 'baithak shuru', 'baithak suru', 'shuru karo', 'shuru kare', 'suru kara',
     'start meeting', 'start the meeting', 'meeting start', 'meeting chalu', 'begin meeting', 'begin the meeting', 'open the meeting',
     'open meeting', 'lets start', 'let us start'],
-  end: ['meeting band', 'meeting khatam', 'meeting samapt', 'sabha band', 'baithak band', 'band karo', 'band kara', 'end meeting',
+  end: ['meeting sanplee', 'meeting sanpli', 'meeting sampli', 'meeting sampali', 'baithak sanpli', 'sabha sanpli', 'meeting band', 'meeting khatam', 'meeting khatm', 'baithak khatm', 'baithak khatam', 'sabha khatm', 'khatm karo', 'khatam karo', 'meeting samapt', 'sabha band', 'baithak band', 'band karo', 'band kara', 'end meeting',
     'end the meeting', 'close meeting', 'close the meeting', 'meeting close', 'meeting end', 'meeting sampli', 'stop meeting',
     'stop the meeting', 'finish meeting', 'finish the meeting', 'meeting over', 'meeting stop', 'meeting finish'],
   attendanceWord: ['haziri', 'hajiri', 'hajri', 'haazri', 'hajeri', 'attendance', 'upasthiti'],
-  attendanceDone: ['puri', 'puri hui', 'done', 'complete', 'khatam', 'purn', 'ho gayi', 'ho gai'],
+  attendanceDone: ['puri', 'puri hui', 'done', 'complete', 'khatam', 'khatm', 'purn', 'ho gayi', 'ho gai'],
   everyoneHere: ['sab aa gaye', 'sab aa gayi', 'sab aagaye', 'everyone is here', 'everyone is present', 'all present', 'all are present',
-    'everybody is here', 'sab log aa gaye', 'sabhi aa gaye', 'sab hazir', 'sab haazir', 'sagle aale'],
+    'everybody is here', 'sab log aa gaye', 'sabhi aa gaye', 'sab hazir', 'sab haazir', 'sagle aale',
+    'sab aa gae', 'sab aa gai', 'sabhi aa gae', 'sabhi aa gai', 'sab log aa gae', 'saglya aalya', 'sagli aali', 'sarv aale', 'sagle aale aahet'],
   undo: ['pichli entry hatao', 'pichhli entry hatao', 'pichli entry', 'last entry hatao', 'entry hatao', 'hatao', 'mitao', 'undo',
     'cancel karo', 'radd karo', 'kaat do', 'magil nond kadha', 'cancel last entry', 'cancel the last entry', 'delete last entry',
     'remove last entry', 'undo last', 'last entry cancel'],
@@ -129,12 +134,17 @@ const PHRASES = {
     'what should i say', 'what do i say', 'how to use', 'how does this work', 'kya bol sakte'],
   repeat: ['phir se bolo', 'fir se bolo', 'phir se', 'fir se', 'dobara bolo', 'repeat', 'kya bola', 'kya kaha', 'punha sanga'],
   groupMoney: ['group ke paas', 'group ke pas', 'samooh ke paas', 'samuh ke pas', 'kul paisa', 'total kitna', 'total paisa',
-    'cash kitna', 'gat kade', 'group me kitna', 'group mein kitna'],
+    'cash kitna', 'gat kade', 'group me kitna', 'group mein kitna', 'how much cash', 'cash do we have', 'money do we have',
+    'total cash', 'cash in the group', 'money in the group'],
+  attendanceClose: ['thats everyone', 'that s everyone', 'that is everyone', 'thats all for attendance', 'that s all for attendance', 'attendance over', 'attendance finished',
+    'bas itne hi', 'bas itni hi', 'itne hi log', 'bas itkich'],
 };
 
 function hasPhrase(joined: string, list: string[]): boolean {
   return list.some((p) => joined.includes(` ${p.split(' ').map(fold).join(' ')} `));
 }
+
+const PAY = w(['pay', 'pays', 'paid', 'paying', 'towards', 'toward', 'bhara', 'bharla', 'bharle', 'bharli']);
 
 function classifyKeyword(f: string): MoneyType | null {
   for (const t of ['repayment', 'savings', 'loan'] as MoneyType[]) if (KEYWORDS[t].has(f)) return t;
@@ -148,6 +158,9 @@ function pairItems(tokens: string[], spans: NumberSpan[]) {
     .map((f, i) => ({ type: classifyKeyword(f), pos: i }))
     .filter((k): k is { type: MoneyType; pos: number } => k.type !== null);
 
+  // "pays 200 towards her loan" / "loan madhe bharle": paying into a loan is a repayment.
+  kws = kws.map((k) => (k.type === 'loan' && folded.slice(Math.max(0, k.pos - 4), k.pos).some((f) => PAY.has(f))
+    ? { ...k, type: 'repayment' as MoneyType } : k));
   // "loan ki kist" / "loan chukaya" is a repayment, not a new loan.
   kws = kws.filter((k) => !(k.type === 'loan' && kws.some((o) => o.type === 'repayment'
     && ((o.pos > k.pos && o.pos - k.pos <= 2) || (o.pos < k.pos && k.pos - o.pos <= 4)))));
@@ -196,7 +209,8 @@ export function parseIntent(text: string, members: NamedMember[]): Intent {
   if (hasPhrase(joined, ADD_MEMBER)) return { kind: 'addMember', name: extractNewName(text) };
   if (hasPhrase(joined, PHRASES.start)) return { kind: 'start' };
   if (hasPhrase(joined, PHRASES.end)) return { kind: 'end' };
-  if ((hasPhrase(joined, PHRASES.attendanceWord) && hasPhrase(joined, PHRASES.attendanceDone)) || hasPhrase(joined, PHRASES.everyoneHere)) {
+  if (hasPhrase(joined, PHRASES.everyoneHere)) return { kind: 'attendanceDone', everyone: true };
+  if ((hasPhrase(joined, PHRASES.attendanceWord) && hasPhrase(joined, PHRASES.attendanceDone)) || hasPhrase(joined, PHRASES.attendanceClose)) {
     return { kind: 'attendanceDone' };
   }
   if (hasPhrase(joined, PHRASES.undo)) return { kind: 'undo' };
