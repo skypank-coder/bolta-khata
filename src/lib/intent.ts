@@ -51,15 +51,18 @@ export interface EntryIntent {
 const w = (list: string[]) => new Set(list.map(fold));
 
 const KEYWORDS: Record<MoneyType, Set<string>> = {
-  savings: w(['bachat', 'bachaat', 'bachatt', 'jama', 'saving', 'savings', 'deposit', 'bachhat', 'bacht']),
+  savings: w(['bachat', 'bachaat', 'bachatt', 'jama', 'saving', 'savings', 'deposit', 'bachhat', 'bacht', 'deposited', 'deposits',
+    'saved', 'jamaa']),
   repayment: w(['kist', 'kisht', 'kishti', 'kisth', 'qist', 'kistt', 'emi', 'installment', 'instalment', 'hapta', 'hafta',
-    'repay', 'repayment', 'chukaya', 'chukayi', 'chukaye', 'chukana', 'wapas', 'vapas', 'lautaya', 'parat']),
+    'repay', 'repayment', 'chukaya', 'chukayi', 'chukaye', 'chukana', 'wapas', 'vapas', 'lautaya', 'parat', 'repaid', 'repays',
+    'repaying', 'returned', 'chukai', 'chukti', 'installments', 'instalments']),
   loan: w(['loan', 'lon', 'lone', 'rin', 'karj', 'karz', 'karja', 'udhaar', 'udhar', 'borrow', 'credit']),
 };
 
 const CONFIRM = w(['sahi', 'sahee', 'haan', 'han', 'ha', 'haa', 'hanji', 'haanji', 'theek', 'thik', 'yes', 'ok', 'okay', 'bilkul',
-  'barobar', 'ho', 'correct', 'right', 'ji', 'jee', 'hoy', 'sach']);
-const REJECT = w(['galat', 'galath', 'nahi', 'nahin', 'nai', 'na', 'no', 'nako', 'chuk', 'chuki', 'wrong', 'mat', 'galti']);
+  'barobar', 'ho', 'correct', 'right', 'ji', 'jee', 'hoy', 'sach', 'yeah', 'yep', 'yup', 'ya', 'yah', 'sure', 'haa ji']);
+const REJECT = w(['galat', 'galath', 'nahi', 'nahin', 'nai', 'na', 'no', 'nako', 'chuk', 'chuki', 'wrong', 'mat', 'galti',
+  'not', 'dont', 'nope', 'never', 'reject', 'rejected', 'deny', 'denied', 'incorrect', 'mana', 'nakar']);
 /** Words that ask the app to hold on. They never count as a yes, even next to "haan" or "ji". */
 const WAIT = w(['ruko', 'rukiye', 'rukie', 'ruk', 'ruka', 'rukna', 'rukho', 'rukjao', 'rukiyega', 'thamba', 'thamb', 'thambaa',
   'thaamba', 'thamb', 'thambva', 'wait', 'hold', 'thehro', 'thehriye', 'tehro', 'theharo', 'thairo']);
@@ -68,7 +71,9 @@ const WAIT_PHRASES = ['ek minute', 'ek minat', 'ek mint', 'ek min', 'ek second',
 /** Words that may sit next to a clean yes ("haan ji, bilkul sahi hai didi") without making it chatter. */
 const YES_FILLER = w(['hai', 'he', 'hain', 'h', 'ahe', 'aahe', 'aaahe', 'bilkul', 'ekdum', 'ekdam', 'bas', 'to', 'toh', 'hi', 'sab',
   'sabhi', 'didi', 'behen', 'bahan', 'tai', 'mausi', 'is', 'its', 'it', 'thats', 'that', 'all', 'everything', 'sir', 'madam',
-  'bhai', 'ekdam', 'pakka', 'absolutely', 'perfect', 'fine', 'good', 'theek', 'thik', 'aahe', 'hota', 'hoti']);
+  'bhai', 'ekdam', 'pakka', 'absolutely', 'perfect', 'fine', 'good', 'theek', 'thik', 'aahe', 'hota', 'hoti',
+  // "likh lo", "likh dijiye", "save it", "that's right", "go ahead": still a clean yes.
+  'likh', 'lo', 'lijiye', 'likhiye', 'likho', 'dijiye', 'kar', 'karo', 'kariye', 'save', 's', 'go', 'ahead', 'write', 'liya', 'lena', 'please']);
 const APPROVE = w(['manzoor', 'manjoor', 'manjur', 'manzur', 'approve', 'approved', 'sweekar', 'svikar', 'mangoor', 'pass']);
 const SELF = w(['main', 'mai', 'mein', 'mera', 'meri', 'mere', 'mujhe', 'maine', 'mi', 'majha', 'majhi', 'mazha', 'mazi', 'my', 'i', 'me', 'mine']);
 const QUESTION = w(['kitna', 'kitni', 'kitne', 'kiti', 'kevdha', 'how', 'much', 'kya', 'batao', 'bataiye', 'sangaa', 'sanga', 'balance', 'hisab', 'hisaab']);
@@ -108,15 +113,20 @@ export function romanName(name: string): string {
 
 const PHRASES = {
   start: ['meeting shuru', 'meeting suru', 'sabha shuru', 'baithak shuru', 'baithak suru', 'shuru karo', 'shuru kare', 'suru kara',
-    'start meeting', 'start the meeting', 'meeting start', 'meeting chalu'],
+    'start meeting', 'start the meeting', 'meeting start', 'meeting chalu', 'begin meeting', 'begin the meeting', 'open the meeting',
+    'open meeting', 'lets start', 'let us start'],
   end: ['meeting band', 'meeting khatam', 'meeting samapt', 'sabha band', 'baithak band', 'band karo', 'band kara', 'end meeting',
-    'end the meeting', 'close meeting', 'close the meeting', 'meeting close', 'meeting end', 'meeting sampli'],
+    'end the meeting', 'close meeting', 'close the meeting', 'meeting close', 'meeting end', 'meeting sampli', 'stop meeting',
+    'stop the meeting', 'finish meeting', 'finish the meeting', 'meeting over', 'meeting stop', 'meeting finish'],
   attendanceWord: ['haziri', 'hajiri', 'hajri', 'haazri', 'hajeri', 'attendance', 'upasthiti'],
   attendanceDone: ['puri', 'puri hui', 'done', 'complete', 'khatam', 'purn', 'ho gayi', 'ho gai'],
-  everyoneHere: ['sab aa gaye', 'sab aa gayi', 'sab aagaye', 'everyone is here'],
+  everyoneHere: ['sab aa gaye', 'sab aa gayi', 'sab aagaye', 'everyone is here', 'everyone is present', 'all present', 'all are present',
+    'everybody is here', 'sab log aa gaye', 'sabhi aa gaye', 'sab hazir', 'sab haazir', 'sagle aale'],
   undo: ['pichli entry hatao', 'pichhli entry hatao', 'pichli entry', 'last entry hatao', 'entry hatao', 'hatao', 'mitao', 'undo',
-    'cancel karo', 'radd karo', 'kaat do', 'magil nond kadha'],
-  help: ['madad', 'help', 'kya bolna', 'kaise bolna', 'kya bolu', 'kaise bolu', 'samjhao', 'madat'],
+    'cancel karo', 'radd karo', 'kaat do', 'magil nond kadha', 'cancel last entry', 'cancel the last entry', 'delete last entry',
+    'remove last entry', 'undo last', 'last entry cancel'],
+  help: ['madad', 'help', 'kya bolna', 'kaise bolna', 'kya bolu', 'kaise bolu', 'samjhao', 'madat', 'what can i say',
+    'what should i say', 'what do i say', 'how to use', 'how does this work', 'kya bol sakte'],
   repeat: ['phir se bolo', 'fir se bolo', 'phir se', 'fir se', 'dobara bolo', 'repeat', 'kya bola', 'kya kaha', 'punha sanga'],
   groupMoney: ['group ke paas', 'group ke pas', 'samooh ke paas', 'samuh ke pas', 'kul paisa', 'total kitna', 'total paisa',
     'cash kitna', 'gat kade', 'group me kitna', 'group mein kitna'],
@@ -139,7 +149,8 @@ function pairItems(tokens: string[], spans: NumberSpan[]) {
     .filter((k): k is { type: MoneyType; pos: number } => k.type !== null);
 
   // "loan ki kist" / "loan chukaya" is a repayment, not a new loan.
-  kws = kws.filter((k) => !(k.type === 'loan' && kws.some((o) => o.type === 'repayment' && o.pos > k.pos && o.pos - k.pos <= 2)));
+  kws = kws.filter((k) => !(k.type === 'loan' && kws.some((o) => o.type === 'repayment'
+    && ((o.pos > k.pos && o.pos - k.pos <= 2) || (o.pos < k.pos && k.pos - o.pos <= 4)))));
   // "jama" right after a question word is a question ("kitna jama"), handled elsewhere.
 
   const items: MoneyItem[] = [];
@@ -175,7 +186,8 @@ function pairItems(tokens: string[], spans: NumberSpan[]) {
 }
 
 export function parseIntent(text: string, members: NamedMember[]): Intent {
-  const tokens = tokenize(text);
+  const tokens = tokenize(text).filter((t, i, all) => !(fold(t) === 'do' && i > 0 && i === all.length - 1
+    && ['likh', 'kar', 'de', 'likho', 'save'].includes(fold(all[i - 1]))));
   if (!tokens.length) return { kind: 'unknown' };
   const folded = tokens.map(fold);
   const joined = ` ${folded.join(' ')} `;
@@ -204,7 +216,10 @@ export function parseIntent(text: string, members: NamedMember[]): Intent {
   if (hasPhrase(joined, PHRASES.groupMoney) || (isQuestion && folded.some((f) => GROUP.has(f)) && !member.best)) {
     return { kind: 'queryGroup' };
   }
-  if (isQuestion && !spans.length) {
+  // A question is a balance question only if it is about a person or money ("kya haal hai" is small talk).
+  const aboutMoney = member.best || member.ambiguous || selfRef || folded.some((f) => classifyKeyword(f)
+    || ['balance', 'hisab', 'hisaab', 'paisa', 'paise', 'rupaye', 'rupees', 'kitna', 'kitni', 'kitne', 'kiti', 'kevdha', 'much'].includes(f));
+  if (isQuestion && !spans.length && aboutMoney) {
     return { kind: 'querySelf', member, selfRef };
   }
 

@@ -217,6 +217,20 @@ function handleEntry(state: MeetingState, ctx: Ctx, entry: EntryIntent, spoken: 
   );
 }
 
+/**
+ * "nahi, 600 hai" / "no it's 600" while Meena's 200 savings is being read back: a correction of THAT entry.
+ * No name said: it is still Meena's. One amount and no type: it is still savings.
+ */
+function correctPending(entry: EntryIntent, drafts: Draft[]): EntryIntent {
+  const owners = [...new Set(drafts.map((d) => d.memberId))];
+  if (entry.member.best || entry.member.ambiguous || owners.length !== 1) return entry;
+  const member: MatchResult = { best: { memberId: owners[0], score: 1, exact: true, start: 0, end: 0 }, ambiguous: null };
+  if (!entry.items.length && entry.unassigned.length === 1 && drafts.length === 1) {
+    return { ...entry, member, items: [{ type: drafts[0].type, amount: entry.unassigned[0] }], unassigned: [] };
+  }
+  return { ...entry, member };
+}
+
 function askLoan(state: MeetingState, ctx: Ctx, draft: Draft, spoken: string): StepResult {
   const cash = computeBalances(ctx.ledger).groupCash;
   if (draft.amount > cash) return reply({ ...state, pending: null }, { key: 'loanNoCash', draft, cash });
@@ -414,9 +428,10 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
           return reply({ ...s, pending: null }, { key: 'saved', drafts: p.drafts }, drafts);
         }
         if (intent.kind === 'reject') {
-          if (intent.correction) return handleEntry({ ...s, pending: null }, ctx, intent.correction, text);
+          if (intent.correction) return handleEntry({ ...s, pending: null }, ctx, correctPending(intent.correction, p.drafts), text);
           return reply({ ...s, pending: null }, { key: 'rejected' });
         }
+        // A new sentence without "nahi/galat" may be another member: it keeps its own name (or is asked for one).
         if (intent.kind === 'entry') return handleEntry({ ...s, pending: null }, ctx, intent, text);
         return reply(s, { key: 'confirmWaiting' });
       }
