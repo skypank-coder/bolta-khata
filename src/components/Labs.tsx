@@ -83,6 +83,7 @@ export function Labs({ lang, group, extra }: { lang: Lang; group: string; extra?
       {enrolling && <FaceCheck lang={lang} mode="enrol" group={group} onDone={() => { setEnrolling(false); refresh(); }} />}
       <legend className="px-1 font-semibold text-haldi-light">✨ {t.title}</legend>
       <p className="text-sm text-patra/85">{t.intro}</p>
+      <a href="#/parkho" className="inline-flex min-h-[40px] items-center rounded-lg px-3 text-sm font-semibold text-haldi-light ring-1 ring-haldi/60">🔍 {PARKHO[lang]}</a>
       {t.items.map((it) => {
         const on = f[it.key];
         const info = it.media ? saved(it.media) : null;
@@ -129,6 +130,8 @@ export function Labs({ lang, group, extra }: { lang: Lang; group: string; extra?
     </fieldset>
   );
 }
+
+const PARKHO: Record<Lang, string> = { hi: 'परखिए: इंजन को तोड़कर देखिए', mr: 'तपासा: इंजिन तोडून पाहा', en: 'Try to break the engine' };
 
 export type { Item as LabsItem };
 export const LABS_TEXT = T;
