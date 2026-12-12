@@ -75,6 +75,8 @@ export type Reply =
   | { key: 'closed' }
   | { key: 'stillOpen' }
   | { key: 'confirmWaiting' }
+  /** "ruko", "ek minute": the app holds on, and whatever it was waiting for still waits. */
+  | { key: 'waiting' }
   | { key: 'notHeard'; repeated: boolean }
   | { key: 'notUnderstood' }
   | { key: 'help' }
@@ -263,10 +265,15 @@ function emptyEntry(): EntryIntent {
 function bestIntent(heard: Heard, members: Member[]): Intent {
   const options = [heard.text, ...(heard.alternatives ?? [])].filter((t) => t && t.trim());
   let fallback: Intent = { kind: 'unknown' };
+  const mainWords = options.length ? tokenize(options[0]).length : 0;
   for (const [i, text] of options.entries()) {
     const intent = parseIntent(text, members);
     if (i === 0) fallback = intent;
-    if (intent.kind !== 'unknown') return intent;
+    if (intent.kind === 'unknown') continue;
+    // A yes or an approval counts only if the main transcript said it, or was too short to say anything else:
+    // chatter must never turn into "sahi hai" through one of the recogniser's other guesses.
+    if (i > 0 && (intent.kind === 'confirm' || intent.kind === 'approve') && mainWords > 3) continue;
+    return intent;
   }
   return fallback;
 }
@@ -280,6 +287,8 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
 
   const intent = bestIntent(heard, ctx.members);
   let s: MeetingState = { ...state, misses: 0 };
+  // Holding on never answers a question: whatever was pending keeps waiting.
+  if (intent.kind === 'wait') return reply(s, { key: 'waiting' });
   // Waiting for a new member's name, but this sentence is clearly something else
   // ("Rekha 500 bachat", "meeting band karo"): drop the request and handle it normally.
   if (s.pending?.kind === 'needNewName' && intent.kind !== 'addMember'

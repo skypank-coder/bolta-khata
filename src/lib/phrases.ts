@@ -99,6 +99,7 @@ function hi(r: Reply, f: Fmt): string {
     case 'closed': return 'मीटिंग बंद। रिपोर्ट और सबकी रसीद तैयार है।';
     case 'stillOpen': return 'ठीक है, मीटिंग चालू है।';
     case 'confirmWaiting': return 'पहले बताइए: सही है या ग़लत?';
+    case 'waiting': return 'ठीक है, रुकते हैं। तैयार हों तो बोलिए।';
     case 'notHeard': return r.repeated ? 'आवाज़ साफ़ नहीं आई। फ़ोन के पास आकर बोलिए, या नीचे बटन दबाइए।' : 'आवाज़ साफ़ नहीं आई। दोबारा बोलिए।';
     case 'notUnderstood': return 'समझ नहीं आया। ऐसे बोलिए: मैं मीना, सौ रुपये बचत।';
     case 'help': return 'नाम, रकम और बचत या किस्त बोलिए। जैसे: मैं मीना, सौ रुपये बचत, पाँच सौ किस्त। अपना हिसाब सुनने के लिए: मेरा कितना जमा है?';
@@ -157,6 +158,7 @@ function mr(r: Reply, f: Fmt): string {
     case 'closed': return 'मीटिंग बंद. अहवाल आणि सगळ्यांच्या पावत्या तयार आहेत.';
     case 'stillOpen': return 'ठीक आहे, मीटिंग चालू आहे.';
     case 'confirmWaiting': return 'आधी सांगा: बरोबर की चूक?';
+    case 'waiting': return 'ठीक आहे, थांबते. तयार झाल्यावर सांगा.';
     case 'notHeard': return r.repeated ? 'आवाज स्पष्ट आला नाही. फोनजवळ येऊन बोला, किंवा खालचं बटण दाबा.' : 'आवाज स्पष्ट आला नाही. पुन्हा सांगा.';
     case 'notUnderstood': return 'समजलं नाही. असं सांगा: मी मीना, शंभर रुपये बचत.';
     case 'help': return 'नाव, रक्कम आणि बचत किंवा हप्ता सांगा. उदा: मी मीना, शंभर रुपये बचत. आपला हिशोब ऐकायला: माझी किती बचत आहे?';
@@ -215,6 +217,7 @@ function en(r: Reply, f: Fmt): string {
     case 'closed': return 'Meeting closed. The report and everyone\'s receipts are ready.';
     case 'stillOpen': return 'Okay, the meeting is still open.';
     case 'confirmWaiting': return 'First tell me: right or wrong?';
+    case 'waiting': return 'Okay, I will wait. Speak when you are ready.';
     case 'notHeard': return r.repeated ? 'I could not hear clearly. Come closer to the phone, or use the buttons below.' : 'I could not hear clearly. Please say it again.';
     case 'notUnderstood': return 'I did not understand. Say it like this: I am Meena, one hundred rupees savings.';
     case 'help': return 'Say a name, an amount, and savings or repayment. For example: I am Meena, one hundred savings, five hundred repayment. To hear your balance: how much have I saved?';

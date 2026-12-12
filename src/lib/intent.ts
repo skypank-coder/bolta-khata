@@ -21,6 +21,8 @@ export type Intent =
   | { kind: 'end' }
   | { kind: 'confirm' }
   | { kind: 'reject'; correction?: EntryIntent }
+  /** "ruko", "ek minute", "wait": hold on, never a yes. */
+  | { kind: 'wait' }
   | { kind: 'approve' }
   | { kind: 'undo' }
   | { kind: 'help' }
@@ -58,6 +60,15 @@ const KEYWORDS: Record<MoneyType, Set<string>> = {
 const CONFIRM = w(['sahi', 'sahee', 'haan', 'han', 'ha', 'haa', 'hanji', 'haanji', 'theek', 'thik', 'yes', 'ok', 'okay', 'bilkul',
   'barobar', 'ho', 'correct', 'right', 'ji', 'jee', 'hoy', 'sach']);
 const REJECT = w(['galat', 'galath', 'nahi', 'nahin', 'nai', 'na', 'no', 'nako', 'chuk', 'chuki', 'wrong', 'mat', 'galti']);
+/** Words that ask the app to hold on. They never count as a yes, even next to "haan" or "ji". */
+const WAIT = w(['ruko', 'rukiye', 'rukie', 'ruk', 'ruka', 'rukna', 'rukho', 'rukjao', 'rukiyega', 'thamba', 'thamb', 'thambaa',
+  'thaamba', 'thamb', 'thambva', 'wait', 'hold', 'thehro', 'thehriye', 'tehro', 'theharo', 'thairo']);
+const WAIT_PHRASES = ['ek minute', 'ek minat', 'ek mint', 'ek min', 'ek second', 'ek sekand', 'ek sec', 'do minute', 'do minat',
+  'one minute', 'one second', 'just a minute', 'just a second', 'ek minit', 'zara ruko', 'abhi ruko', 'ek kshan'];
+/** Words that may sit next to a clean yes ("haan ji, bilkul sahi hai didi") without making it chatter. */
+const YES_FILLER = w(['hai', 'he', 'hain', 'h', 'ahe', 'aahe', 'aaahe', 'bilkul', 'ekdum', 'ekdam', 'bas', 'to', 'toh', 'hi', 'sab',
+  'sabhi', 'didi', 'behen', 'bahan', 'tai', 'mausi', 'is', 'its', 'it', 'thats', 'that', 'all', 'everything', 'sir', 'madam',
+  'bhai', 'ekdam', 'pakka', 'absolutely', 'perfect', 'fine', 'good', 'theek', 'thik', 'aahe', 'hota', 'hoti']);
 const APPROVE = w(['manzoor', 'manjoor', 'manjur', 'manzur', 'approve', 'approved', 'sweekar', 'svikar', 'mangoor', 'pass']);
 const SELF = w(['main', 'mai', 'mein', 'mera', 'meri', 'mere', 'mujhe', 'maine', 'mi', 'majha', 'majhi', 'mazha', 'mazi', 'my', 'i', 'me', 'mine']);
 const QUESTION = w(['kitna', 'kitni', 'kitne', 'kiti', 'kevdha', 'how', 'much', 'kya', 'batao', 'bataiye', 'sangaa', 'sanga', 'balance', 'hisab', 'hisaab']);
@@ -167,7 +178,6 @@ export function parseIntent(text: string, members: NamedMember[]): Intent {
   const tokens = tokenize(text);
   if (!tokens.length) return { kind: 'unknown' };
   const folded = tokens.map(fold);
-  const set = new Set(folded);
   const joined = ` ${folded.join(' ')} `;
   const short = tokens.length <= 4;
 
@@ -198,22 +208,29 @@ export function parseIntent(text: string, members: NamedMember[]): Intent {
     return { kind: 'querySelf', member, selfRef };
   }
 
-  if (folded.some((f) => APPROVE.has(f)) && !spans.length) return { kind: 'approve' };
+  // Safety first: "ruko", "ek minute" or any "nahi/galat" means this is not a yes or an approval.
+  const hasReject = folded.some((f) => REJECT.has(f));
+  const hasWait = folded.some((f) => WAIT.has(f)) || hasPhrase(joined, WAIT_PHRASES);
+  if (hasWait && !hasReject) return { kind: 'wait' };
+
+  if (folded.some((f) => APPROVE.has(f)) && !spans.length && !hasReject) return { kind: 'approve' };
 
   const { items, unassigned, missingAmount } = pairItems(tokens, spans);
   const entry: EntryIntent = { kind: 'entry', member, selfRef, items, unassigned, missingAmount };
   const hasMoney = items.length > 0 || unassigned.length > 0 || missingAmount.length > 0;
 
-  const leadsWithReject = REJECT.has(folded[0]) || (short && folded.some((f) => REJECT.has(f)));
-  if (leadsWithReject) return hasMoney ? { kind: 'reject', correction: entry } : { kind: 'reject' };
-  if (!hasMoney && (short || CONFIRM.has(folded[0])) && folded.some((f) => CONFIRM.has(f)) && !member.best) {
+  const leadsWithReject = REJECT.has(folded[0]) || (short && hasReject) || (hasReject && hasWait)
+    || (hasReject && folded.some((f) => APPROVE.has(f) || CONFIRM.has(f)));
+  if (leadsWithReject) return hasMoney && !hasWait ? { kind: 'reject', correction: entry } : { kind: 'reject' };
+  // Only a clean yes saves: every word is a yes-word or a harmless filler, nothing else.
+  const cleanYes = folded.every((f) => CONFIRM.has(f) || YES_FILLER.has(f) || APPROVE.has(f));
+  if (!hasMoney && cleanYes && folded.some((f) => CONFIRM.has(f)) && !member.best) {
     return { kind: 'confirm' };
   }
 
   if (hasMoney && (items.length || missingAmount.length || member.best || member.ambiguous)) return entry;
   if (member.best || member.ambiguous) return { kind: 'name', member };
   if (spans.length === 1) return { kind: 'amountOnly', amount: spans[0].value };
-  if (set.has('sahi') || set.has('haan')) return { kind: 'confirm' };
   return { kind: 'unknown' };
 }
 
