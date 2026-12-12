@@ -6,7 +6,7 @@
 **Every member speaks her own entry. The phone reads it back to the whole group. Nothing is written until the group says *"sahi hai"*, and after that nobody can quietly change it.**
 
 ![Voice-first](https://img.shields.io/badge/voice--first-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-9E1B1F?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-207%20passing-1C7A48?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-216%20passing-1C7A48?style=for-the-badge)
 ![API keys](https://img.shields.io/badge/API%20keys-none-1D2766?style=for-the-badge)
 ![Run](https://img.shields.io/badge/docker%20compose%20up-port%203000-E0A100?style=for-the-badge)
 
@@ -40,6 +40,8 @@ docker compose up --build
 3. Press **▶ Try it in one click** (*एक क्लिक में आज़माइए*). No number, no form: a guest account and a saved group of 12 members with 14 months of history are created on the server, and the meeting opens with Sakhi's tour.
 4. Press the mic once and say **"meeting shuru karo"**, then **"main Meena hoon"**, **"haazri poori"**, **"main Meena, sau rupaye bachat"**, **"sahi hai"**. Every step also has a tap-to-say button under *Now say*, so it works without a mic too.
 5. Open the **Ledger** tab, or watch a whole meeting play itself in the offline demo (website → *Offline demo* → *Play a full demo meeting*), where **Try tampering** turns the ledger red at the exact entry changed.
+
+**Try to break it:** open **[bolta-khata.onrender.com/#/parkho](https://bolta-khata.onrender.com/#/parkho)** and type or say anything ("not approved", "haan ruko ek minute", "Sunita 300 bachat"). The real engine shows the words it heard, what it understood, which safety rule decided, its reply, and the hash-chained entry. One button changes an old amount, and the chain check catches it. It runs on a sample group in memory; nothing is saved.
 
 **Two-screen live demo:** in the group's ☰ menu, copy the 6-letter code. In a second browser, sign up, choose *Follow a group with a code*, and open it: it shows **LIVE**, and every entry made on the first screen appears within seconds, coins flying into the pot.
 
@@ -104,7 +106,7 @@ The meeting already happens out loud. **Bolta Khata makes the record happen out 
 
 ### Working product (25%)
 - **A full product, not a mock-up:** website, mobile + PIN accounts, a groups dashboard, roles with join codes, offline-first cloud sync, guest trials. All in one container.
-- **207 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
+- **216 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
 - **Works without network:** the ledger lives on the phone (IndexedDB) and syncs when signal returns; installable as an app (PWA).
 - **Every spoken question also has a big button**, for noisy rooms and for judges without a mic.
 
@@ -182,7 +184,7 @@ This exact meeting is the built-in demo, and it runs through the real engine in 
 ## Proof it works: stress-tested, not demo-tested
 
 ```
- 207 tests · all passing · npm test
+ 216 tests · all passing · npm test
  ├─ 91,000  spoken Hindi amounts (10 → 99,999) parsed back exactly
  ├─  2,000  random amounts × 3 formats (₹, rs, Indian digit grouping)
  ├─    600  seeded random meetings × 45 noisy utterances each
@@ -252,7 +254,7 @@ Turn them on in **☰ → ✨ नई सुविधाएँ (New features)**. 
 
 | Feature | What it does | Tested so far |
 |---|---|---|
-| **Only a clean yes saves** (always on) | *Ruko / ek minute / wait* never confirm; any *nahi / galat* rejects; "manzoor nahi hai" never approves | 28 automated cases, plus the 600-meeting stress test |
+| **Only a clean yes saves** (always on) | *Ruko / ek minute / wait* never confirm; any *nahi / galat* rejects; "manzoor nahi hai" never approves | 28 automated cases, 98 off-script sentences (this found and fixed "not approved" being read as an approval), plus the 600-meeting stress test |
 | **Awaaz ki Raseed** | Keeps the group's own "sahi hai" / "manzoor" with the entries it confirmed; ▶ play on the Ledger page | Chrome with a fake microphone; not yet on a real Android phone |
 | **Meri Passbook** | One page per member, built only from the ledger, read aloud on request. Not a credit score | Unit tests and Chrome |
 | **Face check before a loan** | After "manzoor", the leader's face must match and blink, on the phone; PIN after 2 misses; entry labelled face or PIN | Gate, PIN and blink logic tested; **not yet tested with a real face** (the test camera has none) |
@@ -293,7 +295,7 @@ Details, measured results and how to test each one on a phone: [`docs/FINALE_FEA
 npm install
 npm run dev:api   # API + SQLite on :8787 (Node 22.18+ runs the TypeScript directly)
 npm run dev       # website on http://localhost:3000, /api proxied to :8787
-npm test          # 207 tests
+npm test          # 216 tests
 ```
 
 Production without Docker: `npm run build && npm start` serves everything on port 3000. All settings in [`.env.example`](.env.example) are optional.

@@ -52,8 +52,8 @@
   <h1>बोलता खाता</h1>
   <p style="font-family:'Yatra One';font-size:44px;margin-top:10px">Bolta Khata</p>
   <p class="sub">The weekly Self-Help Group meeting, run by voice. Every member speaks her own entry, the phone reads it back to the whole group, and it is written only after the group says "sahi hai". After that, nobody can quietly change it.</p>
-  <p class="meta">India Runs on Voice, Round 2<br>Theme: Livelihoods and small business<br>Try it live: bolta-khata.onrender.com<br>Demo video: youtu.be/O0-KN264s1s<br>Code: github.com/skypank-coder/bolta-khata<br>Runs with one command: docker compose up</p>
-  <p class="contents">1–5 Problem and solution<br>6–8 Product and proof<br>9–10 Addressable market<br>11–12 Third-party dependencies and risks<br>13–15 Go-to-market plan</p>
+  <p class="meta">India Runs on Voice, Grand Finale<br>Theme: Livelihoods and small business<br>Try it live: bolta-khata.onrender.com<br>Demo video: youtu.be/O0-KN264s1s<br>Code: github.com/skypank-coder/bolta-khata<br>Runs with one command: docker compose up</p>
+  <p class="contents">1–5 Problem and solution<br>6–9 Product, proof and edge<br>10–11 Addressable market<br>12–13 Third-party dependencies and risks<br>14–16 Go-to-market and next</p>
 </section>
 
 <!-- 1 -->
@@ -180,18 +180,20 @@
 <section class="slide">
   <span class="num">7</span>
   <p class="section">Proof</p>
-  <h2>Stress-tested, not demo-tested: 159 automated tests</h2>
+  <h2>Stress-tested, not demo-tested: 216 automated tests</h2>
   <div class="cols small">
     <ul>
       <li>91,000 spoken Hindi amounts (10 to 99,999) parsed back exactly.</li>
       <li>600 random meetings of 45 noisy sentences each (Hinglish, Devanagari, half-sentences, silence, gibberish), checked after every sentence: the chain stays valid, cash never goes negative, no loan goes below zero, no money is written without a "yes", no member is added twice.</li>
       <li>Whole spoken meetings in Hindi, Marathi and English through the real engine.</li>
       <li>Every phrase the coach can suggest, tried in the state it is suggested.</li>
+      <li>98 off-script sentences a mentor might say, in English, Hinglish, Hindi and Marathi, each checked for the right answer.</li>
       <li>API tests over real HTTP: sign-up, lockout, guest trial, sync, tampered or nonsensical entries refused, read-only followers.</li>
     </ul>
     <div>
-      <p style="font-weight:700;margin-bottom:8px">Nine real bugs found by these tests, all fixed:</p>
+      <p style="font-weight:700;margin-bottom:8px">Ten real bugs found by these tests, all fixed:</p>
       <ul>
+        <li>"not approved" was read as an approval</li>
         <li>"tees" (30) was being saved as ₹23</li>
         <li>पचहत्तर (75) was not understood</li>
         <li>An overpaid loan could go below zero (now: loan closed, rest to savings)</li>
@@ -206,9 +208,32 @@
   </div>
 </section>
 
-<!-- 8 -->
+<!-- edge -->
 <section class="slide">
   <span class="num">8</span>
+  <p class="section">Competitive edge</p>
+  <h2>AI listens, rules decide, the ledger proves it</h2>
+  <div class="cols small">
+    <ul>
+      <li><b>No AI model decides about money.</b> Every sentence goes through our own rules engine on the phone: the same sentence always gets the same answer, with no API bill and no key.</li>
+      <li><b>Only a clean yes saves.</b> "ruko", "ek minute", "nahi", "not approved" and "haan lekin…" never move money.</li>
+      <li><b>It asks, never guesses:</b> two similar names, a missing amount, or a loan bigger than the cash box.</li>
+      <li><b>Every entry is chained to the one before.</b> Change one old amount and the check stops at exactly that entry.</li>
+      <li><b>Languages:</b> Hindi, Marathi and English today. A new language is a word list plus tests; the engine does not change.</li>
+    </ul>
+    <div class="card">
+      <h3>Try to break it yourself</h3>
+      <p style="font-size:24px;font-weight:700;margin:6px 0 10px">bolta-khata.onrender.com/#/parkho</p>
+      <p>Type or say anything. The page shows the words it heard, what it understood, which rule decided, the reply, and the chained entry.</p>
+      <p style="margin-top:10px">One button changes an old amount in the khata, and the chain check catches it on screen.</p>
+      <p style="margin-top:10px">A sample group in memory: nothing is saved.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="num">9</span>
   <p class="section">How it works</p>
   <h2>Simple, cheap and private by design</h2>
   <div class="cols small">
@@ -231,7 +256,7 @@
 
 <!-- 9 -->
 <section class="slide">
-  <span class="num">9</span>
+  <span class="num">10</span>
   <p class="section">Addressable market</p>
   <h2>Addressable market: about 90 lakh groups, 9 crore+ women</h2>
   <table>
@@ -245,7 +270,7 @@
 
 <!-- 10 -->
 <section class="slide">
-  <span class="num">10</span>
+  <span class="num">11</span>
   <p class="section">Addressable market: alternatives and business model</p>
   <h2>What groups use today, and how Bolta Khata pays for itself</h2>
   <div class="cols small">
@@ -268,7 +293,7 @@
 
 <!-- 11 -->
 <section class="slide">
-  <span class="num">11</span>
+  <span class="num">12</span>
   <p class="section">Third-party dependencies: cost and availability</p>
   <h2>What we rely on, what it costs, what could go wrong</h2>
   <table class="tight">
@@ -284,7 +309,7 @@
 
 <!-- 12 -->
 <section class="slide">
-  <span class="num">12</span>
+  <span class="num">13</span>
   <p class="section">Third-party dependencies: risk plan</p>
   <h2>If a dependency gets costly or stops, the meeting does not</h2>
   <div class="cols small">
@@ -304,7 +329,7 @@
 
 <!-- 13 -->
 <section class="slide">
-  <span class="num">13</span>
+  <span class="num">14</span>
   <p class="section">Go-to-market plan</p>
   <h2>Go-to-market: reach groups through the people they already trust</h2>
   <table>
@@ -318,7 +343,7 @@
 
 <!-- 14 -->
 <section class="slide">
-  <span class="num">14</span>
+  <span class="num">15</span>
   <p class="section">Go-to-market: channels and onboarding</p>
   <h2>How a group starts using it, in one meeting</h2>
   <div class="cols small">
@@ -339,17 +364,24 @@
 
 <!-- 15 -->
 <section class="slide">
-  <span class="num">15</span>
+  <span class="num">16</span>
   <p class="section">Next</p>
-  <h2>What we will build at the finale, and what we are asking for</h2>
+  <h2>What we built for the finale, and what we are asking for</h2>
   <div class="cols small">
-    <ul>
-      <li>On-device speech recognition, so the whole meeting works with no internet.</li>
-      <li>Missed-call and voice-call access, so members with feature phones can hear their own balance.</li>
-      <li>Speaker check on loan approval, so only the leader's own voice can say "manzoor".</li>
-      <li>Encrypted backup and LokOS-format export.</li>
-      <li>More languages through Bhashini.</li>
-    </ul>
+    <div>
+      <p style="font-weight:700;margin-bottom:6px">Built for the finale (the four new meeting features each have their own switch, off by default):</p>
+      <ul>
+        <li>Try-to-break-it page: the engine explains every decision.</li>
+        <li>Voice receipt: the group's own "sahi hai" kept with the entry, on the phone only.</li>
+        <li>Member passbook from the ledger. Not a credit score.</li>
+        <li>Face and blink check before a loan, PIN after two failures.</li>
+        <li>Voice hint for who is speaking: always read back, never saves alone.</li>
+      </ul>
+      <p style="font-weight:700;margin:12px 0 6px">Next:</p>
+      <ul>
+        <li>On-device speech, missed-call access, Bhashini languages, LokOS export.</li>
+      </ul>
+    </div>
     <div>
       <p><b>We are asking for:</b> an NGO or State Rural Livelihood Mission partner for the 30-group pilot, and introductions to banks that lend to Self-Help Groups.</p>
       <p style="margin-top:18px"><b>Try it now:</b> open bolta-khata.onrender.com in Chrome or Edge and press "Try it in one click" (no install).<br><b>Watch:</b> youtu.be/O0-KN264s1s (3-minute demo)<br><b>Run it yourself:</b> github.com/skypank-coder/bolta-khata, then "docker compose up".</p>
