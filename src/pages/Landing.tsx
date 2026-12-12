@@ -9,6 +9,12 @@ import { useDeviceLang } from '../lib/prefs';
 import { SITE } from '../lib/site';
 import { UI } from '../lib/ui';
 
+const BREAK_IT: Record<'hi' | 'mr' | 'en', string> = {
+  hi: 'इसे तोड़कर देखिए: हर फ़ैसले की वजह',
+  mr: 'हे तोडून पाहा: प्रत्येक निर्णयाचं कारण',
+  en: 'Try to break it: see why it decides',
+};
+
 /** The public website: what it is, how a meeting works, who it is for, and a way in. */
 export function Landing({ user, go, onTrial }: { user: User | null; go: (to: string) => void; onTrial: () => Promise<void> }) {
   const [lang] = useDeviceLang();
@@ -73,6 +79,13 @@ export function Landing({ user, go, onTrial }: { user: User | null; go: (to: str
                 </button>
               )}
             </div>
+            <button
+              type="button"
+              onClick={() => go('/parkho')}
+              className="mt-4 min-h-[44px] rounded-lg px-4 text-lg font-semibold text-haldi-light ring-1 ring-haldi/60 hover:bg-bahi-dark/40"
+            >
+              🔍 {BREAK_IT[lang]}
+            </button>
             {!user && <p className="mt-3 max-w-xl text-patra/85">{s.hero.trialHint}</p>}
             <button type="button" onClick={() => go('/demo')} className="mt-2 text-patra/85 underline underline-offset-4 hover:text-patra">
               {s.hero.offlineDemo}
