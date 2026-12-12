@@ -81,6 +81,8 @@ function hi(r: Reply, f: Fmt): string {
     case 'loanNoCash': return `ग्रुप के पास सिर्फ़ ${f.money(r.cash)} हैं। इतना लोन नहीं दे सकते।`;
     case 'loanSaved': return `लोन मंज़ूर। ${f.name(r.draft.memberId)} को ${f.money(r.draft.amount)} लिख लिया।`;
     case 'loanWaiting': return 'लोन के लिए नेता जी बोलें: मंज़ूर। या बोलें: नहीं।';
+    case 'faceAsk': return `नेता जी, पैसा देने से पहले कैमरे की ओर देखिए और एक बार पलक झपकाइए।`;
+    case 'verifyFailed': return `पहचान नहीं हुई, इसलिए ${f.name(r.draft.memberId)} का लोन नहीं दिया गया। पैसा ग्रुप के पास ही है।`;
     case 'noLoanToRepay': return `${f.name(r.member)} का कोई लोन बाकी नहीं है। क्या यह बचत है?`;
     case 'needMember': return 'किसका पैसा है? नाम बोलिए।';
     case 'pick': return `${f.name(r.options[0])} या ${f.name(r.options[1])}?`;
@@ -140,6 +142,8 @@ function mr(r: Reply, f: Fmt): string {
     case 'loanNoCash': return `गटाकडे फक्त ${f.money(r.cash)} आहेत. एवढं कर्ज देता येणार नाही.`;
     case 'loanSaved': return `कर्ज मंजूर. ${f.name(r.draft.memberId)} यांना ${f.money(r.draft.amount)} लिहिलं.`;
     case 'loanWaiting': return 'कर्जासाठी अध्यक्षांनी सांगा: मंजूर. किंवा: नाही.';
+    case 'faceAsk': return `अध्यक्ष, पैसे देण्याआधी कॅमेऱ्याकडे पाहा आणि एकदा पापणी मिटा.`;
+    case 'verifyFailed': return `ओळख पटली नाही, म्हणून ${f.name(r.draft.memberId)} यांना कर्ज दिलं नाही. पैसे गटाकडेच आहेत.`;
     case 'noLoanToRepay': return `${f.name(r.member)} यांचं कोणतंही कर्ज बाकी नाही. ही बचत आहे का?`;
     case 'needMember': return 'कोणाचे पैसे? नाव सांगा.';
     case 'pick': return `${f.name(r.options[0])} की ${f.name(r.options[1])}?`;
@@ -199,6 +203,8 @@ function en(r: Reply, f: Fmt): string {
     case 'loanNoCash': return `The group only has ${f.money(r.cash)}. It cannot give this loan.`;
     case 'loanSaved': return `Loan approved. ${f.money(r.draft.amount)} to ${f.name(r.draft.memberId)} is recorded.`;
     case 'loanWaiting': return 'For a loan, the leader must say: approve. Or say: no.';
+    case 'faceAsk': return 'Leader, before the money is released, look at the camera and blink once.';
+    case 'verifyFailed': return `The leader was not recognised, so the loan to ${f.name(r.draft.memberId)} was not given. The money stays with the group.`;
     case 'noLoanToRepay': return `${f.name(r.member)} has no loan to repay. Is this savings?`;
     case 'needMember': return 'Whose money is this? Say the name.';
     case 'pick': return `${f.name(r.options[0])} or ${f.name(r.options[1])}?`;

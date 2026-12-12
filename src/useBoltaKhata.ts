@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { appendEntries, computeBalances, verifyChain, type ChainReport, type LedgerEntry } from './lib/ledger';
-import { initialState, resumeState, step, type MeetingState, type Reply } from './lib/meeting';
+import { completeVerification, initialState, resumeState, step, type Draft, type MeetingState, type Reply, type StepResult } from './lib/meeting';
 import { DEMO_SCRIPT, render, SPEECH_LANG, type Rendered } from './lib/phrases';
 import { milestoneOf } from './lib/coach';
 import {
@@ -13,7 +13,7 @@ import { mergeLedgers } from './lib/sync';
 import { getDeviceLang, setDeviceLang } from './lib/prefs';
 import { getFeatures } from './lib/features';
 import { startClip, type Clip } from './lib/recorder';
-import { saveReceipt } from './lib/media';
+import { getFace, saveReceipt, setMark, type Verified } from './lib/media';
 import { newId } from './lib/ledger';
 import type { Pending } from './lib/meeting';
 
@@ -69,6 +69,9 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
   const [conflict, setConflict] = useState(false);
   /** Bumped when a voice receipt is saved, so the ledger screen shows its play button. */
   const [receiptsVersion, setReceiptsVersion] = useState(0);
+  /** A loan waiting for the leader's face (or PIN): the camera screen is open while this is set. */
+  const [verifyReq, setVerifyReq] = useState<{ draft: Draft } | null>(null);
+  const verifyResolveRef = useRef<((r: { ok: true; method: Verified } | { ok: false }) => void) | null>(null);
 
   const dataRef = useRef<AppData | null>(null);
   const stateRef = useRef<MeetingState>(initialState);
@@ -242,7 +245,9 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
       const current = dataRef.current;
       if (!current) return null;
       if (remoteId && roleRef.current === 'viewer') return null; // view-only: never write
-      const r = step(stateRef.current, heard, { members: current.group.members, ledger: current.ledger });
+      // Face check gates loans only when it is switched on and the leader is enrolled (never in the demo player).
+      const verifyLoans = getFeatures().faceCheck && !demoRef.current && !!(await getFace(storageKey));
+      const r = step(stateRef.current, heard, { members: current.group.members, ledger: current.ledger, verifyLoans });
       stateRef.current = r.state;
       setMstate(r.state);
       let next = current;
@@ -261,7 +266,32 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     });
     queueRef.current = run.catch(() => undefined);
     return run;
-  }, [commitData, remoteId]);
+  }, [commitData, remoteId, storageKey]);
+
+  /** The camera's answer, applied in the same queue as spoken turns. Only this can release a gated loan. */
+  const applyVerification = useCallback((ok: boolean) => {
+    const run = queueRef.current.then(async () => {
+      const current = dataRef.current;
+      if (!current) return null;
+      const r: StepResult = completeVerification(stateRef.current, { members: current.group.members, ledger: current.ledger }, ok);
+      stateRef.current = r.state;
+      setMstate(r.state);
+      let next = current;
+      if (r.drafts.length) next = { ...next, ledger: await appendEntries(next.ledger, r.drafts) };
+      if (next !== current) commitData(next);
+      return { r, next, added: next.ledger.slice(current.ledger.length) };
+    });
+    queueRef.current = run.catch(() => undefined);
+    return run;
+  }, [commitData]);
+
+  /** Called by the camera screen when it is done. */
+  const resolveVerify = useCallback((res: { ok: true; method: Verified } | { ok: false }) => {
+    const resolve = verifyResolveRef.current;
+    verifyResolveRef.current = null;
+    setVerifyReq(null);
+    resolve?.(res);
+  }, []);
 
   /** One turn of the conversation: understand, write, answer out loud. */
   const process = useCallback(async (
@@ -272,16 +302,38 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     setStatus('thinking');
     const done = await understand(heard);
     if (!done) return null;
-    const { r, next, added } = done;
+    let { r, next, added } = done;
+    let verified: Verified | undefined;
+    if (r.reply.key === 'faceAsk' && r.state.pending?.kind === 'verifyLoan' && !verifyResolveRef.current) {
+      // Show what was heard, then open the camera. Listening pauses until the check is done.
+      const askRendered = render(r.reply, next.settings.lang, next.group.members);
+      const askId = ++exchangeId.current;
+      setExchanges((xs) => [...xs.slice(-30), { id: askId, heard: shownAs ?? heard.text, reply: r.reply, rendered: askRendered }]);
+      setStatus('thinking');
+      const draft = r.reply.draft;
+      const res = await new Promise<{ ok: true; method: Verified } | { ok: false }>((resolve) => {
+        verifyResolveRef.current = resolve;
+        setVerifyReq({ draft });
+      });
+      const after = await applyVerification(res.ok);
+      if (!after) return null;
+      ({ r, next, added } = after);
+      if (res.ok) verified = res.method;
+      shownAs = '📷';
+    }
     // Awaaz ki Raseed: the group's own "sahi hai" / "manzoor", kept with the entries it confirmed.
     if (clip && (r.reply.key === 'saved' || r.reply.key === 'loanSaved')) {
       const entryIds = added.filter((e) => MONEY_TYPES.has(e.type)).map((e) => e.id);
       if (entryIds.length) {
         void saveReceipt({
           id: newId('vr'), group: storageKey, entryIds, blob: clip.blob, mime: clip.blob.type,
-          ts: new Date().toISOString(), kind: r.reply.key === 'loanSaved' ? 'approve' : clip.kind,
+          ts: new Date().toISOString(), kind: r.reply.key === 'loanSaved' ? 'approve' : clip.kind, verified,
         }).then(() => setReceiptsVersion((v) => v + 1));
       }
+    } else if (verified && r.reply.key === 'loanSaved') {
+      // No voice clip (recording off or failed): still label the loan "face" or "PIN".
+      const loan = added.find((e) => e.type === 'loan');
+      if (loan) void setMark({ entryId: loan.id, group: storageKey, verified, ts: new Date().toISOString() }).then(() => setReceiptsVersion((v) => v + 1));
     }
     const rendered = render(r.reply, next.settings.lang, next.group.members);
     const id = ++exchangeId.current;
@@ -299,7 +351,7 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     setStatus('speaking');
     await speak(rendered.say, SPEECH_LANG[next.settings.lang]);
     return r;
-  }, [storageKey, understand]);
+  }, [applyVerification, storageKey, understand]);
 
   const stopLoop = useCallback(() => {
     loopRef.current = false;
@@ -464,7 +516,7 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     data, lang, mstate, status, interim, exchanges, error, level, chain, balances, stampKey, petalKey,
     toggleTalk, say, updateSettings, resetDemo, tamper, undoTamper, stopLoop, playDemo, demoPlaying, startNewGroup,
     isDemo: !remoteId, syncStatus, role, readOnly: !!remoteId && role === 'viewer', joinCode, loadError, conflict,
-    storageKey, receiptsVersion,
+    storageKey, receiptsVersion, verifyReq, resolveVerify,
     syncNow: push,
     lastExchange: exchanges[exchanges.length - 1] ?? null,
   };

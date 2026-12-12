@@ -13,6 +13,7 @@ import { HelpSheet } from './components/HelpSheet';
 import { Petals } from './components/Petals';
 import { VoiceSettings } from './components/VoiceSettings';
 import { Labs } from './components/Labs';
+import { FaceCheck } from './components/FaceCheck';
 import { SakhiButton, Tour } from './components/Tour';
 import { MEETING_TOUR, markTourSeen, tourSeen } from './lib/tours';
 import type { Milestone } from './lib/coach';
@@ -259,6 +260,8 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
       )}
 
       <Petals trigger={app.petalKey} />
+
+      {app.verifyReq && <FaceCheck lang={lang} mode="verify" group={app.storageKey} onDone={app.resolveVerify} />}
 
       {touring && (
         <Tour

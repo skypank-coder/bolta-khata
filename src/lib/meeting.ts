@@ -30,6 +30,8 @@ type Continuation =
 export type Pending =
   | { kind: 'confirm'; drafts: Draft[]; loanAfter?: Draft; doubleCheck: boolean; stage: 1 | 2; spoken: string }
   | { kind: 'approveLoan'; draft: Draft; spoken: string }
+  /** The leader said "manzoor"; the loan waits for her face (or PIN) before any money moves. */
+  | { kind: 'verifyLoan'; draft: Draft; spoken: string }
   | { kind: 'needMember'; entry: EntryIntent }
   | { kind: 'needAmount'; memberId: string; type: MoneyType }
   | { kind: 'needType'; memberId: string; amount: number }
@@ -61,6 +63,8 @@ export type Reply =
   | { key: 'loanNoCash'; draft: Draft; cash: number }
   | { key: 'loanSaved'; draft: Draft }
   | { key: 'loanWaiting' }
+  | { key: 'faceAsk'; draft: Draft }
+  | { key: 'verifyFailed'; draft: Draft }
   | { key: 'noLoanToRepay'; member: string }
   | { key: 'needMember' }
   | { key: 'pick'; options: [string, string] }
@@ -106,6 +110,8 @@ export interface Heard {
 export interface Ctx {
   members: Member[];
   ledger: LedgerEntry[];
+  /** Face check is on and the leader is enrolled: "manzoor" alone does not release a loan. */
+  verifyLoans?: boolean;
 }
 
 /** Single amounts above this are read back twice. */
@@ -278,6 +284,20 @@ function bestIntent(heard: Heard, members: Member[]): Intent {
   return fallback;
 }
 
+/**
+ * The camera's answer for a loan waiting on the leader's face (or PIN). Only this can release it.
+ * A failed or cancelled check leaves the money where it is.
+ */
+export function completeVerification(state: MeetingState, ctx: Ctx, ok: boolean): StepResult {
+  const p = state.pending;
+  if (p?.kind !== 'verifyLoan') return reply(state, { key: 'notUnderstood' });
+  const s = { ...state, pending: null, misses: 0 };
+  if (!ok) return reply(s, { key: 'verifyFailed', draft: p.draft });
+  const cash = computeBalances(ctx.ledger).groupCash;
+  if (p.draft.amount > cash) return reply(s, { key: 'loanNoCash', draft: p.draft, cash });
+  return reply(s, { key: 'loanSaved', draft: p.draft }, commit(state, ctx, [p.draft], p.spoken));
+}
+
 export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
   const text = heard.text?.trim() ?? '';
   if (!text || (heard.confidence !== undefined && heard.confidence > 0 && heard.confidence < LOW_CONFIDENCE)) {
@@ -397,12 +417,18 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
         if (intent.kind === 'approve') {
           const cash = computeBalances(ctx.ledger).groupCash;
           if (p.draft.amount > cash) return reply({ ...s, pending: null }, { key: 'loanNoCash', draft: p.draft, cash });
+          if (ctx.verifyLoans) return reply({ ...s, pending: { kind: 'verifyLoan', draft: p.draft, spoken: p.spoken } }, { key: 'faceAsk', draft: p.draft });
           return reply({ ...s, pending: null }, { key: 'loanSaved', draft: p.draft }, commit(s, ctx, [p.draft], p.spoken));
         }
         if (intent.kind === 'reject') return reply({ ...s, pending: null }, { key: 'rejected' });
         // Someone moved on to a new entry: an unapproved loan simply lapses (no money moved).
         if (!['entry', 'name', 'end', 'undo', 'attendanceDone'].includes(intent.kind)) return reply(s, { key: 'loanWaiting' });
         break;
+      }
+      case 'verifyLoan': {
+        // Waiting for the camera. Only a "no" can be said here; nothing spoken can release the money.
+        if (intent.kind === 'reject') return reply({ ...s, pending: null }, { key: 'rejected' });
+        return reply(s, { key: 'faceAsk', draft: p.draft });
       }
       case 'pickMember': {
         // Only compare against the two names we asked about ("Kumari" or "Yadav").

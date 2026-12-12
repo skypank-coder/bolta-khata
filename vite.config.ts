@@ -18,7 +18,17 @@ export default defineConfig({
         display: 'standalone',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        // Face and voice models are big and only for people who switch those features on:
+        // never pre-downloaded, cached on first use so they then work offline.
+        globIgnores: ['**/face-api*.js', '**/transformers*.js', '**/ort*.js', '**/*.wasm'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        runtimeCaching: [
+          { urlPattern: ({ url }) => url.pathname.startsWith('/models/') || /\/assets\/(face-api|transformers|ort)/.test(url.pathname),
+            handler: 'CacheFirst', options: { cacheName: 'bk-models', expiration: { maxEntries: 40 } } },
+        ],
+      },
     }),
   ],
   // In development the API runs separately (npm run dev:api on 8787); in Docker one server does both.
