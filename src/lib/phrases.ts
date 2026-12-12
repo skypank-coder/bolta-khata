@@ -84,7 +84,7 @@ function hi(r: Reply, f: Fmt): string {
     case 'faceAsk': return `नेता जी, पैसा देने से पहले कैमरे की ओर देखिए और एक बार पलक झपकाइए।`;
     case 'verifyFailed': return `पहचान नहीं हुई, इसलिए ${f.name(r.draft.memberId)} का लोन नहीं दिया गया। पैसा ग्रुप के पास ही है।`;
     case 'noLoanToRepay': return `${f.name(r.member)} का कोई लोन बाकी नहीं है। क्या यह बचत है?`;
-    case 'needMember': return 'किसका पैसा है? नाम बोलिए।';
+    case 'needMember': return 'आपका नाम? किसका पैसा है, नाम बोलिए।';
     case 'pick': return `${f.name(r.options[0])} या ${f.name(r.options[1])}?`;
     case 'needAmount': return `${f.name(r.member)}, ${TYPE.hi[r.type]} कितने रुपये?`;
     case 'needType': return `${f.name(r.member)}, ${f.money(r.amount)}: बचत है या किस्त?`;
@@ -145,7 +145,7 @@ function mr(r: Reply, f: Fmt): string {
     case 'faceAsk': return `अध्यक्ष, पैसे देण्याआधी कॅमेऱ्याकडे पाहा आणि एकदा पापणी मिटा.`;
     case 'verifyFailed': return `ओळख पटली नाही, म्हणून ${f.name(r.draft.memberId)} यांना कर्ज दिलं नाही. पैसे गटाकडेच आहेत.`;
     case 'noLoanToRepay': return `${f.name(r.member)} यांचं कोणतंही कर्ज बाकी नाही. ही बचत आहे का?`;
-    case 'needMember': return 'कोणाचे पैसे? नाव सांगा.';
+    case 'needMember': return 'तुमचं नाव? कोणाचे पैसे, नाव सांगा.';
     case 'pick': return `${f.name(r.options[0])} की ${f.name(r.options[1])}?`;
     case 'needAmount': return `${f.name(r.member)}, ${TYPE.mr[r.type]} किती रुपये?`;
     case 'needType': return `${f.name(r.member)}, ${f.money(r.amount)}: बचत की हप्ता?`;
@@ -206,7 +206,7 @@ function en(r: Reply, f: Fmt): string {
     case 'faceAsk': return 'Leader, before the money is released, look at the camera and blink once.';
     case 'verifyFailed': return `The leader was not recognised, so the loan to ${f.name(r.draft.memberId)} was not given. The money stays with the group.`;
     case 'noLoanToRepay': return `${f.name(r.member)} has no loan to repay. Is this savings?`;
-    case 'needMember': return 'Whose money is this? Say the name.';
+    case 'needMember': return 'Your name? Whose money is this? Say the name.';
     case 'pick': return `${f.name(r.options[0])} or ${f.name(r.options[1])}?`;
     case 'needAmount': return `${f.name(r.member)}, how much ${TYPE.en[r.type]}?`;
     case 'needType': return `${f.name(r.member)}, ${f.money(r.amount)}: savings or repayment?`;
@@ -243,11 +243,20 @@ function en(r: Reply, f: Fmt): string {
 
 const RENDER: Record<Lang, (r: Reply, f: Fmt) => string> = { hi, mr, en };
 
+const BY_VOICE: Record<Lang, (name: string) => string> = {
+  hi: (n) => `नाम नहीं बोला, आवाज़ से लगा: ${n}।`,
+  mr: (n) => `नाव सांगितलं नाही, आवाजावरून वाटलं: ${n}.`,
+  en: (n) => `No name was said; from the voice it sounds like ${n}.`,
+};
+
 export function render(r: Reply, lang: Lang, members: Member[]): Rendered {
-  return {
-    say: RENDER[lang](r, makeFmt(lang, members, false)),
-    show: RENDER[lang](r, makeFmt(lang, members, true)),
+  const out = (forScreen: boolean) => {
+    const f = makeFmt(lang, members, forScreen);
+    const text = RENDER[lang](r, f);
+    // A name guessed from the voice is always said out loud first, so the group can correct it.
+    return r.key === 'readback' && r.byVoice ? `${BY_VOICE[lang](f.name(r.byVoice))} ${text}` : text;
   };
+  return { say: out(false), show: out(true) };
 }
 
 /** Example phrases shown as tappable chips: say them, or tap to try without a mic. */

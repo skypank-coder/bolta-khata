@@ -56,7 +56,9 @@ export type Reply =
   | { key: 'present'; member: string }
   | { key: 'alreadyPresent'; member: string }
   | { key: 'attendanceDone'; presentCount: number; absent: string[] }
-  | { key: 'readback'; drafts: Draft[]; after: Record<string, number>; warn?: 'large' | 'overpay'; stage: 1 | 2; loanAfter?: Draft }
+  | { key: 'readback'; drafts: Draft[]; after: Record<string, number>; warn?: 'large' | 'overpay'; stage: 1 | 2; loanAfter?: Draft;
+      /** The name was not said; it was guessed from the voice. Always read back, never saved without "sahi hai". */
+      byVoice?: string }
   | { key: 'saved'; drafts: Draft[] }
   | { key: 'rejected' }
   | { key: 'loanAsk'; draft: Draft; cash: number }
@@ -112,6 +114,8 @@ export interface Ctx {
   ledger: LedgerEntry[];
   /** Face check is on and the leader is enrolled: "manzoor" alone does not release a loan. */
   verifyLoans?: boolean;
+  /** A member whose enrolled voice clearly matches this sentence. Used only when no name was said. */
+  speakerHint?: string;
 }
 
 /** Single amounts above this are read back twice. */
@@ -159,7 +163,10 @@ function markPresent(state: MeetingState, ctx: Ctx, memberId: string, spoken: st
 
 /** Turn an entry into drafts, or into the one question we still need answered. */
 function handleEntry(state: MeetingState, ctx: Ctx, entry: EntryIntent, spoken: string): StepResult {
-  const who = resolveMember(entry.member, entry.selfRef, state);
+  // No name said: a clear voice match may fill it in. It is then always read back with "from the voice".
+  const byVoice = !entry.member.best && !entry.member.ambiguous && ctx.speakerHint
+    && ctx.members.some((m) => m.id === ctx.speakerHint) ? ctx.speakerHint : undefined;
+  const who = byVoice ? { id: byVoice } : resolveMember(entry.member, entry.selfRef, state);
   if (who.ambiguous) {
     return reply({ ...state, pending: { kind: 'pickMember', options: who.ambiguous, then: { purpose: 'entry', entry } } },
       { key: 'pick', options: who.ambiguous });
@@ -206,7 +213,7 @@ function handleEntry(state: MeetingState, ctx: Ctx, entry: EntryIntent, spoken: 
   const after = { [memberId]: Math.max(0, bal.loanOutstanding - repay) };
   return reply(
     { ...base, pending: { kind: 'confirm', drafts: final, loanAfter: loan, doubleCheck: large, stage: 1, spoken } },
-    { key: 'readback', drafts: final, after, warn: overpay ? 'overpay' : large ? 'large' : undefined, stage: 1, loanAfter: loan },
+    { key: 'readback', drafts: final, after, warn: overpay ? 'overpay' : large ? 'large' : undefined, stage: 1, loanAfter: loan, byVoice },
   );
 }
 
