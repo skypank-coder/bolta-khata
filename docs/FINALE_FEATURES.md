@@ -86,7 +86,7 @@ Kept apart from the ledger: invites live in their own server tables (`member_inv
 
 ## How these were checked
 
-- `npm test`: 239 tests (was 159), including 98 off-script sentences, whole meetings in natural Hindi, Marathi and English, and 8 tests for the try-to-break-it page.
+- `npm test`: 245 tests (was 159; the last 6 cover server-restart recovery and browser detection), including 98 off-script sentences, whole meetings in natural Hindi, Marathi and English, and 8 tests for the try-to-break-it page.
 - `npm run build`, and `docker compose up --build`: the container serves the app, the face models, and the speech runtime with the right content types (`.mjs` as JavaScript, `.wasm` as WebAssembly; this was a real bug found while testing and fixed).
 - Chrome end-to-end runs: live meeting with switches off (unchanged), voice receipts, passbook, face check to PIN, voice enrolment and identification, and the built-in demo player with every switch on (plays through, no camera).
 - The new face and voice code loads only when used: the offline pre-download is 450 KB (it was 386 KB).

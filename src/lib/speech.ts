@@ -32,6 +32,25 @@ export function sttSupported(): boolean {
   return typeof window !== 'undefined' && recognitionCtor() !== null;
 }
 
+/**
+ * How well this browser can hear. 'full': Chrome, Edge, Android. 'partial': it has the API but it
+ * often stops or fails (iPhone and iPad browsers, desktop Safari, Brave). 'none': Firefox and others.
+ */
+export type SpeechSupport = 'full' | 'partial' | 'none';
+
+export function speechSupportFor(hasRecognition: boolean, userAgent: string, maxTouchPoints = 0, isBrave = false): SpeechSupport {
+  if (!hasRecognition) return 'none';
+  const ios = /iPad|iPhone|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+  const safari = /Safari\//.test(userAgent) && !/Chrome\/|Chromium\/|Edg\/|CriOS\/|EdgiOS\//.test(userAgent);
+  return ios || safari || isBrave ? 'partial' : 'full';
+}
+
+export function speechSupport(): SpeechSupport {
+  if (typeof window === 'undefined') return 'none';
+  const nav = navigator as Navigator & { brave?: unknown };
+  return speechSupportFor(recognitionCtor() !== null, nav.userAgent, nav.maxTouchPoints ?? 0, !!nav.brave);
+}
+
 export function ttsSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }

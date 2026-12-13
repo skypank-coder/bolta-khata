@@ -6,6 +6,7 @@ import { formatRupees } from '../lib/numbers';
 import { useDeviceLang } from '../lib/prefs';
 import { SITE } from '../lib/site';
 import { buildDemoData, buildNewGroup, saveData } from '../lib/store';
+import { ownedGroups, rememberOwned, takeRestoredNotice } from '../lib/recover';
 
 const MEMBER_CHIP: Record<'hi' | 'mr' | 'en', string> = { hi: 'मेरी पासबुक', mr: 'माझं पासबुक', en: 'My passbook' };
 
@@ -20,6 +21,8 @@ export function Dashboard({ user, go, onLogout, onUser }: { user: User; go: (to:
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [claim, setClaim] = useState({ phone: '', name: '', pin: '' });
+  // Groups this phone put back after the server lost its copy (see lib/recover.ts).
+  const [restored] = useState(takeRestoredNotice);
 
   const load = () => api.groups().then((r) => { setGroups(r.groups); setLoadErr(false); }).catch(() => setLoadErr(true));
   useEffect(() => { void load(); }, []);
@@ -37,7 +40,8 @@ export function Dashboard({ user, go, onLogout, onUser }: { user: User; go: (to:
       data.group = { ...data.group, name: form.name.trim(), nameLocal: form.name.trim(), village: form.village.trim() };
       const id = newId('g');
       const r = await api.createGroup({ id, name: data.group.name, village: data.group.village, members: data.group.members, entries: data.ledger });
-      await saveData({ ...data, syncedSeq: r.lastSeq }, `g:${r.id}`);
+      await saveData({ ...data, syncedSeq: r.lastSeq, role: 'owner' }, `g:${r.id}`);
+      rememberOwned(user, [r.id]);
       go(`/g/${r.id}`);
     } catch (err) {
       setMsg(err instanceof ApiError && err.code === 'offline' ? SITE[lang].auth.errors.offline : SITE[lang].auth.errors.default);
@@ -103,6 +107,8 @@ export function Dashboard({ user, go, onLogout, onUser }: { user: User; go: (to:
               setMsg(null);
               try {
                 const r = await api.claim(claim.phone, claim.name, claim.pin);
+                // The trial's groups now belong to this phone number.
+                rememberOwned(r.user, ownedGroups(user));
                 onUser(r.user);
               } catch (err) {
                 const errs = SITE[lang].auth.errors;
@@ -121,6 +127,7 @@ export function Dashboard({ user, go, onLogout, onUser }: { user: User; go: (to:
           </form>
         )}
 
+        {restored > 0 && <p role="status" className="rounded-lg bg-patra p-3 font-semibold text-neel ring-4 ring-mohar">{d.restored(restored)}</p>}
         {loadErr && <p role="alert" className="rounded-lg bg-haldi p-3 font-semibold text-bahi-dark">{SITE[lang].auth.errors.offline}</p>}
         {groups && groups.length === 0 && <p className="text-xl text-patra/90">{d.empty}</p>}
 

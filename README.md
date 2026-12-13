@@ -7,7 +7,7 @@
 **Every member speaks her own entry. The phone reads it back to the whole group. Nothing is written until the group says *"sahi hai"*, and after that nobody can quietly change it.**
 
 ![Voice-first](https://img.shields.io/badge/voice--first-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-9E1B1F?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-239%20passing-1C7A48?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-245%20passing-1C7A48?style=for-the-badge)
 ![API keys](https://img.shields.io/badge/API%20keys-none-1D2766?style=for-the-badge)
 ![Run](https://img.shields.io/badge/docker%20compose%20up-port%203000-E0A100?style=for-the-badge)
 
@@ -58,7 +58,7 @@ docker compose up --build
 | Starts and shows its main screen **without any secret keys** | ✅ no keys exist anywhere in the project |
 | `.env.example` if environment variables are used; starts without `.env` | ✅ every variable is optional with a default ([`.env.example`](.env.example)) |
 | Own code written during the hackathon (about 300+ lines) | ✅ **6,826 lines** of app and server code plus **992 lines of tests**, in **62 commits** from 27 to 28 Nov 2026 |
-| Demo video ≤ 3 min, pitch deck PDF | ✅ [`docs/Saakshi-Pitch-Deck.pdf`](docs/Saakshi-Pitch-Deck.pdf): 16 pages covering problem and solution, addressable market, third-party dependencies with cost and availability risks, and go-to-market, video script in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), form text in [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
+| Demo video ≤ 3 min, pitch deck PDF | ✅ [`docs/Saakshi-Pitch-Deck.pdf`](docs/Saakshi-Pitch-Deck.pdf): a cover plus 19 slides covering problem and solution, competition and moat, addressable market, third-party dependencies with cost and availability risks, risks and challenges, and go-to-market, video script in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), form text in [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
 | Main task done by speaking | ✅ the whole meeting (attendance, money, questions, loans, corrections, cash count, closing) runs by voice |
 
 ---
@@ -91,31 +91,37 @@ The meeting already happens out loud. **Saakshi makes the record happen out loud
 
 ## How it meets each judging criterion
 
-### Voice-first experience (30%)
-- **The whole meeting runs by voice**, hands-free: tap once and it listens, answers, and listens again. [`useBoltaKhata.ts`](src/useBoltaKhata.ts)
-- **Voice is the safety mechanism**, not just input: every entry is read back to the group and saved only after *"sahi hai"*; large amounts are confirmed twice; only the leader's *"manzoor"* releases a loan. [`meeting.ts`](src/lib/meeting.ts)
+### Build depth (50%): the logic, data and fallbacks built beyond the APIs
+The only outside API is the browser's speech-to-text. Everything after the words arrive is our own code, on the phone, with no AI model and no key.
+- **Spoken money, as villages say it:** *dedh hazaar, dhai sau, saade teen hazaar, paune do hazaar, sava sau*, all 99 irregular Hindi numbers, Marathi *पाचशे / दीड हजार / शंभर*, English words, digits and Indian grouping (1,25,000). The last *do* in "Sunita ko do hazaar do" is a verb, not ₹2. Tested on **91,000 spoken amounts**. [`numbers.ts`](src/lib/numbers.ts)
+- **Names as recognisers hear them:** phonetic keys make Sunita = Suneeta = Sunitha = सुनीता and Laxmi = Lakshmi; Marathi case endings (*राधाला*); with two Sunitas it asks which one instead of guessing. [`phonetic.ts`](src/lib/phonetic.ts)
+- **Devanagari and Hinglish in one sentence**, folded to one Roman form with Hindi schwa deletion (*कितना → kitnaa*). [`translit.ts`](src/lib/translit.ts)
+- **Intent rules and a meeting state machine:** `step(state, heard, ledger) → (state, reply, entries)` is a pure function, so whole meetings are replayed in tests. It handles attendance, savings, repayments, loans with the leader's approval and a cash check, overpaid loans (closed, rest to savings), corrections by reversal, balance questions, the cash count and closing. [`intent.ts`](src/lib/intent.ts) · [`meeting.ts`](src/lib/meeting.ts)
+- **Safety rules on top of the words:** only a clean yes saves (*ruko, ek minute, haan lekin…, not approved* never move money), large amounts are confirmed twice, and every decision can be inspected live on the [try-to-break-it page](https://bolta-khata.onrender.com/#/parkho). [`xray.ts`](src/lib/xray.ts)
+- **Data that proves itself:** an append-only SHA-256 hash chain on the phone, re-verified field by field by the server on every sync; one changed rupee is caught at the exact entry. [`ledger.ts`](src/lib/ledger.ts) · [`server/app.ts`](server/app.ts)
+- **Fallbacks at every layer:** no mic or no recognition → every spoken step has a button; no network → the ledger lives on the phone and syncs later; no Marathi voice → the Hindi voice with text on screen; the server lost its data → the phone puts the group back (below); face check fails → PIN; voice match unsure → it asks the name.
+- **245 automated tests**, including 600 random noisy meetings checked after every sentence (chain valid, cash never negative, nothing saved without a yes), whole spoken meetings in three languages, 98 off-script sentences, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
+
+### Live reliability (20%): mentors use it off-script and it holds up
+- **Built for off-script use:** 98 sentences a mentor might say ("not approved", "haan ruko ek minute", English and Marathi wordings) each have a tested answer, and the 600-meeting stress test feeds in half-sentences, silence and gibberish.
+- **Survives a server restart:** the free host can restart with an empty disk. The phone keeps every group it owns, and when the server no longer knows it, the phone **puts the same group back with the same hash chain**, re-verified by the server. A guest trial even gets its session back by itself, so a mentor who returns the next day finds their meeting where they left it. This also runs mid-meeting if the server restarts during it. [`recover.ts`](src/lib/recover.ts) · [tests](server/__tests__/recover.test.ts)
+- **Awake when opened:** the server pings its own public address every 10 minutes (Render sets it automatically), with a scheduled GitHub ping as a second line, so the link does not open on a one-minute cold start.
+- **Says up front when a browser cannot hear:** Firefox (no recognition) and iPhone, Safari or Brave (unreliable recognition) get a banner before anyone presses the mic, pointing to Chrome or Edge and to the tap-to-say buttons that work everywhere. [`BrowserNotice.tsx`](src/components/BrowserNotice.tsx)
+- **Offline first:** a meeting under a tree with no signal still works; the app opens as the last account on the phone and syncs when signal returns.
+- **Two quick taps never clash:** turns are queued, and a view-only follower's phone cannot write.
+
+### Voice-first flow (15%): how much of the core task runs on voice
+- **The whole meeting runs by voice, hands-free:** tap once and it listens, answers and listens again from "meeting shuru karo" to "meeting band karo", including attendance, money, loans, corrections, balance questions, the cash count and adding a new member. [`useBoltaKhata.ts`](src/useBoltaKhata.ts)
+- **Voice is the safety mechanism:** every entry is read back to the whole group and saved only after *"sahi hai"*; only the leader's *"manzoor"* releases a loan.
 - **The speaker's own words light up** as they are understood: name underlined, amount in green, *bachat/kist/loan* in red. [`Understood.tsx`](src/components/Understood.tsx)
-- **Clear voice:** picks the most natural voice on the device (Edge's neural Hindi voices, Google हिन्दी), speaks one sentence at a time, with a per-phone voice and speed choice. [`speech.ts`](src/lib/speech.ts)
-- **Nobody needs training:** a coach under every reply says the exact words to say next (a test proves every suggested phrase is understood in its state), help cards read themselves aloud, and **Sakhi Didi** tours each screen by voice. [`coach.ts`](src/lib/coach.ts) · [`Tour.tsx`](src/components/Tour.tsx)
+- **Clear voice:** picks the most natural voice on the device (Edge's neural Hindi voices, Google हिन्दी), one sentence at a time, with a per-phone voice and speed. [`speech.ts`](src/lib/speech.ts)
+- **No training:** a coach under every reply says the exact words to say next (a test proves every suggested phrase works in its state), help cards read themselves aloud, and **Sakhi Didi** tours each screen by voice. [`coach.ts`](src/lib/coach.ts) · [`Tour.tsx`](src/components/Tour.tsx)
 
-### India relevance (25%)
-- **Money as villages say it:** *dedh hazaar, dhai sau, saade teen hazaar, paune do hazaar, sava sau*, all 99 irregular Hindi numbers, Marathi *पाचशे / दीड हजार / शंभर*, Indian digit grouping. Tested on **91,000 spoken amounts**. [`numbers.ts`](src/lib/numbers.ts)
-- **Indian names as recognisers hear them:** Sunita = Suneeta = Sunitha = सुनीता; Marathi case endings (*राधाला*); two Sunitas → it asks which. [`phonetic.ts`](src/lib/phonetic.ts)
-- **Devanagari and Hinglish in one sentence**, including Hindi schwa deletion (*कितना → kitnaa*). [`translit.ts`](src/lib/translit.ts)
-- **Fits how SHGs actually work:** weekly meeting flow, leader approval for loans, overpaid loans closed with the rest moved to savings, the **cash box counted by voice** and checked against the khata, bank-ready report and WhatsApp receipts.
-- **Hindi first**, with Marathi and English, everywhere: speech, screens, website, receipts.
-
-### Working product (25%)
-- **A full product, not a mock-up:** website, mobile + PIN accounts, a groups dashboard, roles with join codes, offline-first cloud sync, guest trials. All in one container.
-- **239 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
-- **Works without network:** the ledger lives on the phone (IndexedDB) and syncs when signal returns; installable as an app (PWA).
-- **Every spoken question also has a big button**, for noisy rooms and for judges without a mic.
-
-### Originality (20%)
-- **A register nobody can quietly edit:** every entry stores the SHA-256 of the one before it, and **the server re-verifies the chain on every sync**, refusing an edited entry even from the owner. [`ledger.ts`](src/lib/ledger.ts) · [`server/app.ts`](server/app.ts)
-- **The group hears every entry before it exists**: group read-back as the confirmation step, which a typing app cannot do.
-- **The meeting as it looks:** members seated in a circle on a durrie, coins flying from a member's seat into the group pot, a stitched cloth register, a green *सही* stamp, marigold petals when the meeting closes.
-- **Sakhi Didi**, an original illustrated guide who speaks, blinks and waves while spotlighting each part of the screen.
+### User fit for voice: a clear user, a real pain, and why voice wins
+- **The user:** the 10 to 15 women at a weekly Self-Help Group meeting (9 crore+ women, about 90 lakh groups), most of whom cannot read the register written about their money.
+- **The pain:** one bookkeeper writes everything and the rest must trust her; errors surface months later, cash rarely matches the book, and messy books cost the group bank credit. Typed apps such as LokOS keep the same one woman in control.
+- **Why voice wins:** the meeting already happens out loud. Reading each entry aloud turns a private notebook into a record the whole group checks together, in its own language; a screen or keyboard cannot do that for women who do not read. Any member can ask *"mera kitna jama hai?"* and hear her own balance, and with an invite link from the leader she can open her own passbook on her own phone.
+- **Fits how SHGs work:** the weekly meeting order, the leader's approval for loans, the cash box counted at the end, a bank-ready report and a receipt per member. Hindi first, with Marathi and English everywhere.
 
 ---
 
@@ -185,7 +191,7 @@ This exact meeting is the built-in demo, and it runs through the real engine in 
 ## Proof it works: stress-tested, not demo-tested
 
 ```
- 239 tests · all passing · npm test
+ 245 tests · all passing · npm test
  ├─ 91,000  spoken Hindi amounts (10 → 99,999) parsed back exactly
  ├─  2,000  random amounts × 3 formats (₹, rs, Indian digit grouping)
  ├─    600  seeded random meetings × 45 noisy utterances each
@@ -195,6 +201,7 @@ This exact meeting is the built-in demo, and it runs through the real engine in 
  │          no money written without a "yes" · no member added twice
  ├─      3  full demo meetings (Hindi, Marathi, English) through the real engine
  ├─      3  coach walks: every suggested phrase, in every state, in every language
+ ├─      5  server wiped mid-trial: the phone restores the same group and chain over real HTTP
  ├─     12  API tests over real HTTP: sign-up, PIN lockout, guest trial and claim, groups,
  │          sync, tampered or nonsensical entries refused, stale copies refused,
  │          read-only followers, JSON-only writes, safe headers
@@ -293,6 +300,7 @@ Details, measured results and how to test each one on a phone: [`docs/FINALE_FEA
 - Browser recognition needs internet; the rest of the app does not.
 - A view-only follower sees updates by polling every few seconds, not instant push.
 - If two phones write to the same group while offline, the server's copy is kept and the other phone is told; real groups use one leader's phone.
+- The free live link keeps its database on a disk that a restart can wipe. The phone restores each group it owns, but an account made with a mobile number and PIN must be created again after a wipe (the PIN is never stored on the phone), and a follower must enter the group's new code. A paid disk in [`render.yaml`](render.yaml), or any Docker host with a volume, removes this.
 
 ## Run without Docker
 
@@ -300,7 +308,7 @@ Details, measured results and how to test each one on a phone: [`docs/FINALE_FEA
 npm install
 npm run dev:api   # API + SQLite on :8787 (Node 22.18+ runs the TypeScript directly)
 npm run dev       # website on http://localhost:3000, /api proxied to :8787
-npm test          # 239 tests
+npm test          # 245 tests
 ```
 
 Production without Docker: `npm run build && npm start` serves everything on port 3000. All settings in [`.env.example`](.env.example) are optional.
@@ -309,12 +317,12 @@ Production without Docker: `npm run build && npm start` serves everything on por
 
 Every instruction, feature idea and bug report for this build was spoken to an AI coding assistant through Wispr Flow, in Hinglish. Sakhi Didi, the clearer voice, the redesigned sign-up form and the stress tests that found nine bugs all started as spoken requests. Speaking everything out loud meant describing the product the way an SHG member experiences it, and switching between Hindi and English mid-sentence, exactly what Saakshi has to handle. The full note is in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 
-## Roadmap for the finale
+## What comes next
 
-- On-device speech recognition for full offline use, and Bhashini for more Indian languages
+- On-device speech recognition for fully offline meetings, and Bhashini for more Indian languages
 - Missed-call / IVR mode so members with feature phones hear their own balance
-- Real-phone tuning of the face check and voice differentiation built for this round (see above)
-- Encrypted backup and LokOS-format export
+- Real-phone tuning of the face check and voice differentiation, with real SHG members
+- A persistent database for the hosted version, encrypted backup and LokOS-format export
 
 ## License
 

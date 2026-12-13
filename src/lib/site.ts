@@ -71,6 +71,7 @@ const hi = {
   },
   dash: {
     hello: 'नमस्ते',
+    restored: (n: number) => `सर्वर पर आपके ${n} समूह नहीं मिले, इसलिए इस फ़ोन से वापस भेज दिए। पूरा खाता सुरक्षित है।`,
     title: 'आपके समूह',
     logout: 'लॉग आउट',
     totals: ['समूह', 'कुल बचत', 'बाहर दिया लोन', 'कुल नकद'],
@@ -177,6 +178,7 @@ const mr: SiteText = {
   dash: {
     ...hi.dash,
     hello: 'नमस्कार',
+    restored: (n: number) => `सर्व्हरवर तुमचे ${n} गट सापडले नाहीत, म्हणून या फोनवरून परत पाठवले. पूर्ण खाते सुरक्षित आहे.`,
     title: 'तुमचे गट',
     totals: ['गट', 'एकूण बचत', 'दिलेलं कर्ज', 'एकूण रोख'],
     owner: 'तुमचा गट',
@@ -276,6 +278,7 @@ const en: SiteText = {
   },
   dash: {
     hello: 'Namaste',
+    restored: (n: number) => `The server had lost ${n} of your group${n > 1 ? 's' : ''}, so this phone put ${n > 1 ? 'them' : 'it'} back. The whole ledger is safe.`,
     title: 'Your groups',
     logout: 'Log out',
     totals: ['Groups', 'Total savings', 'Loans out', 'Total cash'],

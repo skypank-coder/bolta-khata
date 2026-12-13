@@ -54,7 +54,7 @@
   <p style="font-size:24px;margin-top:6px;opacity:.9">साक्षी means witness: what the whole group heard is what the ledger holds.</p>
   <p class="sub">The weekly Self-Help Group meeting, run by voice. Every member speaks her own entry, the phone reads it back to the whole group, and it is written only after the group says "sahi hai". After that, nobody can quietly change it.</p>
   <p class="meta">India Runs on Voice, Grand Finale<br>Theme: Livelihoods and small business<br>Try it live: bolta-khata.onrender.com<br>Demo video: youtu.be/O0-KN264s1s<br>Code: github.com/skypank-coder/bolta-khata<br>Runs with one command: docker compose up</p>
-  <p class="contents">1–5 Problem and solution<br>6–9 Product, proof and edge<br>10–11 Addressable market<br>12–13 Third-party dependencies and risks<br>14–16 Go-to-market and next</p>
+  <p class="contents">1–5 Problem and solution<br>6–10 Product, proof, edge and moat<br>11–12 Addressable market<br>13–16 Dependencies, risks and challenges<br>17–19 Go-to-market and next</p>
 </section>
 
 <!-- 1 -->
@@ -181,7 +181,7 @@
 <section class="slide">
   <span class="num">7</span>
   <p class="section">Proof</p>
-  <h2>Stress-tested, not demo-tested: 239 automated tests</h2>
+  <h2>Stress-tested, not demo-tested: 245 automated tests</h2>
   <div class="cols small">
     <ul>
       <li>91,000 spoken Hindi amounts (10 to 99,999) parsed back exactly.</li>
@@ -189,7 +189,7 @@
       <li>Whole spoken meetings in Hindi, Marathi and English through the real engine.</li>
       <li>Every phrase the coach can suggest, tried in the state it is suggested.</li>
       <li>98 off-script sentences a mentor might say, in English, Hinglish, Hindi and Marathi, each checked for the right answer.</li>
-      <li>API tests over real HTTP: sign-up, lockout, guest trial, sync, tampered or nonsensical entries refused, read-only followers.</li>
+      <li>API tests over real HTTP: sign-up, lockout, guest trial, sync, tampered or nonsensical entries refused, read-only followers, and a wiped server restored from the phone.</li>
     </ul>
     <div>
       <p style="font-weight:700;margin-bottom:8px">Ten real bugs found by these tests, all fixed:</p>
@@ -212,7 +212,7 @@
 <!-- edge -->
 <section class="slide">
   <span class="num">8</span>
-  <p class="section">Competitive edge</p>
+  <p class="section">Competitive edge: the engine</p>
   <h2>AI listens, rules decide, the ledger proves it</h2>
   <div class="cols small">
     <ul>
@@ -232,9 +232,36 @@
   </div>
 </section>
 
-<!-- 8 -->
+<!-- moat -->
 <section class="slide">
   <span class="num">9</span>
+  <p class="section">Competition and moat</p>
+  <h2>Why a typing app, or an AI chatbot, cannot simply copy this</h2>
+  <div class="cols" style="grid-template-columns: 1.05fr 1fr; gap: 36px">
+    <table class="tight">
+      <tr><th style="width:27%"></th><th>Who records</th><th>Who checks, and when</th><th>What decides the amount</th></tr>
+      <tr><td><b>Paper register</b></td><td>The bookkeeper writes</td><td>Only members who can read, if they ask</td><td>Her handwriting</td></tr>
+      <tr><td><b>LokOS, bank apps</b></td><td>The bookkeeper types</td><td>Officials, weeks later</td><td>Typed fields</td></tr>
+      <tr><td><b>A general voice AI app</b></td><td>Anyone speaks</td><td>Nobody, unless the app reads it back to the group</td><td>A model that can guess, with a bill per minute</td></tr>
+      <tr><td><b>Saakshi</b></td><td>Each member speaks her own entry</td><td><b>The whole group, before it is saved</b></td><td>Fixed rules and the group's "sahi hai"; ₹0 per meeting</td></tr>
+    </table>
+    <div class="small">
+      <p style="font-weight:700;margin-bottom:6px">What gets harder to copy every week a group uses it</p>
+      <ul>
+        <li><b>The meeting itself:</b> "sahi hai" becomes how the group meets; leaving means changing the meeting, not an app.</li>
+        <li><b>A locked history that grows:</b> every week adds entries and a cash count, the record a bank reads before lending.</li>
+        <li><b>Trusted distribution:</b> a resource person follows all her groups on one dashboard; partner contracts cover whole blocks.</li>
+        <li><b>Indian speech know-how as tests:</b> 91,000 amounts, 98 off-script sentences, names across scripts.</li>
+        <li><b>₹0 per meeting:</b> a rival on paid speech or AI APIs pays about ₹5–15 a meeting (slide 14).</li>
+      </ul>
+      <p class="note">Honestly: the code alone is not the moat; a funded team could rebuild it in months. The moat is groups using it every week and the partners who bring them, so the pilot comes first.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="num">10</span>
   <p class="section">How it works</p>
   <h2>Simple, cheap and private by design</h2>
   <div class="cols small">
@@ -257,21 +284,21 @@
 
 <!-- 9 -->
 <section class="slide">
-  <span class="num">10</span>
+  <span class="num">11</span>
   <p class="section">Addressable market</p>
-  <h2>Addressable market: about 90 lakh groups, 9 crore+ women</h2>
-  <table>
-    <tr><th style="width:18%">Layer</th><th style="width:30%">Who</th><th style="width:20%">Size</th><th>Why this layer</th></tr>
-    <tr><td><b>Total (TAM)</b></td><td>Every Self-Help Group in India</td><td>~90 lakh groups, 9 crore+ women (DAY-NRLM)</td><td>Every group holds a weekly or monthly meeting with money and a register.</td></tr>
-    <tr><td><b>Serviceable (SAM)</b></td><td>Groups in Hindi- and Marathi-speaking states, where the product already works (UP, Bihar, MP, Rajasthan, Jharkhand, Chhattisgarh, Haryana, Uttarakhand, Himachal, Delhi, Maharashtra)</td><td>Roughly 35–45 lakh groups (our estimate)</td><td>Speech, replies, numbers and names are built and tested for Hindi and Marathi.</td></tr>
-    <tr><td><b>Obtainable (SOM), 3 years</b></td><td>Groups reached through NGO partners and their community resource persons</td><td>50,000 groups (target)</td><td>One resource person supports dozens of groups; a few partners reach thousands.</td></tr>
+  <h2>About 90 lakh groups and 9 crore+ women: a ₹540 crore a year market</h2>
+  <table class="tight">
+    <tr><th style="width:16%">Layer</th><th style="width:31%">Who</th><th style="width:17%">Size</th><th style="width:14%">Value a year</th><th>Why this layer</th></tr>
+    <tr><td><b>Total (TAM)</b></td><td>Every Self-Help Group in India</td><td>~90 lakh groups, 9 crore+ women (DAY-NRLM)</td><td><b>~₹540 crore</b></td><td>Every group holds a weekly or monthly meeting with money and a register.</td></tr>
+    <tr><td><b>Serviceable (SAM)</b></td><td>Groups in Hindi- and Marathi-speaking states, where the product already works (UP, Bihar, MP, Rajasthan, Jharkhand, Chhattisgarh, Haryana, Uttarakhand, Himachal, Delhi, Maharashtra)</td><td>Roughly 35–45 lakh groups (our estimate)</td><td><b>₹210–270 crore</b></td><td>Speech, replies, numbers and names are built and tested for Hindi and Marathi.</td></tr>
+    <tr><td><b>Obtainable (SOM), 3 years</b></td><td>Groups reached through NGO partners and their community resource persons</td><td>50,000 groups (target)</td><td><b>~₹3 crore</b></td><td>One resource person supports dozens of groups; a few partners reach thousands.</td></tr>
   </table>
-  <p class="note">Also served at every group: the leader, the bookkeeper, the NGO worker or CRP who follows it, and the bank branch that lends to it. The SAM figure is our rough estimate from the states listed, not an official count.</p>
+  <p class="note">Value a year = groups × the proposed institutional price of ₹600 per group per year (slide 12); groups never pay. Also served at every group: the leader, the bookkeeper, the NGO worker or CRP who follows it, and the bank branch that lends to it. The SAM figure is our rough estimate from the states listed, not an official count.</p>
 </section>
 
 <!-- 10 -->
 <section class="slide">
-  <span class="num">11</span>
+  <span class="num">12</span>
   <p class="section">Addressable market: alternatives and business model</p>
   <h2>What groups use today, and how Saakshi pays for itself</h2>
   <div class="cols small">
@@ -294,7 +321,7 @@
 
 <!-- 11 -->
 <section class="slide">
-  <span class="num">12</span>
+  <span class="num">13</span>
   <p class="section">Third-party dependencies: cost and availability</p>
   <h2>What we rely on, what it costs, what could go wrong</h2>
   <table class="tight">
@@ -310,7 +337,7 @@
 
 <!-- 12 -->
 <section class="slide">
-  <span class="num">13</span>
+  <span class="num">14</span>
   <p class="section">Third-party dependencies: risk plan</p>
   <h2>If a dependency gets costly or stops, the meeting does not</h2>
   <div class="cols small">
@@ -328,9 +355,41 @@
   </div>
 </section>
 
+<!-- risks: people and market -->
+<section class="slide">
+  <span class="num">15</span>
+  <p class="section">Risks and challenges: people and market</p>
+  <h2>The hardest risks are about people, not code</h2>
+  <table class="tight">
+    <tr><th style="width:24%">Risk</th><th style="width:30%">Why it is real</th><th>How we handle it</th></tr>
+    <tr><td><b>The bookkeeper or leader resists</b></td><td>The app moves control of the record from one woman to the whole group.</td><td>She runs the phone and the meeting, so her role stays; shared checking protects her from being blamed for every mismatch. The pilot measures whether groups keep using it by choice.</td></tr>
+    <tr><td><b>Members feel shy speaking to a phone</b></td><td>Many have never used a voice app, and some will not speak in front of others.</td><td>Every entry is read back aloud; a big button for every step; Sakhi Didi and the resource person run the first meetings; the coach shows the exact words to say.</td></tr>
+    <tr><td><b>No smartphone or data at the meeting</b></td><td>Not every group has a phone with a good connection.</td><td>One phone per group is enough; the ledger works offline and syncs later; missed-call access is on the roadmap for feature phones.</td></tr>
+    <tr><td><b>Institutions are slow to pay</b></td><td>Missions and banks buy through long approval cycles.</td><td>Free for groups; start with NGOs, who decide faster; pilot numbers become the proof for Missions; cost to serve is near zero, so waiting costs little.</td></tr>
+    <tr><td><b>LokOS adds voice, or one app is made mandatory</b></td><td>The government already runs LokOS for SHG records.</td><td>Work alongside it, not against it: LokOS-format export, and the group read-back is the part we bring. Offer the engine to LokOS if that reaches more women.</td></tr>
+    <tr><td><b>Not yet used by a real group</b></td><td>Everything so far is tested in code and in the browser, not in a village meeting.</td><td>30-group pilot next to the paper register, with clear targets: 80% of members know their balance, under 2% mismatch, under 30 minutes, 70% still using it after three months.</td></tr>
+  </table>
+</section>
+
+<!-- risks: product, data and law -->
+<section class="slide">
+  <span class="num">16</span>
+  <p class="section">Risks and challenges: product, data and law</p>
+  <h2>If something goes wrong, no money moves silently</h2>
+  <table class="tight">
+    <tr><th style="width:24%">Risk</th><th style="width:30%">Why it is real</th><th>How we handle it</th></tr>
+    <tr><td><b>Speech misheard</b> in rural accents or a noisy room</td><td>Browser recognition is tuned for clearer speech than a crowded room gives.</td><td>Nothing is saved without the group's "sahi hai"; it asks instead of guessing; big buttons as backup. Real-room accuracy is a pilot measure; on-device and Bhashini models can be swapped in.</td></tr>
+    <tr><td><b>Several women talk at once</b></td><td>Meetings are lively, and voices overlap.</td><td>One entry per turn, read back by name; a mixed-up entry is caught at "sahi hai". The voice hint never saves on its own.</td></tr>
+    <tr><td><b>A wrong amount is saved anyway</b></td><td>People say yes without listening.</td><td>Corrections are new reversal entries, visible in the chain; the cash count at every meeting shows a mismatch the same day.</td></tr>
+    <tr><td><b>Privacy and India's DPDP Act, 2023</b></td><td>Women's money records, voices and faces are personal data.</td><td>Consent before any voice or face feature; voice and face stay on the phone and can be deleted; the server keeps only the ledger. Data agreements with partners and Indian hosting for the pilot.</td></tr>
+    <tr><td><b>Server down or its data lost</b></td><td>Small servers fail, and free hosting can restart empty.</td><td>Meetings carry on offline; the phone keeps the full ledger and puts back what the server lost, automatically (built and tested this round). Backups and a persistent disk for the pilot.</td></tr>
+    <tr><td><b>Phone lost, or a leader misuses loans</b></td><td>One phone holds the meeting; one leader approves loans.</td><td>The cloud copy restores to a new phone after login. Every loan is read aloud to the group, needs the leader's "manzoor" (optionally her face or PIN), and the resource person sees it live.</td></tr>
+  </table>
+</section>
+
 <!-- 13 -->
 <section class="slide">
-  <span class="num">14</span>
+  <span class="num">17</span>
   <p class="section">Go-to-market plan</p>
   <h2>Go-to-market: reach groups through the people they already trust</h2>
   <table>
@@ -344,7 +403,7 @@
 
 <!-- 14 -->
 <section class="slide">
-  <span class="num">15</span>
+  <span class="num">18</span>
   <p class="section">Go-to-market: channels and onboarding</p>
   <h2>How a group starts using it, in one meeting</h2>
   <div class="cols small">
@@ -365,7 +424,7 @@
 
 <!-- 15 -->
 <section class="slide">
-  <span class="num">16</span>
+  <span class="num">19</span>
   <p class="section">Next</p>
   <h2>What we built for the finale, and what we are asking for</h2>
   <div class="cols small">
@@ -388,6 +447,7 @@
     <div>
       <p><b>We are asking for:</b> an NGO or State Rural Livelihood Mission partner for the 30-group pilot, and introductions to banks that lend to Self-Help Groups.</p>
       <p style="margin-top:18px"><b>Try it now:</b> open bolta-khata.onrender.com in Chrome or Edge and press "Try it in one click" (no install).<br><b>Watch:</b> youtu.be/O0-KN264s1s (3-minute demo)<br><b>Run it yourself:</b> github.com/skypank-coder/bolta-khata, then "docker compose up".</p>
+      <p style="margin-top:14px"><b>Always on:</b> if the server restarts empty, the phone puts its groups back by itself.</p>
       <p style="margin-top:18px;font-family:'Yatra One';font-size:30px;color:#9E1B1F">बोलिए, सुनिए, सही है।</p>
       <p>Speak. Listen. Sahi hai.</p>
     </div>

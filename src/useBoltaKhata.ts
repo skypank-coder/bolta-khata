@@ -10,6 +10,7 @@ import {
 import { buildDemoData, buildNewGroup, loadData, saveData, type AppData, type Lang } from './lib/store';
 import { api, type Role } from './lib/api';
 import { mergeLedgers } from './lib/sync';
+import { reconnect } from './lib/recover';
 import { getDeviceLang, setDeviceLang } from './lib/prefs';
 import { getFeatures } from './lib/features';
 import { startClip, type Clip } from './lib/recorder';
@@ -92,6 +93,7 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
   const membersRef = useRef('');
   const pushingRef = useRef(false);
   const pushAgainRef = useRef(false);
+  const reconnectTriedRef = useRef(false);
   const roleRef = useRef<Role>('owner');
 
   const commitData = useCallback((next: AppData) => {
@@ -152,6 +154,16 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
         // Another phone wrote first: take its entries, then try again.
         const merged = await pull(dataRef.current).catch(() => null);
         if (merged) { commitData(merged); pushAgainRef.current = true; }
+      } else if ((err.status === 401 || err.status === 404) && !reconnectTriedRef.current) {
+        // The server lost this session or group (a restart with an empty disk): put the phone's copy back, once.
+        reconnectTriedRef.current = true;
+        if (await reconnect(remoteId).catch(() => false)) {
+          const merged = await pull(dataRef.current).catch(() => null);
+          if (merged) { commitData(merged); pushAgainRef.current = true; }
+          reconnectTriedRef.current = false;
+        } else {
+          setSyncStatus('error');
+        }
       } else {
         setSyncStatus(err.status === 0 ? 'offline' : 'error');
       }

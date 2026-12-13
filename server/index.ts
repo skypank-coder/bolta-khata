@@ -16,6 +16,19 @@ createServer(createHandler(db, DIST_DIR)).listen(PORT, () => {
   console.log(`Saakshi on http://localhost:${PORT}  (data: ${DATA_DIR}, app: ${DIST_DIR})`);
 });
 
+/**
+ * Free hosts put an idle app to sleep, and waking it takes up to a minute: a bad first visit.
+ * When the host gives us our public address (Render sets RENDER_EXTERNAL_URL), visit our own
+ * health check every 10 minutes through it, so the app is awake for whoever opens the link.
+ * The scheduled GitHub ping stays as a second line. Set KEEP_AWAKE=0 to turn this off.
+ */
+const PUBLIC_URL = process.env.KEEP_AWAKE_URL || process.env.RENDER_EXTERNAL_URL;
+if (PUBLIC_URL && process.env.KEEP_AWAKE !== '0') {
+  const ping = () => fetch(new URL('/api/health', PUBLIC_URL), { signal: AbortSignal.timeout(30_000) }).catch(() => {});
+  setInterval(ping, 10 * 60 * 1000).unref();
+  console.log(`Keeping ${PUBLIC_URL} awake (health check every 10 minutes)`);
+}
+
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
     db.close();

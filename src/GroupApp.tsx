@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BrowserNotice } from './components/BrowserNotice';
 import type { Lang } from './lib/store';
 import { SPEECH_LANG } from './lib/phrases';
 import { voiceAvailable } from './lib/speech';
@@ -293,6 +294,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
           </div>
         )}
       </header>
+      {tab === 'sabha' && <BrowserNotice lang={lang} where="meeting" />}
 
       {(app.readOnly || app.conflict) && (
         <p className="no-print bg-haldi px-4 py-2 text-center font-semibold text-bahi-dark" role="status">

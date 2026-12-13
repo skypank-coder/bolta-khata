@@ -8,12 +8,12 @@
 | State | The state where you are based |
 | 1 · Code on GitHub | https://github.com/skypank-coder/bolta-khata |
 | 2 · YouTube demo | https://youtu.be/O0-KN264s1s (public, 2:58) |
-| 3 · Pitch deck (PDF) | `docs/Saakshi-Pitch-Deck.pdf` (16 pages, under 1 MB) |
+| 3 · Pitch deck (PDF) | `docs/Saakshi-Pitch-Deck.pdf` (cover plus 19 slides, under 1 MB) |
 | 4 · Live link (optional) | https://bolta-khata.onrender.com |
 
 **Before you submit:** keep the GitHub repo public and the YouTube video public or unlisted **until 2 Dec**, because the team will test every link. Tick the four checkboxes only after checking each one.
 
-**The deck covers every required topic, in this order:** problem and solution (slides 1–5), product and proof (6–8), addressable market (9–10), third-party dependencies with their cost and availability risks (11–12), and the go-to-market plan (13–15). Only the text is read, so every key point is written as text.
+**The deck covers every required topic, in this order:** problem and solution (slides 1–5), product, proof, competitive edge and moat (6–10), addressable market with its value in rupees (11–12), third-party dependencies with their cost and availability risks (13–14), risks and challenges with how we handle each (15–16), and the go-to-market plan (17–19). Only the text is read, so every key point is written as text.
 
 ---
 
