@@ -9,9 +9,9 @@ export interface TourStep {
 export const SITE_TOUR: TourStep[] = [
   {
     say: {
-      hi: 'नमस्ते! मैं सखी हूँ। चलिए, मैं आपको एक मिनट में गवाही दिखाती हूँ।',
-      mr: 'नमस्कार! मी सखी. चला, मी तुम्हाला एका मिनिटात गवाही दाखवते.',
-      en: 'Namaste! I am Sakhi. Let me show you Gawahi in one minute.',
+      hi: 'नमस्ते! मैं सखी हूँ। चलिए, मैं आपको एक मिनट में साक्षी दिखाती हूँ।',
+      mr: 'नमस्कार! मी सखी. चला, मी तुम्हाला एका मिनिटात साक्षी दाखवते.',
+      en: 'Namaste! I am Sakhi. Let me show you Saakshi in one minute.',
     },
   },
   {

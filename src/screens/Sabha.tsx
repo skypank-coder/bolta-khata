@@ -240,7 +240,7 @@ export function Sabha({ app, onHelp }: { app: App; onHelp: () => void }) {
             type="button"
             onClick={() => setTyping((v) => !v)}
             aria-expanded={typing}
-            className="justify-self-end rounded-lg px-3 py-2 text-sm text-patra/90 ring-1 ring-patra/30 hover:bg-bahi-dark/50"
+            className="min-h-[44px] justify-self-end rounded-lg px-3 py-2 text-sm text-patra/90 ring-1 ring-patra/30 hover:bg-bahi-dark/50"
           >
             {t.typeInstead}
           </button>

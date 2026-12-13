@@ -8,7 +8,7 @@ const FULL: Record<Lang, string> = { hi: 'हिंदी', mr: 'मराठी
 export function LangSwitch() {
   const [lang, setLang] = useDeviceLang();
   return (
-    <div className="flex rounded-lg bg-bahi-dark/50 p-1 ring-1 ring-patra/25" role="radiogroup" aria-label="Language / भाषा" data-tour="lang">
+    <div className="flex shrink-0 rounded-lg bg-bahi-dark/50 p-1 ring-1 ring-patra/25" role="radiogroup" aria-label="Language / भाषा" data-tour="lang">
       {(Object.keys(SHORT) as Lang[]).map((l) => (
         <button
           key={l}
@@ -17,7 +17,7 @@ export function LangSwitch() {
           aria-checked={lang === l}
           aria-label={FULL[l]}
           onClick={() => setLang(l)}
-          className={`min-h-[36px] min-w-[44px] rounded-md px-2 text-sm font-semibold ${lang === l ? 'bg-patra text-bahi' : 'text-patra/85'}`}
+          className={`min-h-[44px] min-w-[44px] rounded-md px-2 text-sm font-semibold ${lang === l ? 'bg-patra text-bahi' : 'text-patra/85'}`}
         >
           {SHORT[l]}
         </button>

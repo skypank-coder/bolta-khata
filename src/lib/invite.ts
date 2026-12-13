@@ -24,12 +24,12 @@ export function whatsappUrl(text: string, phone?: string): string {
 
 export function inviteMessage(lang: Lang, member: string, group: string, url: string, code: string): string {
   if (lang === 'mr') {
-    return `नमस्कार ${member} ताई! ${group} चं खातं आता गवाही वर आहे. तुमची बचत, कर्ज आणि हजेरी तुमच्या फोनवर पाहण्यासाठी ही लिंक उघडा:\n${url}\nकोड: ${code} (7 दिवस चालेल)`;
+    return `नमस्कार ${member} ताई! ${group} चं खातं आता साक्षी वर आहे. तुमची बचत, कर्ज आणि हजेरी तुमच्या फोनवर पाहण्यासाठी ही लिंक उघडा:\n${url}\nकोड: ${code} (7 दिवस चालेल)`;
   }
   if (lang === 'en') {
-    return `Namaste ${member}! ${group}'s ledger is now on Gawahi. Open this link to see your own savings, loans and attendance on your phone:\n${url}\nCode: ${code} (works for 7 days)`;
+    return `Namaste ${member}! ${group}'s ledger is now on Saakshi. Open this link to see your own savings, loans and attendance on your phone:\n${url}\nCode: ${code} (works for 7 days)`;
   }
-  return `नमस्ते ${member} जी! ${group} का खाता अब गवाही पर है। अपनी बचत, लोन और हाज़िरी अपने फ़ोन पर देखने के लिए यह लिंक खोलिए:\n${url}\nकोड: ${code} (7 दिन तक)`;
+  return `नमस्ते ${member} जी! ${group} का खाता अब साक्षी पर है। अपनी बचत, लोन और हाज़िरी अपने फ़ोन पर देखने के लिए यह लिंक खोलिए:\n${url}\nकोड: ${code} (7 दिन तक)`;
 }
 
 export const STATUS: Record<Lang, Record<InviteStatus, string>> = {

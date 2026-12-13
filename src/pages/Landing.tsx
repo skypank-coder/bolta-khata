@@ -30,16 +30,16 @@ export function Landing({ user, go, onTrial }: { user: User | null; go: (to: str
   return (
     <div className="min-h-screen">
       <header className="cloth sticky top-0 z-30 border-b-4 border-haldi/70">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <img src="/icon.svg" alt="" className="h-10 w-10 rounded-lg ring-2 ring-patra/30" />
-          <p className="flex-1 font-display text-2xl text-patra">{s.hero.title}</p>
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+          <img src="/icon.svg" alt="" className="h-10 w-10 shrink-0 rounded-lg ring-2 ring-patra/30" />
+          <p className="min-w-0 flex-1 truncate font-display text-2xl text-patra"><span className="hidden min-[400px]:inline">{s.hero.title}</span></p>
           <LangSwitch />
           {user ? (
-            <button type="button" onClick={() => go('/groups')} className="min-h-[44px] rounded-lg bg-patra px-4 font-display text-lg text-bahi">{s.nav.dashboard}</button>
+            <button type="button" onClick={() => go('/groups')} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-lg bg-patra px-3 font-display text-lg text-bahi sm:px-4">{s.nav.dashboard}</button>
           ) : (
             <>
               <button type="button" onClick={() => go('/login')} className="hidden min-h-[44px] rounded-lg px-4 font-display text-lg text-patra ring-1 ring-patra/40 sm:block">{s.nav.login}</button>
-              <button type="button" onClick={() => go('/signup')} className="min-h-[44px] rounded-lg bg-patra px-4 font-display text-lg text-bahi">{s.nav.signup}</button>
+              <button type="button" onClick={() => go('/signup')} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-lg bg-patra px-3 font-display text-lg text-bahi sm:px-4">{s.nav.signup}</button>
             </>
           )}
         </div>
@@ -88,7 +88,7 @@ export function Landing({ user, go, onTrial }: { user: User | null; go: (to: str
               🔍 {BREAK_IT[lang]}
             </button>
             {!user && <p className="mt-3 max-w-xl text-patra/85">{s.hero.trialHint}</p>}
-            <button type="button" onClick={() => go('/demo')} className="mt-2 text-patra/85 underline underline-offset-4 hover:text-patra">
+            <button type="button" onClick={() => go('/demo')} className="mt-1 min-h-[44px] px-1 text-left text-patra/85 underline underline-offset-4 hover:text-patra">
               {s.hero.offlineDemo}
             </button>
           </div>
@@ -177,7 +177,7 @@ export function Landing({ user, go, onTrial }: { user: User | null; go: (to: str
       )}
 
       <footer className="bg-bahi-dark py-6 text-center text-sm text-patra/75">
-        <p>{s.footer} <a className="underline" href="https://github.com/skypank-coder/bolta-khata" target="_blank" rel="noreferrer">GitHub</a></p>
+        <p>{s.footer} <a className="inline-block px-2 py-3 underline" href="https://github.com/skypank-coder/bolta-khata" target="_blank" rel="noreferrer">GitHub</a></p>
       </footer>
     </div>
   );

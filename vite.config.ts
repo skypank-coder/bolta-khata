@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Gawahi · गवाही',
-        short_name: 'Gawahi',
+        name: 'Saakshi · साक्षी',
+        short_name: 'Saakshi',
         description: 'SHG meeting ledger you run by voice',
         lang: 'hi',
         theme_color: '#9E1B1F',

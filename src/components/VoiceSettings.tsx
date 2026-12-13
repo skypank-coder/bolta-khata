@@ -25,12 +25,12 @@ export function VoiceSettings({ lang }: { lang: Lang }) {
       {voices.length === 0 ? (
         <p className="text-sm text-haldi-light">{t.none}</p>
       ) : (
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex min-w-0 flex-col gap-1 text-sm">
           {t.voice}
           <select
             value={prefs.voice ?? ''}
             onChange={(e) => update({ ...prefs, voice: e.target.value || undefined })}
-            className="min-h-[44px] rounded-lg bg-patra px-3 text-base text-neel"
+            className="min-h-[44px] w-full min-w-0 max-w-full truncate rounded-lg bg-patra px-3 text-base text-neel"
           >
             <option value="">{t.best}: {voices[0]?.name}</option>
             {voices.map((v) => <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>)}

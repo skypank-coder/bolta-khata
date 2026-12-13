@@ -1,7 +1,7 @@
 import type { LedgerEntry } from './ledger';
 import type { Group, Member } from './store';
 
-/** Thin client for the Gawahi server. The session lives in an HttpOnly cookie. */
+/** Thin client for the Saakshi server. The session lives in an HttpOnly cookie. */
 
 export interface User { id: string; phone: string; name: string; guest?: boolean }
 export type Role = 'owner' | 'viewer';
