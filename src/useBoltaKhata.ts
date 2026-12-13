@@ -11,6 +11,7 @@ import { buildDemoData, buildNewGroup, loadData, saveData, type AppData, type La
 import { api, type Role } from './lib/api';
 import { mergeLedgers } from './lib/sync';
 import { reconnect } from './lib/recover';
+import { isEcho } from './lib/echo';
 import { getDeviceLang, setDeviceLang } from './lib/prefs';
 import { getFeatures, getReceiptConsent } from './lib/features';
 import { startClip, type Clip } from './lib/recorder';
@@ -94,6 +95,8 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
   const pushingRef = useRef(false);
   const pushAgainRef = useRef(false);
   const reconnectTriedRef = useRef(false);
+  /** What the app last said aloud and when it finished, so its own voice coming back through the mic is ignored. */
+  const lastSpokenRef = useRef<{ text: string; at: number }>({ text: '', at: 0 });
   const roleRef = useRef<Role>('owner');
 
   const commitData = useCallback((next: AppData) => {
@@ -412,7 +415,9 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
       cueError();
     }
     setStatus('speaking');
+    lastSpokenRef.current = { text: rendered.say, at: Date.now() };
     await speak(rendered.say, SPEECH_LANG[next.settings.lang]);
+    lastSpokenRef.current = { text: rendered.say, at: Date.now() };
     return r;
   }, [applyVerification, storageKey, understand]);
 
@@ -433,6 +438,9 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     while (loopRef.current) {
       const d = dataRef.current;
       if (!d) break;
+      // Phones: let the speaker fall quiet before the mic opens, so it does not hear the app's own voice.
+      if (!sharedMicOk() && Date.now() - lastSpokenRef.current.at < 700) await new Promise((res) => setTimeout(res, 700));
+      if (!loopRef.current) break;
       setStatus('listening');
       setInterim('');
       // "Your turn" note only after the app has spoken, not again after every quiet pause.
@@ -474,6 +482,9 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
         if (++silent >= MAX_SILENT_TURNS) { loopRef.current = false; break; }
         continue;
       }
+      // The app's own reply heard back through the mic (common on phones): ignore it, keep listening.
+      const last = lastSpokenRef.current;
+      if (Date.now() - last.at < 15000 && isEcho(heard.text, last.text)) continue;
       silent = 0;
       setError(null);
       const r = await process(heard, undefined, blob && yesKind && wantReceipt ? { blob, kind: yesKind } : null, voiceOn ? blob : null);
