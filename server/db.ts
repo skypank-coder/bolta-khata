@@ -99,7 +99,7 @@ const SCHEMA = `
     PRIMARY KEY (shg_code, member_code),
     UNIQUE (shg_code, source_member_id)
   );
-  -- One row per Saakshi entry, ever: UNIQUE (shg_code, source_ref) is the duplicate guard.
+  -- One row per Bolta Khata entry, ever: UNIQUE (shg_code, source_ref) is the duplicate guard.
   CREATE TABLE IF NOT EXISTS sandbox_txns (
     shg_code TEXT NOT NULL REFERENCES sandbox_shgs(shg_code) ON DELETE CASCADE,
     voucher_no TEXT NOT NULL,
@@ -127,7 +127,7 @@ const SCHEMA = `
     receipt_json TEXT NOT NULL,
     PRIMARY KEY (shg_code, idempotency_key)
   );
-  -- Saakshi's side of the link: which sandbox SHG a group is, and how far its ledger has been sent.
+  -- Bolta Khata's side of the link: which sandbox SHG a group is, and how far its ledger has been sent.
   CREATE TABLE IF NOT EXISTS lokos_links (
     group_id TEXT PRIMARY KEY REFERENCES groups(id) ON DELETE CASCADE,
     shg_code TEXT NOT NULL UNIQUE REFERENCES sandbox_shgs(shg_code) ON DELETE CASCADE,

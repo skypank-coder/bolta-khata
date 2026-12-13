@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, type SandboxShg, type SandboxShgSummary, type User } from '../lib/api';
 
 /**
- * The LokOS-style SANDBOX dashboard: what a government SHG register would hold after Saakshi
+ * The LokOS-style SANDBOX dashboard: what a government SHG register would hold after Bolta Khata
  * synced a group. A SIMULATION, labelled as one on every screen: not LokOS, not connected to any
  * government system, fictional codes. Neutral look on purpose, so it cannot pass for the real thing.
  */
@@ -125,13 +125,13 @@ export function SandboxDashboard({ user, go }: { user: User | null | undefined; 
             <p className="text-xs font-bold uppercase tracking-widest text-amber-800">Sandbox · simulated</p>
             <h1 className="text-2xl font-bold">SHG records sandbox (LokOS-style)</h1>
             <p className="max-w-2xl text-sm text-slate-600">
-              A pretend government SHG register, built by the Saakshi team to show how entries a group confirms out loud could reach
+              A pretend government SHG register, built by the Bolta Khata team to show how entries a group confirms out loud could reach
               official records without anyone typing them again.
             </p>
           </div>
           <div className="flex flex-col items-end gap-2 text-sm">
             <button type="button" onClick={() => go(user ? '/groups' : '/')} className="rounded-md border border-slate-400 bg-white px-3 py-1.5 font-semibold">
-              ← Back to Saakshi
+              ← Back to Bolta Khata
             </button>
             {checkedAt && (
               <span className="flex items-center gap-1.5 text-slate-600">
@@ -152,7 +152,7 @@ export function SandboxDashboard({ user, go }: { user: User | null | undefined; 
         {user && shgs?.length === 0 && (
           <Card title="No group linked yet">
             <p className="text-sm text-slate-600">
-              In Saakshi, open ☰ → ✨ New features → turn on <b>Govt records sandbox</b> → <b>Connect in one click</b>.
+              In Bolta Khata, open ☰ → ✨ New features → turn on <b>Govt records sandbox</b> → <b>Connect in one click</b>.
             </p>
           </Card>
         )}
@@ -185,7 +185,7 @@ export function SandboxDashboard({ user, go }: { user: User | null | undefined; 
               </Card>
 
               <Card
-                title="Check against the Saakshi ledger"
+                title="Check against the Bolta Khata ledger"
                 right={(
                   <span className={`rounded px-2 py-0.5 text-sm font-bold ${detail.reconciliation.ok ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'}`}>
                     {detail.reconciliation.ok ? '✓ Matches' : '✗ Does not match'}
@@ -193,7 +193,7 @@ export function SandboxDashboard({ user, go }: { user: User | null | undefined; 
                 )}
               >
                 <div className="overflow-x-auto"><table className="w-full text-sm">
-                  <thead><tr><th className={th} /><th className={`${th} text-right`}>Saakshi ledger</th><th className={`${th} text-right`}>Sandbox records</th></tr></thead>
+                  <thead><tr><th className={th} /><th className={`${th} text-right`}>Bolta Khata ledger</th><th className={`${th} text-right`}>Sandbox records</th></tr></thead>
                   <tbody>
                     {([['Cash with the group', 'cash'], ['Total savings', 'savings'], ['Loans outstanding', 'outstanding']] as const).map(([label, k]) => (
                       <tr key={k}>
@@ -204,7 +204,7 @@ export function SandboxDashboard({ user, go }: { user: User | null | undefined; 
                     ))}
                   </tbody>
                 </table></div>
-                <p className="mt-2 text-xs text-slate-500">Saakshi ledger up to entry #{detail.reconciliation.upToSeq}, summed separately on each side.</p>
+                <p className="mt-2 text-xs text-slate-500">Bolta Khata ledger up to entry #{detail.reconciliation.upToSeq}, summed separately on each side.</p>
               </Card>
             </div>
 
@@ -235,7 +235,7 @@ export function SandboxDashboard({ user, go }: { user: User | null | undefined; 
                   <thead>
                     <tr>
                       <th className={th}>Voucher</th><th className={th}>Date</th><th className={th}>Type</th><th className={th}>Member</th>
-                      <th className={`${th} text-right`}>Amount</th><th className={th}>Saakshi entry</th><th className={th}>Received</th><th className={th}>Status</th>
+                      <th className={`${th} text-right`}>Amount</th><th className={th}>Bolta Khata entry</th><th className={th}>Received</th><th className={th}>Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -263,7 +263,7 @@ export function SandboxDashboard({ user, go }: { user: User | null | undefined; 
               )}
             </Card>
 
-            <Card title="Sync log (batches received from Saakshi)">
+            <Card title="Sync log (batches received from Bolta Khata)">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead><tr><th className={th}>Batch</th><th className={th}>Received</th><th className={`${th} text-right`}>New</th><th className={`${th} text-right`}>Duplicates skipped</th><th className={`${th} text-right`}>Conflicts</th></tr></thead>
@@ -284,8 +284,8 @@ export function SandboxDashboard({ user, go }: { user: User | null | undefined; 
 
             <Card title="How this sandbox works">
               <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
-                <li>Only entries the group confirmed out loud ("sahi hai") are sent, and only after Saakshi re-checks the hash chain.</li>
-                <li>Each entry is stored once, ever: Saakshi remembers how far it has sent, every batch has an idempotency key, and the sandbox keeps one row per entry.</li>
+                <li>Only entries the group confirmed out loud ("sahi hai") are sent, and only after Bolta Khata re-checks the hash chain.</li>
+                <li>Each entry is stored once, ever: Bolta Khata remembers how far it has sent, every batch has an idempotency key, and the sandbox keeps one row per entry.</li>
                 <li>Mistakes are never edited here either: a reversal is its own voucher that cancels the original.</li>
                 <li>Attendance is sent once per meeting, with the meeting record. Voice clips, faces and phone numbers are never sent.</li>
                 <li>Connecting to the real LokOS would need State Livelihood Mission access. Only the connector's records interface would change.</li>

@@ -5,14 +5,14 @@
  * Two halves, kept apart as if they were two separate systems:
  *   1. The sandbox records service: a pretend government SHG register with its own codes,
  *      vouchers and tables (sandbox_*). It only knows the RecordsApi below.
- *   2. Saakshi's connector: turns confirmed, chain-checked ledger entries into sandbox
+ *   2. Bolta Khata's connector: turns confirmed, chain-checked ledger entries into sandbox
  *      transactions and sends each one exactly once.
  * To talk to a real records system later, only the RecordsApi implementation changes.
  *
  * Duplicates are stopped three times over:
  *   - the connector remembers how far the ledger was sent (lokos_links.synced_seq);
  *   - every batch carries an idempotency key, and a retried batch gets its first receipt back;
- *   - the sandbox keeps one row per Saakshi entry, ever (UNIQUE shg_code + source_ref).
+ *   - the sandbox keeps one row per Bolta Khata entry, ever (UNIQUE shg_code + source_ref).
  * Syncs for one group also run one at a time, so a double tap cannot race.
  */
 import { createHash, randomInt, randomUUID } from 'node:crypto';
@@ -20,7 +20,7 @@ import { computeBalances, verifyChain, type EntryType, type LedgerEntry } from '
 import type { DB } from './db.ts';
 
 export const NOTICE =
-  'SIMULATION: a sandbox made by the Saakshi team. Not LokOS, not connected to any government system. All codes are fictional.';
+  'SIMULATION: a sandbox made by the Bolta Khata team. Not LokOS, not connected to any government system. All codes are fictional.';
 
 const FICTIONAL = { block: 'Sandbox Block', district: 'Sandbox District', state: 'Sandbox State' };
 const BATCH_SIZE = 500;
@@ -175,7 +175,7 @@ function sandboxTotals(txns: TxnRow[]) {
   return { totals, members, reversed };
 }
 
-/** Sandbox SHGs whose Saakshi group this account belongs to (leader or member). */
+/** Sandbox SHGs whose Bolta Khata group this account belongs to (leader or member). */
 export function shgsFor(db: DB, userId: string) {
   return db.prepare(`
     SELECT s.shg_code AS shgCode, s.name, s.village, s.registered_at AS registeredAt,
@@ -191,7 +191,7 @@ export function groupOfShg(db: DB, shgCode: string): string | null {
   return r?.group_id ?? null;
 }
 
-/** Everything the sandbox dashboard shows for one SHG, plus a check against the Saakshi ledger. */
+/** Everything the sandbox dashboard shows for one SHG, plus a check against the Bolta Khata ledger. */
 export function shgDetail(db: DB, shgCode: string) {
   const shg = db.prepare('SELECT * FROM sandbox_shgs WHERE shg_code = ?').get(shgCode) as Record<string, string> | undefined;
   if (!shg) return null;
@@ -232,7 +232,7 @@ export function shgDetail(db: DB, shgCode: string) {
 }
 
 // =====================================================================
-// 2. Saakshi's connector
+// 2. Bolta Khata's connector
 // =====================================================================
 
 const TYPE_OF: Partial<Record<EntryType, TxnType>> = {
@@ -293,7 +293,7 @@ export class ConnectorError extends Error {
   }
 }
 
-/** Saakshi's balances up to a point in the ledger, next to the sandbox's own sums. */
+/** Bolta Khata's balances up to a point in the ledger, next to the sandbox's own sums. */
 function reconcile(db: DB, groupId: string, sandbox: Totals) {
   const link = linkOf(db, groupId);
   const upToSeq = link?.synced_seq ?? 0;
