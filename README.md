@@ -251,7 +251,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 
 ## New for the finale: five features, each behind its own switch
 
-They are **on from the start**, and each has its own switch in **☰ → ✨ नई सुविधाएँ (New features)**; with all of them off the app behaves exactly as before. Being on does not mean recording: the face check waits until the leader agrees and adds her face, voice ID waits until each member agrees and records her voice, and voice receipts wait until the group says yes once on the meeting screen. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
+**Passbook and invites are on from the start; voice receipts, face check and voice ID start off.** Each has its own switch in **☰ → ✨ नई सुविधाएँ (New features)**; with all of them off the app behaves exactly as before. Being on does not mean recording: the face check waits until the leader agrees and adds her face, voice ID waits until each member agrees and records her voice, and voice receipts wait until the group says yes once on the meeting screen. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
 
 | Feature | What it does | Tested so far |
 |---|---|---|
@@ -274,7 +274,7 @@ Details, measured results and how to test each one on a phone: [`docs/FINALE_FEA
 - **Write routes accept only JSON**; every synced entry is checked field by field (known type, amount between ₹0 and ₹1 crore, real hashes) **and** against the hash chain.
 - **Followers are read-only** on the server and on their phone.
 - The **offline demo never leaves the phone**; groups in an account are saved to the server you run. Guest trials are deleted after 3 days unless claimed.
-- **New features (on by default, nothing recorded without a yes):** voice clips, the leader's face descriptor (128 numbers, not a photo) and members' voice profiles are kept only on the phone, in a separate database, after consent, and can be deleted from settings. The leader's backup PIN is kept only as a salted PBKDF2 hash.
+- **New features (voice and face ones off by default, nothing recorded without a yes):** voice clips, the leader's face descriptor (128 numbers, not a photo) and members' voice profiles are kept only on the phone, in a separate database, after consent, and can be deleted from settings. The leader's backup PIN is kept only as a salted PBKDF2 hash.
 
 ## What it depends on, and what happens if it gets costly or stops
 

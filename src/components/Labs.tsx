@@ -12,7 +12,7 @@ const T: Record<Lang, {
 }> = {
   hi: {
     title: 'नई सुविधाएँ',
-    intro: 'ये सुविधाएँ अपने आप चालू हैं, और हर एक यहीं से बंद हो सकती है। आवाज़ और चेहरा तभी इस्तेमाल होते हैं जब वह व्यक्ति या समूह हाँ कहे। वे सिर्फ़ इसी फ़ोन में रहते हैं, कहीं भेजे नहीं जाते, और यहीं से मिटाए जा सकते हैं।',
+    intro: 'पासबुक और बुलावा चालू हैं। आवाज़ की रसीद, चेहरा और आवाज़ पहचान अपने आप बंद हैं; ज़रूरत हो तो यहीं से चालू कीजिए। आवाज़ और चेहरा तभी इस्तेमाल होते हैं जब वह व्यक्ति या समूह हाँ कहे। वे सिर्फ़ इसी फ़ोन में रहते हैं, कहीं भेजे नहीं जाते, और यहीं से मिटाए जा सकते हैं।',
     on: 'चालू', off: 'बंद', del: 'मिटाइए', deleted: 'मिटा दिया', none: 'कुछ सहेजा नहीं है',
     count: (n) => `${n} सहेजी हुई`, faceSaved: 'नेता का चेहरा सहेजा है', enrol: 'नेता का चेहरा जोड़िए', reEnrol: 'चेहरा दोबारा जोड़िए', needEnrol: 'लोन की जाँच तभी होगी जब नेता का चेहरा जुड़ा हो।', receiptWait: 'समूह के हाँ कहने तक कुछ रिकॉर्ड नहीं होता।', receiptAsk: 'समूह से पूछिए',
     items: [
@@ -26,7 +26,7 @@ const T: Record<Lang, {
   },
   mr: {
     title: 'नवीन सुविधा',
-    intro: 'या सुविधा आपोआप चालू आहेत, आणि प्रत्येक इथूनच बंद करता येते. आवाज आणि चेहरा तेव्हाच वापरले जातात जेव्हा ती व्यक्ती किंवा गट हो म्हणतो. ते फक्त याच फोनवर राहतात, कुठेही पाठवले जात नाहीत, आणि इथूनच पुसता येतात.',
+    intro: 'पासबुक आणि आमंत्रण चालू आहेत. आवाजाची पावती, चेहरा आणि आवाज ओळख आपोआप बंद आहेत; गरज असल्यास इथूनच चालू करा. आवाज आणि चेहरा तेव्हाच वापरले जातात जेव्हा ती व्यक्ती किंवा गट हो म्हणतो. ते फक्त याच फोनवर राहतात, कुठेही पाठवले जात नाहीत, आणि इथूनच पुसता येतात.',
     on: 'चालू', off: 'बंद', del: 'पुसा', deleted: 'पुसलं', none: 'काही जतन केलेलं नाही',
     count: (n) => `${n} जतन`, faceSaved: 'अध्यक्षांचा चेहरा जतन आहे', enrol: 'अध्यक्षांचा चेहरा जोडा', reEnrol: 'चेहरा पुन्हा जोडा', needEnrol: 'अध्यक्षांचा चेहरा जोडल्यावरच कर्जाची तपासणी होईल.', receiptWait: 'गट हो म्हणेपर्यंत काहीही रेकॉर्ड होत नाही.', receiptAsk: 'गटाला विचारा',
     items: [
@@ -40,7 +40,7 @@ const T: Record<Lang, {
   },
   en: {
     title: 'New features',
-    intro: 'These features start switched on, and each can be switched off here. Voice and face are used only after the person, or the group, says yes. They stay on this phone, are never sent anywhere, and can be deleted here.',
+    intro: 'Passbook and invites are on. Voice receipts, face check and voice ID start off; switch them on here if you need them. Voice and face are used only after the person, or the group, says yes. They stay on this phone, are never sent anywhere, and can be deleted here.',
     on: 'On', off: 'Off', del: 'Delete', deleted: 'Deleted', none: 'Nothing saved',
     count: (n) => `${n} saved`, faceSaved: 'Leader\'s face is saved', enrol: 'Add the leader\'s face', reEnrol: 'Add the face again', needEnrol: 'Loans are checked only once the leader\'s face is added.', receiptWait: 'Nothing is recorded until the group says yes.', receiptAsk: 'Ask the group',
     items: [

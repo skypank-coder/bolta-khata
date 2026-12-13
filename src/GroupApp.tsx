@@ -173,14 +173,14 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
             </svg>
           </button>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 px-4 pt-2" aria-label="Screens" data-tour="tabs">
+        <nav className="mx-auto flex max-w-6xl gap-1 px-2 pt-2 sm:px-4" aria-label="Screens" data-tour="tabs">
           {tabs.map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setTab(k)}
               aria-current={tab === k ? 'page' : undefined}
-              className={`rounded-t-lg px-5 py-2 font-display text-lg transition ${
+              className={`min-w-0 flex-1 truncate rounded-t-lg px-2 py-2 font-display text-base transition sm:flex-none sm:px-5 sm:text-lg ${
                 tab === k ? 'bg-patra text-bahi' : 'text-patra/80 hover:text-patra'
               }`}
             >
