@@ -166,7 +166,27 @@ export function Report({ app }: { app: App }) {
             : r.cashNotCounted}
         </p>
 
-        <div className="overflow-x-auto">
+        {/* Phones: one card per member, nothing hidden off the right edge. Tablets, desktop and print keep the table. */}
+        <ul className="no-print grid gap-2 sm:hidden">
+          {rows.map((row) => (
+            <li key={row.member.id} className="rounded-lg border border-neel/15 bg-white/40 px-3 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="min-w-0 truncate font-semibold">{name(row.member)}</span>
+                <span className={`shrink-0 rounded px-1.5 text-sm ${row.present ? 'bg-mohar/15 text-mohar' : 'bg-bahi/10 text-bahi'}`}>{r.cols.present}: {row.present ? r.yes : r.no}</span>
+              </div>
+              <dl className="num mt-1 grid grid-cols-3 gap-x-2 text-sm">
+                <div><dt className="text-neel-soft">{r.cols.savingsToday}</dt><dd>{row.savingsToday ? formatRupees(row.savingsToday) : '—'}</dd></div>
+                <div><dt className="text-neel-soft">{r.cols.repayToday}</dt><dd>{row.repayToday ? formatRupees(row.repayToday) : '—'}</dd></div>
+                <div><dt className="text-neel-soft">{r.cols.loanToday}</dt><dd>{row.loanToday ? formatRupees(row.loanToday) : '—'}</dd></div>
+                <div className="col-span-3 mt-1 flex justify-between border-t border-neel/10 pt-1">
+                  <span><span className="text-neel-soft">{r.cols.totalSavings}</span> {formatRupees(row.totalSavings)}</span>
+                  <span><span className="text-neel-soft">{r.cols.loanLeft}</span> {formatRupees(row.loanLeft)}</span>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block print:block">
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
               <tr className="border-b-2 border-neel/30 text-neel-soft">

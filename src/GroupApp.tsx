@@ -124,7 +124,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   return (
     <div className="min-h-screen">
       <header className="no-print cloth sticky top-0 z-30 border-b-4 border-haldi/70 shadow-[0_6px_20px_rgba(0,0,0,.3)]">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 pt-3 sm:gap-3 sm:px-4">
           {onExit ? (
             <button type="button" onClick={onExit} aria-label={gt.back} title={gt.back} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-2xl text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50">
               ←
@@ -133,11 +133,11 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
             <img src="/icon.svg" alt="" className="h-10 w-10 rounded-lg ring-2 ring-patra/30" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-2xl leading-none text-patra">
+            <p className="line-clamp-2 break-words font-display text-xl leading-tight text-patra sm:truncate sm:text-2xl sm:leading-none">
               {groupName}
               {app.isDemo && <span className="ml-2 rounded bg-haldi px-1.5 align-middle font-body text-xs font-semibold text-bahi-dark">{gt.demoBadge}</span>}
             </p>
-            <p className="flex items-center gap-1.5 truncate text-sm text-patra/80">
+            <p className="flex min-w-0 items-center gap-1.5 truncate text-xs text-patra/80 sm:text-sm">
               <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${SYNC_DOT[app.syncStatus]}`} />
               {app.readOnly ? (
                 <span className="flex items-center gap-1 rounded bg-bahi-dark/60 px-1.5 font-semibold text-haldi-light">
@@ -148,7 +148,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
           </div>
           {canInvite && (
             <button type="button" onClick={() => { setInviteFocus(undefined); setInviteOpen(true); }} aria-label={MEMBER_TEXT[lang].invite}
-              className="flex h-11 items-center gap-1 rounded-lg px-3 font-display text-lg text-patra ring-1 ring-patra/40 hover:bg-bahi-dark/50">
+              className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 font-display text-lg text-patra ring-1 ring-patra/40 hover:bg-bahi-dark/50 sm:px-3">
               📲<span className="hidden sm:inline">{MEMBER_TEXT[lang].invite}</span>
             </button>
           )}
@@ -156,17 +156,18 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
             type="button"
             data-tour="help"
             onClick={() => setHelpOpen(true)}
-            className="flex h-11 items-center gap-1.5 rounded-lg bg-patra px-3 font-display text-lg text-bahi shadow-[0_3px_0_#4a0a0c]"
+            aria-label={t.help}
+            className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-patra px-2 font-display text-lg text-bahi shadow-[0_3px_0_#4a0a0c] sm:px-3"
           >
             <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-bahi text-sm text-patra">?</span>
-            {t.help}
+            <span className="hidden min-[400px]:inline">{t.help}</span>
           </button>
           <button
             type="button"
             onClick={() => setSettingsOpen((v) => !v)}
             aria-expanded={settingsOpen}
             aria-label={t.settings.title}
-            className="grid h-11 w-11 place-items-center rounded-lg text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50"
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
               <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />

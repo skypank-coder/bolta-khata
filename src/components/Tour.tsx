@@ -131,12 +131,12 @@ export function SakhiButton({ onClick, label }: { onClick: () => void; label: st
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="no-print fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-full bg-patra py-1 pl-1 pr-3 font-display text-bahi shadow-[0_6px_20px_rgba(0,0,0,.4)] ring-2 ring-haldi"
+      className="no-print fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-40 flex items-center gap-1 rounded-full bg-patra p-1 font-display text-bahi shadow-[0_6px_20px_rgba(0,0,0,.4)] ring-2 ring-haldi sm:right-4 sm:pr-3"
     >
-      <span className="block h-12 w-12 overflow-hidden rounded-full bg-haldi/40">
+      <span className="block h-10 w-10 overflow-hidden rounded-full bg-haldi/40 sm:h-12 sm:w-12">
         <Sakhi talking={false} size={48} />
       </span>
-      {label}
+      <span className="hidden sm:inline">{label}</span>
     </button>
   );
 }

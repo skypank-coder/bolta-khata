@@ -95,7 +95,7 @@ export function Sabha({ app, onHelp }: { app: App; onHelp: () => void }) {
   const listeningText = status === 'listening' ? interim || '…' : null;
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-5 px-4 pb-48 pt-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+    <div className="mx-auto grid w-full max-w-6xl gap-5 px-3 pb-48 pt-4 sm:px-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <section className="min-w-0">
         {!app.readOnly && <ReceiptConsent lang={lang} group={app.storageKey} />}
         {/* What the app just said, and what it heard */}
@@ -226,7 +226,7 @@ export function Sabha({ app, onHelp }: { app: App; onHelp: () => void }) {
             <button type="submit" className="rounded-lg bg-haldi px-4 font-semibold text-bahi-dark">{t.send}</button>
           </form>
         )}
-        <div className="mx-auto grid max-w-xl grid-cols-[1fr_auto_1fr] items-end gap-3">
+        <div className="mx-auto grid max-w-xl grid-cols-[1fr_auto_1fr] items-end gap-2 sm:gap-3">
           <label className="flex cursor-pointer flex-col items-start gap-1 text-sm text-patra/90" title={t.handsFreeHint}>
             <input
               type="checkbox"
