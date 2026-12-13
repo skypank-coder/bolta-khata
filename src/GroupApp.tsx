@@ -56,7 +56,13 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   const { data, lang } = app;
   const t = UI[lang];
   const features = useFeatures();
-  const [inviteOpen, setInviteOpen] = useState(false);
+  // "?invite=1" comes from making an online group out of the demo's invite button.
+  const [fromInvite] = useState(() => /[?&]invite=1/.test(window.location.hash));
+  const [inviteOpen, setInviteOpen] = useState(fromInvite);
+  const [inviteFocus, setInviteFocus] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (/[?&]invite=1/.test(window.location.hash)) history.replaceState(null, '', window.location.hash.split('?')[0]);
+  }, []);
   // A member who joined through her invite opens straight on her own passbook (whatever the switches say).
   const asMember = !!app.memberId && app.readOnly;
   const tabs: Tab[] = asMember ? ['passbook', 'khata', 'report']
@@ -75,7 +81,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   useEffect(() => {
     if (!data || app.readOnly) return;
     const welcomeFirst = app.isDemo && !data.settings.welcomed;
-    if ((startTour || !tourSeen('meeting')) && !welcomeFirst) {
+    if ((startTour || !tourSeen('meeting')) && !welcomeFirst && !fromInvite) {
       // Drop "?tour=1" so a reload does not start the tour again.
       if (window.location.hash.includes('?')) history.replaceState(null, '', window.location.hash.split('?')[0]);
       const t = setTimeout(() => setTouring(true), 700);
@@ -140,8 +146,8 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
               ) : SYNC[lang][app.syncStatus]}{data.group.village ? `, ${data.group.village}` : ''}
             </p>
           </div>
-          {canInvite && !app.isDemo && (
-            <button type="button" onClick={() => setInviteOpen(true)}
+          {canInvite && (
+            <button type="button" onClick={() => { setInviteFocus(undefined); setInviteOpen(true); }} aria-label={MEMBER_TEXT[lang].invite}
               className="flex h-11 items-center gap-1 rounded-lg px-3 font-display text-lg text-patra ring-1 ring-patra/40 hover:bg-bahi-dark/50">
               📲<span className="hidden sm:inline">{MEMBER_TEXT[lang].invite}</span>
             </button>
@@ -312,7 +318,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
       <Petals trigger={app.petalKey} />
 
       {inviteOpen && canInvite && (
-        <InviteSheet lang={lang} groupId={app.remoteId} groupName={groupName} members={data.group.members} onClose={() => setInviteOpen(false)} />
+        <InviteSheet lang={lang} groupId={app.isDemo ? undefined : app.remoteId} groupName={groupName} members={data.group.members} focus={inviteFocus} onClose={() => setInviteOpen(false)} />
       )}
 
       {app.verifyReq && <FaceCheck lang={lang} mode="verify" group={app.storageKey} onDone={app.resolveVerify} />}
@@ -348,7 +354,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
         {tab === 'sabha' && <Sabha app={app} onHelp={() => setHelpOpen(true)} />}
         {tab === 'khata' && <Khata app={app} />}
         {tab === 'report' && <Report app={app} />}
-        {tab === 'passbook' && (features.passbook || asMember) && <Passbook app={app} only={asMember ? app.memberId : undefined} />}
+        {tab === 'passbook' && (features.passbook || asMember) && <Passbook app={app} only={asMember ? app.memberId : undefined} onInvite={canInvite ? (id) => { setInviteFocus(id); setInviteOpen(true); } : undefined} />}
       </main>
     </div>
   );

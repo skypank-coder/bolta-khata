@@ -7,7 +7,7 @@
 **Every member speaks her own entry. The phone reads it back to the whole group. Nothing is written until the group says *"sahi hai"*, and after that nobody can quietly change it.**
 
 ![Voice-first](https://img.shields.io/badge/voice--first-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-9E1B1F?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-239%20passing-1C7A48?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-244%20passing-1C7A48?style=for-the-badge)
 ![API keys](https://img.shields.io/badge/API%20keys-none-1D2766?style=for-the-badge)
 ![Run](https://img.shields.io/badge/docker%20compose%20up-port%203000-E0A100?style=for-the-badge)
 
@@ -107,7 +107,7 @@ The meeting already happens out loud. **Saakshi makes the record happen out loud
 
 ### Working product (25%)
 - **A full product, not a mock-up:** website, mobile + PIN accounts, a groups dashboard, roles with join codes, offline-first cloud sync, guest trials. All in one container.
-- **239 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
+- **244 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
 - **Works without network:** the ledger lives on the phone (IndexedDB) and syncs when signal returns; installable as an app (PWA).
 - **Every spoken question also has a big button**, for noisy rooms and for judges without a mic.
 
@@ -185,7 +185,7 @@ This exact meeting is the built-in demo, and it runs through the real engine in 
 ## Proof it works: stress-tested, not demo-tested
 
 ```
- 239 tests · all passing · npm test
+ 244 tests · all passing · npm test
  ├─ 91,000  spoken Hindi amounts (10 → 99,999) parsed back exactly
  ├─  2,000  random amounts × 3 formats (₹, rs, Indian digit grouping)
  ├─    600  seeded random meetings × 45 noisy utterances each
@@ -251,7 +251,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 
 ## New for the finale: five features, each behind its own switch
 
-Turn them on in **☰ → ✨ नई सुविधाएँ (New features)**. Every switch is **off by default**, and with all of them off the app behaves exactly as before. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
+They are **on from the start**, and each has its own switch in **☰ → ✨ नई सुविधाएँ (New features)**; with all of them off the app behaves exactly as before. Being on does not mean recording: the face check waits until the leader agrees and adds her face, voice ID waits until each member agrees and records her voice, and voice receipts wait until the group says yes once on the meeting screen. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
 
 | Feature | What it does | Tested so far |
 |---|---|---|
@@ -261,7 +261,8 @@ Turn them on in **☰ → ✨ नई सुविधाएँ (New features)**. 
 | **Face check before a loan** | After "manzoor", the leader's face must match and blink, on the phone; PIN after 2 misses; entry labelled face or PIN | Gate, PIN and blink logic tested; **not yet tested with a real face** (the test camera has none) |
 | **Voice differentiation** | A nameless entry ("do sau bachat") can be matched to an enrolled member's voice, then is always read back and needs "sahi hai"; otherwise it asks "aapka naam?" | Measured in Chrome on 5 voices: right for a clearly different voice, asks for similar voices, **can mistake an unenrolled voice**, which is why it never saves on its own |
 
-| **Invite members** | The leader sends each member her own link on WhatsApp (or a QR to scan, or an 8-letter code). She opens it, hears what she will see, says yes, and lands on **her own passbook** on her own phone, read-only. The leader sees "joined" live, and can cancel a link or remove access; a member can leave any time | 5 server tests over real HTTP plus 3 for the WhatsApp link and message (accept, decline, a new link replacing the old, expiry, the leader cannot accept her own invite, guessing cut off after 60 tries) and a two-browser Chrome run |
+| **Invite members** | The leader sends each member her own link on WhatsApp (or a QR to scan, or an 8-letter code). She opens it, hears what she will see, says yes, and lands on **her own passbook** on her own phone, read-only. The leader sees "joined" live, and can cancel a link or remove access; a member can leave any time | 5 server tests over real HTTP plus 3 for the WhatsApp link and message (accept, decline, a new link replacing the old, expiry, the leader cannot accept her own invite, guessing cut off after 60 tries) and a two-browser Chrome run. From the offline demo, one tap makes an online group and opens this list; each member's passbook has a "send her own link" button |
+| **Share the passbook** | Each passbook has 💬 WhatsApp, 📤 share and 📋 copy: a short text with savings, loans, repayments, attendance and whether the ledger is intact, in Hindi, Marathi or English. A member can send her own to family or a bank officer | Checked in Chrome on a 390 px phone |
 
 Details, measured results and how to test each one on a phone: [`docs/FINALE_FEATURES.md`](docs/FINALE_FEATURES.md).
 
@@ -274,7 +275,7 @@ Details, measured results and how to test each one on a phone: [`docs/FINALE_FEA
 - **Write routes accept only JSON**; every synced entry is checked field by field (known type, amount between ₹0 and ₹1 crore, real hashes) **and** against the hash chain.
 - **Followers are read-only** on the server and on their phone.
 - The **offline demo never leaves the phone**; groups in an account are saved to the server you run. Guest trials are deleted after 3 days unless claimed.
-- **New features (off by default):** voice clips, the leader's face descriptor (128 numbers, not a photo) and members' voice profiles are kept only on the phone, in a separate database, after consent, and can be deleted from settings. The leader's backup PIN is kept only as a salted PBKDF2 hash.
+- **New features (on by default, nothing recorded without a yes):** voice clips, the leader's face descriptor (128 numbers, not a photo) and members' voice profiles are kept only on the phone, in a separate database, after consent, and can be deleted from settings. The leader's backup PIN is kept only as a salted PBKDF2 hash.
 
 ## What it depends on, and what happens if it gets costly or stops
 
@@ -300,7 +301,7 @@ Details, measured results and how to test each one on a phone: [`docs/FINALE_FEA
 npm install
 npm run dev:api   # API + SQLite on :8787 (Node 22.18+ runs the TypeScript directly)
 npm run dev       # website on http://localhost:3000, /api proxied to :8787
-npm test          # 239 tests
+npm test          # 244 tests
 ```
 
 Production without Docker: `npm run build && npm start` serves everything on port 3000. All settings in [`.env.example`](.env.example) are optional.

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useFeatures } from '../lib/features';
+import { cleanPhone, whatsappUrl } from '../lib/invite';
 import { formatRupees } from '../lib/numbers';
 import { buildPassbook, type Passbook as PB } from '../lib/passbook';
 import { SPEECH_LANG, typeLabel } from '../lib/phrases';
@@ -47,8 +48,50 @@ const T: Record<Lang, {
 
 const nameOf = (m: Member, lang: Lang) => (lang === 'en' ? m.name : m.nameLocal ?? m.name);
 
+const SHARE: Record<Lang, {
+  whatsapp: string; other: string; copy: string; copied: string; inviteHer: (n: string) => string;
+  text: (name: string, group: string, p: PB, ok: boolean, demo: boolean) => string;
+}> = {
+  hi: {
+    whatsapp: 'WhatsApp पर भेजिए', other: 'और तरीके से', copy: 'कॉपी', copied: 'कॉपी हो गया', inviteHer: (n) => `${n} को उनका अपना लिंक भेजिए`,
+    text: (name, group, p, ok, demo) => [
+      `📒 ${name} की पासबुक · ${group}${demo ? ' (डेमो)' : ''}`,
+      `समूह में ${p.monthsActive} महीने · ${p.meetingsHeld} में से ${p.meetingsAttended} मीटिंग में हाज़िर`,
+      `कुल बचत: ${formatRupees(p.totalSavings)}`,
+      `लोन लिए: ${p.loansTaken} बार, ${formatRupees(p.loanAmountTaken)} · वापस किया: ${formatRupees(p.amountRepaid)}`,
+      `बाकी लोन: ${formatRupees(p.outstanding)}`,
+      ok ? '✓ खाता सुरक्षित: हर एंट्री समूह ने "सही है" बोलकर पक्की की, चुपके से कोई बदलाव नहीं।' : '! खाते में छेड़छाड़ मिली: ये आँकड़े अभी भरोसे लायक नहीं।',
+      'साक्षी से भेजा गया',
+    ].join('\n'),
+  },
+  mr: {
+    whatsapp: 'WhatsApp वर पाठवा', other: 'दुसऱ्या मार्गाने', copy: 'कॉपी', copied: 'कॉपी झाले', inviteHer: (n) => `${n} यांना त्यांची लिंक पाठवा`,
+    text: (name, group, p, ok, demo) => [
+      `📒 ${name} यांचं पासबुक · ${group}${demo ? ' (डेमो)' : ''}`,
+      `गटात ${p.monthsActive} महिने · ${p.meetingsHeld} पैकी ${p.meetingsAttended} बैठकींना हजर`,
+      `एकूण बचत: ${formatRupees(p.totalSavings)}`,
+      `कर्ज घेतलं: ${p.loansTaken} वेळा, ${formatRupees(p.loanAmountTaken)} · परत केलं: ${formatRupees(p.amountRepaid)}`,
+      `बाकी कर्ज: ${formatRupees(p.outstanding)}`,
+      ok ? '✓ खाते सुरक्षित: प्रत्येक नोंद गटाने "बरोबर" म्हणून पक्की केली, गुपचूप बदल नाही.' : '! खात्यात छेडछाड आढळली: हे आकडे सध्या विश्वासार्ह नाहीत.',
+      'साक्षीमधून पाठवलं',
+    ].join('\n'),
+  },
+  en: {
+    whatsapp: 'Send on WhatsApp', other: 'Share another way', copy: 'Copy', copied: 'Copied', inviteHer: (n) => `Send ${n} her own link`,
+    text: (name, group, p, ok, demo) => [
+      `📒 ${name}'s passbook · ${group}${demo ? ' (demo)' : ''}`,
+      `${p.monthsActive} months in the group · attended ${p.meetingsAttended} of ${p.meetingsHeld} meetings`,
+      `Total savings: ${formatRupees(p.totalSavings)}`,
+      `Loans taken: ${p.loansTaken}, ${formatRupees(p.loanAmountTaken)} · repaid: ${formatRupees(p.amountRepaid)}`,
+      `Loan outstanding: ${formatRupees(p.outstanding)}`,
+      ok ? '✓ Ledger intact: the group confirmed every entry by saying "sahi hai"; nothing was quietly changed.' : '! Ledger tampering found: these figures cannot be trusted right now.',
+      'Sent from Saakshi',
+    ].join('\n'),
+  },
+};
+
 /** Meri Passbook: one screen per member, made only from the ledger. */
-export function Passbook({ app, only }: { app: App; only?: string }) {
+export function Passbook({ app, only, onInvite }: { app: App; only?: string; onInvite?: (memberId: string) => void }) {
   const { data, lang, chain } = app;
   const t = T[lang];
   const features = useFeatures();
@@ -59,6 +102,7 @@ export function Passbook({ app, only }: { app: App; only?: string }) {
   const pb = useMemo(() => (data && selected ? buildPassbook(data.ledger, selected) : null), [data, selected]);
   const { receipts, marks } = useReceipts(app.storageKey, app.receiptsVersion, features.voiceReceipt || features.faceCheck);
   const { playing, toggle } = usePlayer();
+  const [copied, setCopied] = useState(false);
   if (!data) return null;
   const member = members.find((m) => m.id === selected);
   const dateFmt = (ts: string) => new Date(ts).toLocaleDateString(lang === 'en' ? 'en-IN' : 'hi-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -109,6 +153,30 @@ export function Passbook({ app, only }: { app: App; only?: string }) {
               🔊 {t.listen}
             </button>
           </header>
+
+          {(() => {
+            const sh = SHARE[lang];
+            const group = lang === 'en' ? data.group.name : data.group.nameLocal ?? data.group.name;
+            const text = sh.text(nameOf(member, lang), group, pb, chain.ok, app.isDemo);
+            // The leader sends it to the member herself; a member sends it wherever she likes.
+            const to = only ? undefined : cleanPhone(member.phone) ?? undefined;
+            return (
+              <div className="flex flex-wrap gap-2 bg-patra-deep/60 px-5 py-3" data-testid="passbook-share">
+                <a href={whatsappUrl(text, to)} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center rounded-lg bg-[#1f7a46] px-4 font-semibold text-white">💬 {sh.whatsapp}</a>
+                {typeof navigator.share === 'function' && (
+                  <button type="button" onClick={() => void navigator.share({ title: nameOf(member, lang), text }).catch(() => {})}
+                    className="min-h-[44px] rounded-lg px-4 font-semibold text-neel ring-1 ring-neel/40">📤 {sh.other}</button>
+                )}
+                <button type="button" onClick={() => { void navigator.clipboard?.writeText(text).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+                  className="min-h-[44px] rounded-lg px-4 font-semibold text-neel ring-1 ring-neel/40">{copied ? `✓ ${sh.copied}` : `📋 ${sh.copy}`}</button>
+                {onInvite && !only && (
+                  <button type="button" onClick={() => onInvite(member.id)}
+                    className="min-h-[44px] rounded-lg bg-haldi px-4 font-semibold text-bahi-dark">📲 {sh.inviteHer(nameOf(member, lang))}</button>
+                )}
+              </div>
+            );
+          })()}
 
           <p className={`flex items-center gap-2 px-5 py-2.5 font-semibold ${chain.ok ? 'bg-mohar text-patra' : 'bg-bahi text-patra'}`} role="status">
             <span aria-hidden>{chain.ok ? '✓' : '!'}</span>{chain.ok ? t.chainOk : t.chainBad}

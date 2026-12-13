@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MicButton } from '../components/MicButton';
+import { ReceiptConsent } from '../components/ReceiptConsent';
 import { RegisterPage } from '../components/RegisterPage';
 import { CoachStrip } from '../components/CoachStrip';
 import { SabhaCircle, type Today } from '../components/SabhaCircle';
@@ -96,6 +97,7 @@ export function Sabha({ app, onHelp }: { app: App; onHelp: () => void }) {
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-5 px-4 pb-48 pt-4 lg:grid-cols-[minmax(0,1fr)_420px]">
       <section className="min-w-0">
+        {!app.readOnly && <ReceiptConsent lang={lang} group={app.storageKey} />}
         {/* What the app just said, and what it heard */}
         <div
           key={mstate.meetingId ?? 'none'}
