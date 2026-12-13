@@ -95,7 +95,7 @@ const SHARE: Record<Lang, {
 };
 
 const fileDate = () => new Date().toISOString().slice(0, 10);
-const safe = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+const safe = (s: string) => s.replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
 
 /** PDF: the phone's own print screen, where "Save as PDF" is the choice. The title becomes the file name. */
 function printPassbook(name: string) {
