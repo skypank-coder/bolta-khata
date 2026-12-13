@@ -23,6 +23,30 @@ export interface InviteInfo {
   status: Exclude<InviteStatus, 'none' | 'joined'>; expiresAt: string;
 }
 
+/** LokOS-style SANDBOX (a simulation; not LokOS, not a government system). */
+export interface SandboxReceipt { batchId: string; receivedAt: string; accepted: number; duplicates: number; conflicts: Array<{ sourceRef: string; reason: string }>; replayed: boolean }
+export type SandboxStatus = { simulated: true; notice: string; ledgerSeq: number } & (
+  | { linked: false }
+  | {
+    linked: true; shgCode: string; linkedAt: string; syncedSeq: number; pendingEntries: number; members: number; transactions: number;
+    lastSyncAt: string | null; lastReceipt: SandboxReceipt | null; matches: boolean;
+  });
+export interface SandboxShgSummary { shgCode: string; name: string; village: string; registeredAt: string; members: number; transactions: number; lastReceivedAt: string | null }
+export interface SandboxTotals { cash: number; savings: number; outstanding: number }
+export interface SandboxShg {
+  simulated: true; notice: string;
+  shg: { shgCode: string; name: string; village: string; block: string; district: string; state: string; registeredAt: string };
+  members: Array<{ memberCode: string; name: string; savings: number; loanOutstanding: number }>;
+  transactions: Array<{
+    voucherNo: string; date: string; type: string; memberCode: string | null; memberName: string | null; amount: number; note: string | null;
+    meetingRef: string | null; sourceRef: string; sourceHash: string; sourceSeq: number; batchId: string; receivedAt: string; reversed: boolean; reversesVoucher: string | null;
+  }>;
+  transactionCount: number;
+  batches: Array<{ batchId: string; receivedAt: string; accepted: number; duplicates: number; conflicts: number }>;
+  totals: SandboxTotals;
+  reconciliation: { upToSeq: number; saakshi: SandboxTotals; sandbox: SandboxTotals; ok: boolean };
+}
+
 export class ApiError extends Error {
   status: number;
   code: string;
@@ -71,4 +95,10 @@ export const api = {
   inviteInfo: (code: string) => call<InviteInfo>('GET', `/api/invites/${encodeURIComponent(code)}`),
   acceptInvite: (code: string) => call<{ groupId: string; memberId: string }>('POST', `/api/invites/${encodeURIComponent(code)}/accept`),
   declineInvite: (code: string) => call<{ ok: true }>('POST', `/api/invites/${encodeURIComponent(code)}/decline`),
+  sandboxStatus: (id: string) => call<SandboxStatus>('GET', `/api/groups/${id}/lokos`),
+  sandboxConnect: (id: string) => call<{ receipt: SandboxReceipt | null; status: SandboxStatus }>('POST', `/api/groups/${id}/lokos/connect`),
+  sandboxSync: (id: string) => call<{ receipt: SandboxReceipt; status: SandboxStatus }>('POST', `/api/groups/${id}/lokos/sync`),
+  sandboxDisconnect: (id: string) => call<SandboxStatus>('POST', `/api/groups/${id}/lokos/disconnect`),
+  sandboxShgs: () => call<{ shgs: SandboxShgSummary[] }>('GET', '/api/lokos-sandbox/shgs'),
+  sandboxShg: (code: string) => call<SandboxShg>('GET', `/api/lokos-sandbox/shgs/${encodeURIComponent(code)}`),
 };

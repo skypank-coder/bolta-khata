@@ -6,6 +6,7 @@ import {
   hashPin, LoginLimiter, newId, newJoinCode, newToken, normalisePhone, tokenHash, validPin, verifyPin,
 } from './auth.ts';
 import type { DB } from './db.ts';
+import { ConnectorError, connect, disconnect, groupOfShg, linkStatus, NOTICE, shgDetail, shgsFor, syncGroup } from './lokos.ts';
 
 /**
  * The Bolta Khata API. Plain node:http so the container has no framework to patch.
@@ -30,6 +31,14 @@ import type { DB } from './db.ts';
  *   GET  /api/invites/:code               anyone with the link: which group, which member
  *   POST /api/invites/:code/accept        signed in: join as that member, read-only
  *   POST /api/invites/:code/decline       anyone with the link: say no
+ *
+ *   LokOS-style SANDBOX (a SIMULATION; not LokOS, not connected to any government system):
+ *   GET  /api/groups/:id/lokos            leader: link status, what is sent and what is waiting
+ *   POST /api/groups/:id/lokos/connect    leader: one click, register in the sandbox and send the ledger
+ *   POST /api/groups/:id/lokos/sync       leader: send what is new (each entry is only ever sent once)
+ *   POST /api/groups/:id/lokos/disconnect leader: remove the sandbox records, to start a demo over
+ *   GET  /api/lokos-sandbox/shgs          signed in: sandbox SHGs of the groups this account belongs to
+ *   GET  /api/lokos-sandbox/shgs/:code    signed in, in that group: the sandbox dashboard data
  *   GET  /api/health
  */
 
@@ -261,6 +270,16 @@ function inviteByCode(c: Ctx, raw: string): InviteRow {
     throw new HttpError(404, 'bad_invite');
   }
   return row;
+}
+
+/** Turn connector failures into plain API errors. */
+async function sandboxCall<T>(fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    if (e instanceof ConnectorError) throw new HttpError(e.code === 'not_found' ? 404 : 409, e.code);
+    throw e;
+  }
 }
 
 const inviteState = (row: InviteRow, now = Date.now()) =>
@@ -515,6 +534,41 @@ const routes: Array<[string, RegExp, Handler]> = [
     });
   }],
 
+  // ---------- LokOS-style sandbox (SIMULATED) ----------
+  ['GET', /^\/api\/groups\/([\w-]+)\/lokos$/, (c) => {
+    needOwner(c, c.params[0]);
+    send(c.res, 200, linkStatus(c.db, c.params[0]));
+  }],
+
+  ['POST', /^\/api\/groups\/([\w-]+)\/lokos\/connect$/, async (c) => {
+    const user = needOwner(c, c.params[0]);
+    send(c.res, 200, await sandboxCall(() => connect(c.db, c.params[0], user.id)));
+  }],
+
+  ['POST', /^\/api\/groups\/([\w-]+)\/lokos\/sync$/, async (c) => {
+    needOwner(c, c.params[0]);
+    const receipt = await sandboxCall(() => syncGroup(c.db, c.params[0]));
+    if (!receipt) throw new HttpError(409, 'not_linked');
+    send(c.res, 200, { receipt, status: linkStatus(c.db, c.params[0]) });
+  }],
+
+  ['POST', /^\/api\/groups\/([\w-]+)\/lokos\/disconnect$/, (c) => {
+    needOwner(c, c.params[0]);
+    disconnect(c.db, c.params[0]);
+    send(c.res, 200, linkStatus(c.db, c.params[0]));
+  }],
+
+  ['GET', /^\/api\/lokos-sandbox\/shgs$/, (c) => {
+    send(c.res, 200, { simulated: true, notice: NOTICE, shgs: shgsFor(c.db, needUser(c).id) });
+  }],
+
+  ['GET', /^\/api\/lokos-sandbox\/shgs\/(SBX-\d{6})$/, (c) => {
+    const user = needUser(c);
+    const groupId = groupOfShg(c.db, c.params[0]);
+    if (!groupId || !roleIn(c.db, user.id, groupId)) throw new HttpError(404, 'not_found');
+    send(c.res, 200, shgDetail(c.db, c.params[0]));
+  }],
+
   ['POST', /^\/api\/groups\/([\w-]+)\/sync$/, async (c) => {
     const user = needUser(c);
     const [id] = c.params;
@@ -534,6 +588,8 @@ const routes: Array<[string, RegExp, Handler]> = [
       if (members) c.db.prepare('UPDATE groups SET members_json = ? WHERE id = ?').run(JSON.stringify(members), id);
       c.db.prepare('UPDATE groups SET updated_at = ? WHERE id = ?').run(new Date().toISOString(), id);
     });
+    // A group linked to the sandbox sends its new entries at once. A sandbox problem never fails the sync.
+    if (entries.length) await syncGroup(c.db, id).catch((e) => console.error('sandbox sync failed', e));
     send(c.res, 200, { lastSeq: entries.at(-1)?.seq ?? serverSeq });
   }],
 ];

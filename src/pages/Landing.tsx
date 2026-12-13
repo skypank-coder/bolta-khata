@@ -1,4 +1,5 @@
 import { HeroDemo } from '../components/HeroDemo';
+import { BrowserNotice } from '../components/BrowserNotice';
 import { LangSwitch } from '../components/LangSwitch';
 import { TrialButton } from '../components/TrialButton';
 import { SakhiButton, Tour } from '../components/Tour';
@@ -44,6 +45,7 @@ export function Landing({ user, go, onTrial }: { user: User | null; go: (to: str
           )}
         </div>
       </header>
+      <BrowserNotice lang={lang} where="site" />
 
       {/* Hero: the promise on the left, a meeting playing on the right */}
       <section className="cloth relative overflow-hidden">

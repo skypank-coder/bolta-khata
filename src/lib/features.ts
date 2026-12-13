@@ -20,13 +20,15 @@ export interface Features {
   debug: boolean;
   /** The leader invites each member (WhatsApp link or QR) to see her own passbook on her own phone. */
   memberInvite: boolean;
+  /** Send confirmed entries to a SIMULATED LokOS-style records sandbox (fictional codes; not a government system). */
+  lokosSandbox: boolean;
 }
 
-export const NO_FEATURES: Features = { voiceReceipt: false, passbook: false, faceCheck: false, voiceId: false, debug: false, memberInvite: false };
+export const NO_FEATURES: Features = { voiceReceipt: false, passbook: false, faceCheck: false, voiceId: false, debug: false, memberInvite: false, lokosSandbox: false };
 
 /** What a phone gets before anyone touches a switch. Only the tuning screen starts off. */
 // Demo-safe defaults: passbook and invites on; voice receipt, face check and voice ID stay off until switched on in the menu.
-export const DEFAULT_FEATURES: Features = { voiceReceipt: false, passbook: true, faceCheck: false, voiceId: false, debug: false, memberInvite: true };
+export const DEFAULT_FEATURES: Features = { voiceReceipt: false, passbook: true, faceCheck: false, voiceId: false, debug: false, memberInvite: true, lokosSandbox: false };
 
 const KEY = 'bk.features.v2'; // v2: older saved switches (all on) are ignored so every phone starts demo-safe
 const EVENT = 'bk-features';
@@ -45,6 +47,7 @@ export function getFeatures(): Features {
       voiceId: pick('voiceId'),
       debug: pick('debug'),
       memberInvite: pick('memberInvite'),
+      lokosSandbox: pick('lokosSandbox'),
     };
   } catch {
     return DEFAULT_FEATURES;
