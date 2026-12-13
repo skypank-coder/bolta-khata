@@ -444,6 +444,8 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
           if (intent.correction) return handleEntry({ ...s, pending: null }, ctx, correctPending(intent.correction, p.drafts), text);
           return reply({ ...s, pending: null }, { key: 'rejected' });
         }
+        // "Meeting band karo" while a read-back waits: nothing unconfirmed is saved, the meeting moves to its summary.
+        if (intent.kind === 'end') break;
         // A new sentence without "nahi/galat" may be another member: it keeps its own name (or is asked for one).
         if (intent.kind === 'entry') return handleEntry({ ...s, pending: null }, ctx, intent, text);
         return reply(s, { key: 'confirmWaiting' });
@@ -463,6 +465,8 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
       case 'verifyLoan': {
         // Waiting for the camera. Only a "no" can be said here; nothing spoken can release the money.
         if (intent.kind === 'reject') return reply({ ...s, pending: null }, { key: 'rejected' });
+        // Ending the meeting drops the loan (no money moved); it can never release it.
+        if (intent.kind === 'end') break;
         return reply(s, { key: 'faceAsk', draft: p.draft });
       }
       case 'pickMember': {
@@ -523,7 +527,8 @@ export function step(state: MeetingState, heard: Heard, ctx: Ctx): StepResult {
         return reply(s, { key: 'needType', member: p.memberId, amount: p.amount });
       }
       case 'confirmClose': {
-        if (intent.kind === 'confirm' || intent.kind === 'approve') {
+        // "Haan" or saying "meeting band karo" again both close it; the summary is never read twice.
+        if (intent.kind === 'confirm' || intent.kind === 'approve' || intent.kind === 'end') {
           return reply({ ...s, phase: 'closed', pending: null }, { key: 'closed' },
             [{ type: 'meeting_close', memberId: null, amount: 0, meetingId: s.meetingId, spoken: text }]);
         }

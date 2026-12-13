@@ -195,7 +195,9 @@ export function Report({ app }: { app: App }) {
         <h2 className="font-display text-2xl text-patra">{r.receipts}</h2>
         <p className="mb-3 text-patra/80">{r.receiptsHint}</p>
         <ul className="grid gap-2 sm:grid-cols-2">
-          {rows.filter((row) => row.present || row.savingsToday || row.repayToday || row.loanToday).map((row) => (
+          {rows.filter((row) => (row.present || row.savingsToday || row.repayToday || row.loanToday)
+            // A member who joined by her own link sees only her own receipt.
+            && (!(app.readOnly && app.memberId) || row.member.id === app.memberId)).map((row) => (
             <li key={row.member.id} className="flex items-center justify-between gap-2 rounded-lg bg-patra px-3 py-2 text-neel">
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{name(row.member)}</span>
