@@ -190,10 +190,19 @@ function tx<T>(db: DB, fn: () => T): T {
 }
 
 const limiter = new LoginLimiter();
-/** Guest trials per address per hour, so one-click accounts cannot be farmed. */
-const guestLimiter = new LoginLimiter(30, 60 * 60 * 1000);
+/** Guest trials per address per hour, so one-click accounts cannot be farmed. A whole venue on one Wi-Fi shares an address. */
+const guestLimiter = new LoginLimiter(200, 60 * 60 * 1000);
 /** New accounts per address per hour. */
-const signupLimiter = new LoginLimiter(20, 60 * 60 * 1000);
+const signupLimiter = new LoginLimiter(100, 60 * 60 * 1000);
+/**
+ * The visitor's address. Behind a host's proxy (Render) every request comes from the proxy, so a limit on the
+ * socket address would be shared by everyone; the proxy puts the real address first in X-Forwarded-For.
+ */
+function clientIp(req: { headers: Record<string, string | string[] | undefined>; socket: { remoteAddress?: string } }): string {
+  const fwd = req.headers['x-forwarded-for'];
+  const first = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(',')[0]?.trim();
+  return first || req.socket.remoteAddress || '';
+}
 const GUEST_DAYS = 3;
 const isGuest = (u: User) => u.phone.startsWith('guest:');
 const publicUser = (u: User) => ({ id: u.id, name: u.name, phone: isGuest(u) ? '' : u.phone, guest: isGuest(u) });
@@ -243,7 +252,7 @@ function memberIdOf(db: DB, userId: string, groupId: string): string | undefined
 type InviteRow = { code: string; group_id: string; member_id: string; created_at: string; expires_at: number; status: string; user_id: string | null; answered_at: string | null };
 
 function inviteByCode(c: Ctx, raw: string): InviteRow {
-  const ip = c.req.socket.remoteAddress ?? '';
+  const ip = clientIp(c.req);
   if (inviteLimiter.blocked(ip)) throw new HttpError(429, 'too_many_tries');
   const code = raw.toUpperCase();
   const row = c.db.prepare('SELECT * FROM member_invites WHERE code = ?').get(code) as InviteRow | undefined;
@@ -262,7 +271,7 @@ const routes: Array<[string, RegExp, Handler]> = [
   ['GET', /^\/api\/health$/, ({ res }) => send(res, 200, { ok: true, time: new Date().toISOString() })],
 
   ['POST', /^\/api\/auth\/signup$/, async ({ db, req, res, body }) => {
-    const ip = req.socket.remoteAddress ?? '';
+    const ip = clientIp(req);
     if (signupLimiter.blocked(ip)) throw new HttpError(429, 'too_many_tries');
     signupLimiter.fail(ip);
     const phone = normalisePhone(body.phone);
@@ -301,7 +310,7 @@ const routes: Array<[string, RegExp, Handler]> = [
   ['GET', /^\/api\/me$/, (c) => send(c.res, 200, { user: publicUser(needUser(c)) })],
 
   ['POST', /^\/api\/auth\/guest$/, async ({ db, req, res, body }) => {
-    const ip = req.socket.remoteAddress ?? '';
+    const ip = clientIp(req);
     if (guestLimiter.blocked(ip)) throw new HttpError(429, 'too_many_tries');
     guestLimiter.fail(ip);
     const name = typeof body.name === 'string' && body.name.trim() ? body.name.trim().slice(0, 40) : 'Guest';
