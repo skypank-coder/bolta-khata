@@ -294,6 +294,22 @@ export const cueError = () => tone([300, 220], 0.14, 'square', 0.035);
 // ---------- Mic level meter ----------
 
 /**
+ * Can this device give the microphone to two things at once (speech recognition plus our level
+ * meter or a recording)? Desktop Chrome can. Android and iPhone browsers hand the mic to one of
+ * them only, and speech recognition then hears nothing. On phones we never open a second stream.
+ */
+export function sharedMicOkFor(userAgent: string, maxTouchPoints = 0): boolean {
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent)) return false;
+  if (/Macintosh/.test(userAgent) && maxTouchPoints > 1) return false; // iPad asking for the desktop site
+  return true;
+}
+
+export function sharedMicOk(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return sharedMicOkFor(navigator.userAgent, navigator.maxTouchPoints ?? 0);
+}
+
+/**
  * Live input level 0..1, so speakers can see the phone is hearing them,
  * and a noisy room shows up before it ruins an entry.
  */

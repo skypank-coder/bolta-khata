@@ -4,7 +4,7 @@ import { completeVerification, initialState, resumeState, step, type Draft, type
 import { DEMO_SCRIPT, render, SPEECH_LANG, type Rendered } from './lib/phrases';
 import { milestoneOf } from './lib/coach';
 import {
-  cueError, cueListen, cueSaved, cueStamp, listen, micLevel, speak, stopSpeaking, sttSupported,
+  cueError, cueListen, cueSaved, cueStamp, listen, micLevel, sharedMicOk, speak, stopSpeaking, sttSupported,
   type Heard, type ListenError, type ListenHandle,
 } from './lib/speech';
 import { buildDemoData, buildNewGroup, loadData, saveData, type AppData, type Lang } from './lib/store';
@@ -256,11 +256,21 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
   useEffect(() => {
     // The demo only pretends to listen: never ask for the microphone during it.
     if (status !== 'listening' || demoPlaying) { setLevel(0); return; }
+    // On phones a second mic stream would take the mic away from speech recognition: the ring pulses on heard words instead.
+    if (!sharedMicOk()) { setLevel(0.15); return; }
     let stop: (() => void) | null = null;
     let live = true;
     micLevel((l) => live && setLevel(l)).then((s) => { if (live) stop = s; else s(); });
     return () => { live = false; stop?.(); };
   }, [status, demoPlaying]);
+
+  // Phones: no second mic stream, so the ring jumps whenever new words are heard, then settles.
+  useEffect(() => {
+    if (status !== 'listening' || demoPlaying || sharedMicOk() || !interim) return;
+    setLevel(0.75);
+    const t = setTimeout(() => setLevel(0.15), 220);
+    return () => clearTimeout(t);
+  }, [interim, status, demoPlaying]);
 
   const lang: Lang = data?.settings.lang ?? 'hi';
 
@@ -436,7 +446,8 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
       const voiceOn = feats.voiceId && !recorderBrokenRef.current && (await voicesOf(storageKey)).length > 0;
       // Only once the group has said yes to keeping the sound of their reply.
       const wantReceipt = !!yesKind && feats.voiceReceipt && getReceiptConsent(storageKey) === 'yes';
-      const clipStart: Promise<Clip | null> | null = (wantReceipt || voiceOn) && !recorderBrokenRef.current
+      // Recording alongside recognition is only safe where the mic can be shared (not on phones).
+      const clipStart: Promise<Clip | null> | null = (wantReceipt || voiceOn) && !recorderBrokenRef.current && sharedMicOk()
         ? startClip().catch(() => null) : null;
       let heard: Heard;
       try {
