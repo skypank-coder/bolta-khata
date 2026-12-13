@@ -16,7 +16,7 @@ import { VoiceSettings } from './components/VoiceSettings';
 import { Labs } from './components/Labs';
 import { InviteSheet } from './components/InviteSheet';
 import { SandboxPanel } from './components/SandboxPanel';
-import { api } from './lib/api';
+import { api, type SandboxStatus } from './lib/api';
 import { FaceCheck } from './components/FaceCheck';
 import { VoiceDebug, VoiceEnrol } from './components/VoiceEnrol';
 import { SakhiButton, Tour } from './components/Tour';
@@ -26,6 +26,12 @@ import { useBoltaKhata, type KhataOptions, type SyncStatus } from './useBoltaKha
 
 type Tab = 'sabha' | 'khata' | 'report' | 'passbook';
 const PASSBOOK_TAB: Record<Lang, string> = { hi: 'पासबुक', mr: 'पासबुक', en: 'Passbook' };
+/** The top-bar button for the SIMULATED LokOS-style records sandbox (shown only while its switch is on). */
+const SANDBOX_BTN: Record<Lang, { label: string; aria: (pending: number) => string }> = {
+  hi: { label: 'सरकारी रिकॉर्ड', aria: (p) => `सरकारी रिकॉर्ड सैंडबॉक्स (नकली)${p ? `, ${p} एंट्री भेजनी बाकी` : ''}` },
+  mr: { label: 'सरकारी नोंद', aria: (p) => `सरकारी नोंद सँडबॉक्स (नकली)${p ? `, ${p} नोंदी पाठवायच्या बाकी` : ''}` },
+  en: { label: 'Govt records', aria: (p) => `Govt records sandbox (simulated)${p ? `, ${p} entries waiting to send` : ''}` },
+};
 
 const MEMBER_TEXT: Record<Lang, { banner: (n: string) => string; leave: string; leaveConfirm: string; invite: string; inviteOpen: string }> = {
   hi: { banner: (n) => `आप ${n} के रूप में जुड़ी हैं। आपकी पासबुक सिर्फ़ देखने के लिए है; एंट्री मीटिंग में होती है।`, leave: 'यह समूह छोड़िए', leaveConfirm: 'यह समूह आपके फ़ोन से हट जाएगा। नेता दोबारा बुला सकती हैं। छोड़ें?', invite: 'बुलाइए', inviteOpen: '📲 सदस्यों की सूची खोलिए' },
@@ -52,6 +58,8 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   const [touring, setTouring] = useState(false);
   const [tab, setTab] = useState<Tab>('sabha');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sandboxOpen, setSandboxOpen] = useState(false);
+  const [sandbox, setSandbox] = useState<SandboxStatus | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [voiceOk, setVoiceOk] = useState(true);
   const [newGroup, setNewGroup] = useState({ name: '', village: '', cash: '' });
@@ -70,6 +78,20 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   const tabs: Tab[] = asMember ? ['passbook', 'khata', 'report']
     : features.passbook ? ['sabha', 'khata', 'report', 'passbook'] : ['sabha', 'khata', 'report'];
   const canInvite = features.memberInvite && !app.readOnly;
+  // Only the leader can link and send, so the button is hers alone.
+  const showSandbox = features.lokosSandbox && !app.readOnly;
+  const sandboxGroup = app.isDemo ? undefined : app.remoteId;
+  const sandboxPending = sandbox?.linked ? sandbox.pendingEntries : 0;
+  // Keep the badge current while the button is on screen (the open panel reports its own changes too).
+  useEffect(() => {
+    if (!showSandbox || !sandboxGroup) { setSandbox(null); return; }
+    let live = true;
+    const load = () => { api.sandboxStatus(sandboxGroup).then((s) => { if (live) setSandbox(s); }).catch(() => {}); };
+    load();
+    const timer = setInterval(load, 15_000);
+    return () => { live = false; clearInterval(timer); };
+  }, [showSandbox, sandboxGroup]);
+  useEffect(() => { if (!showSandbox) setSandboxOpen(false); }, [showSandbox]);
   useEffect(() => { if (asMember) setTab('passbook'); }, [asMember]);
   // Switching the passbook off while it is open goes back to the meeting.
   useEffect(() => { if (tab === 'passbook' && !features.passbook && !asMember) setTab('sabha'); }, [features.passbook, tab, asMember]);
@@ -154,6 +176,16 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
               📲<span className="hidden sm:inline">{MEMBER_TEXT[lang].invite}</span>
             </button>
           )}
+          {showSandbox && (
+            <button type="button" onClick={() => { setSandboxOpen((v) => !v); setSettingsOpen(false); }}
+              aria-expanded={sandboxOpen} aria-label={SANDBOX_BTN[lang].aria(sandboxPending)} title={SANDBOX_BTN[lang].aria(sandboxPending)}
+              className={`relative flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 font-display text-lg ring-1 sm:px-3 ${sandboxOpen ? 'bg-patra text-bahi ring-patra' : 'text-patra ring-patra/40 hover:bg-bahi-dark/50'}`}>
+              <span aria-hidden>🏛</span><span className="hidden lg:inline">{SANDBOX_BTN[lang].label}</span>
+              {sandboxPending > 0 && (
+                <span aria-hidden className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-haldi px-1 font-body text-xs font-bold text-bahi-dark ring-2 ring-bahi">{sandboxPending > 99 ? '99+' : sandboxPending}</span>
+              )}
+            </button>
+          )}
           <button
             type="button"
             data-tour="help"
@@ -166,7 +198,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
           </button>
           <button
             type="button"
-            onClick={() => setSettingsOpen((v) => !v)}
+            onClick={() => { setSettingsOpen((v) => !v); setSandboxOpen(false); }}
             aria-expanded={settingsOpen}
             aria-label={t.settings.title}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50"
@@ -192,6 +224,17 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
             </button>
           ))}
         </nav>
+        {sandboxOpen && showSandbox && (
+          <div className="border-t border-patra/20 bg-bahi-dark/95 text-patra">
+            <div className="mx-auto flex max-w-6xl items-start gap-3 px-4 py-4">
+              <div className="min-w-0 flex-1">
+                <p className="mb-2 font-display text-lg">🏛 {SANDBOX_BTN[lang].label} · LokOS-style</p>
+                <SandboxPanel lang={lang} groupId={sandboxGroup} onStatus={setSandbox} />
+              </div>
+              <button type="button" onClick={() => setSandboxOpen(false)} aria-label="✕" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xl ring-1 ring-patra/30 hover:bg-bahi/40">✕</button>
+            </div>
+          </div>
+        )}
         {settingsOpen && (
           <div className="max-h-[calc(100vh-7.5rem)] overflow-y-auto overscroll-contain border-t border-patra/20 bg-bahi-dark/95 text-patra">
             <div className="mx-auto max-w-6xl space-y-4 px-4 py-4">

@@ -47,7 +47,7 @@ const T: Record<Lang, {
   },
 };
 
-export function SandboxPanel({ lang, groupId }: { lang: Lang; groupId?: string }) {
+export function SandboxPanel({ lang, groupId, onStatus }: { lang: Lang; groupId?: string; onStatus?: (s: SandboxStatus) => void }) {
   const t = T[lang];
   const [status, setStatus] = useState<SandboxStatus | null>(null);
   const [busy, setBusy] = useState<'connect' | 'sync' | 'remove' | null>(null);
@@ -57,6 +57,7 @@ export function SandboxPanel({ lang, groupId }: { lang: Lang; groupId?: string }
   const load = useCallback(() => {
     if (groupId) void api.sandboxStatus(groupId).then(setStatus).catch(() => {});
   }, [groupId]);
+  useEffect(() => { if (status) onStatus?.(status); }, [status, onStatus]);
   useEffect(() => {
     load();
     const timer = setInterval(load, 10_000);
