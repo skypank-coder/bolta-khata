@@ -17,9 +17,11 @@ export interface Features {
   debug: boolean;
   /** The leader invites each member (WhatsApp link or QR) to see her own passbook on her own phone. */
   memberInvite: boolean;
+  /** Send confirmed entries to a SIMULATED LokOS-style records sandbox (fictional codes; not a government system). */
+  lokosSandbox: boolean;
 }
 
-export const NO_FEATURES: Features = { voiceReceipt: false, passbook: false, faceCheck: false, voiceId: false, debug: false, memberInvite: false };
+export const NO_FEATURES: Features = { voiceReceipt: false, passbook: false, faceCheck: false, voiceId: false, debug: false, memberInvite: false, lokosSandbox: false };
 
 const KEY = 'bk.features';
 const EVENT = 'bk-features';
@@ -36,6 +38,7 @@ export function getFeatures(): Features {
       voiceId: v.voiceId === true,
       debug: v.debug === true,
       memberInvite: v.memberInvite === true,
+      lokosSandbox: v.lokosSandbox === true,
     };
   } catch {
     return NO_FEATURES;

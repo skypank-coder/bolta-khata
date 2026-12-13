@@ -22,6 +22,7 @@ const T: Record<Lang, {
       { key: 'voiceId', media: 'voices', title: 'आवाज़ से पहचान', body: 'नाम न बोला जाए तो आवाज़ से अंदाज़ा: "आवाज़ से लगा: मीना देवी"। ऐप हमेशा नाम पढ़कर "सही है" का इंतज़ार करता है; सिर्फ़ आवाज़ से कभी कुछ नहीं लिखता। साफ़ मिलान न हो तो पूछता है: आपका नाम?', consent: 'सदस्यों की सहमति: जिनकी आवाज़ जोड़ी जाएगी, उनकी आवाज़ का गणितीय निशान सिर्फ़ इसी फ़ोन में रहेगा। मीटिंग में हर वाक्य फ़ोन पर ही जाँचा जाएगा। आवाज़ का मॉडल (लगभग 100 MB) पहली बार इंटरनेट से आएगा। चालू करें?' },
       { key: 'debug', title: 'जाँच के लिए: मिलान के अंक', body: 'आवाज़ मिलान के अंक और सीमाएँ दिखाता है, ताकि असली फ़ोन पर ठीक की जा सकें।' },
       { key: 'memberInvite', title: 'सदस्यों को बुलाइए', body: 'नेता हर सदस्य को WhatsApp लिंक या QR से बुलाती है। सदस्य "हाँ" कहकर जुड़ती है और अपने फ़ोन पर अपनी पासबुक देखती है। सिर्फ़ देखना; खाता वैसा ही रहता है।' },
+      { key: 'lokosSandbox', title: 'सरकारी रिकॉर्ड सैंडबॉक्स (LokOS जैसा, नकली)', body: 'एक क्लिक में समूह को एक नकली सरकारी रिकॉर्ड सिस्टम से जोड़िए। फिर हर "सही है" वाली एंट्री अपने आप वहाँ जाती है, हर एंट्री सिर्फ़ एक बार। कोड काल्पनिक हैं। यह असली LokOS या किसी सरकारी सिस्टम से नहीं जुड़ा है।' },
     ],
   },
   mr: {
@@ -36,6 +37,7 @@ const T: Record<Lang, {
       { key: 'voiceId', media: 'voices', title: 'आवाजावरून ओळख', body: 'नाव न सांगितल्यास आवाजावरून अंदाज: "आवाजावरून वाटलं: मीना देवी". अॅप नेहमी नाव वाचून "बरोबर" ची वाट पाहतं; फक्त आवाजावरून कधीच काही लिहित नाही. स्पष्ट जुळलं नाही तर विचारतं: तुमचं नाव?', consent: 'सदस्यांची संमती: ज्यांचा आवाज जोडला जाईल, त्यांच्या आवाजाची गणिती खूण फक्त याच फोनवर राहील. बैठकीत प्रत्येक वाक्य फोनवरच तपासलं जाईल. आवाजाचं मॉडेल (सुमारे 100 MB) पहिल्यांदा इंटरनेटवरून येईल. चालू करायचं?' },
       { key: 'debug', title: 'तपासणीसाठी: जुळण्याचे गुण', body: 'आवाज जुळण्याचे गुण आणि मर्यादा दाखवतं, म्हणजे खऱ्या फोनवर ठीक करता येतील.' },
       { key: 'memberInvite', title: 'सदस्यांना बोलवा', body: 'अध्यक्ष प्रत्येक सदस्याला WhatsApp लिंक किंवा QR ने बोलावतात. सदस्य "हो" म्हणून सामील होते आणि तिच्या फोनवर तिचं पासबुक पाहते. फक्त पाहणे; खातं तसंच राहतं.' },
+      { key: 'lokosSandbox', title: 'सरकारी नोंद सँडबॉक्स (LokOS सारखं, नकली)', body: 'एका क्लिकमध्ये गट एका नकली सरकारी नोंद प्रणालीशी जोडा. मग प्रत्येक "बरोबर" झालेली नोंद आपोआप तिथे जाते, प्रत्येक नोंद फक्त एकदाच. कोड काल्पनिक आहेत. हे खऱ्या LokOS किंवा कोणत्याही सरकारी प्रणालीशी जोडलेलं नाही.' },
     ],
   },
   en: {
@@ -50,6 +52,7 @@ const T: Record<Lang, {
       { key: 'voiceId', media: 'voices', title: 'Know the speaker by voice', body: 'If no name is said, a guess from the voice: "from the voice it sounds like Meena Devi". The app always reads the name back and waits for "sahi hai"; it never writes anything on a voice match alone. If the match is not clear, it asks: your name?', consent: 'Member consent: for each enrolled member, a mathematical signature of her voice stays on this phone only. In meetings every sentence is checked on the phone. The voice model (about 100 MB) is downloaded once from the internet. Turn on?' },
       { key: 'debug', title: 'For testing: match scores', body: 'Shows voice-match scores and thresholds so they can be tuned on a real phone.' },
       { key: 'memberInvite', title: 'Invite members', body: 'The leader invites each member by WhatsApp link or QR. She says yes to join and sees her own passbook on her own phone. View only; the ledger is unchanged.' },
+      { key: 'lokosSandbox', title: 'Govt records sandbox (LokOS-style, simulated)', body: 'Link the group to a pretend government records system in one click. After that every entry confirmed with "sahi hai" goes there on its own, each one only once. The codes are fictional. This is not connected to the real LokOS or any government system.' },
     ],
   },
 };

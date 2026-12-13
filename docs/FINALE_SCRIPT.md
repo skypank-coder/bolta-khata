@@ -53,7 +53,7 @@ Press the **tamper** button. *"Change one old amount and the chain check stops a
 ### 3:45–4:30 · Hand it over (live reliability)
 *"Please try to break it. Say anything: in Hindi, English or Marathi, a wrong name, a loan bigger than the cash box, 'ruko', silence."*
 Let them. If they want something to try, offer from the list below. While they do:
-*"245 automated tests, including 600 random noisy meetings checked after every sentence. And it is built for real conditions: it works offline and syncs later; if our free server restarts empty, the phone puts the group back with the same chain; Firefox or iPhone users are told up front to use Chrome or the buttons."*
+*"253 automated tests, including 600 random noisy meetings checked after every sentence. And it is built for real conditions: it works offline and syncs later; if our free server restarts empty, the phone puts the group back with the same chain; Firefox or iPhone users are told up front to use Chrome or the buttons."*
 
 ### 4:30–5:00 · Close
 Open the group code (☰ menu) in the second browser. *"An NGO worker or bank officer follows the group live with this code."* Then:
@@ -101,7 +101,7 @@ About a quarter of the time on each judged area. Slide numbers match `docs/Saaks
 
 ### Technical depth (2:30–3:45) · slides 5, 7, 8
 *"AI listens, rules decide, the ledger proves it. Speech-to-text is the browser's; everything after it is ours and runs on the phone: spoken money like dedh hazaar and paune do hazaar, names as recognisers hear them, Hindi, Marathi and English in one sentence. Only a clean yes saves. It asks instead of guessing. Every entry is chained to the one before, and the server re-checks the chain."*
-*"245 automated tests: 91,000 spoken amounts, 600 random noisy meetings, 98 off-script sentences, whole meetings in three languages. It works offline, and if the server loses its data, the phone puts it back. Try to break it yourself at bolta-khata.onrender.com/#/parkho."*
+*"253 automated tests: 91,000 spoken amounts, 600 random noisy meetings, 98 off-script sentences, whole meetings in three languages. It works offline, and if the server loses its data, the phone puts it back. Try to break it yourself at bolta-khata.onrender.com/#/parkho."*
 
 ### Risks and challenges (3:45–4:45) · slides 14, 15, 16
 *"The hardest risks are about people, not code. The bookkeeper may resist: she keeps her role by running the phone, and shared checking stops her being blamed for every mismatch. Members may feel shy: every step also has a button, and the resource person runs the first meetings. Institutions buy slowly: we start with NGOs and use pilot numbers as proof. If LokOS adds voice, we work with it: LokOS export, or our engine inside it."*

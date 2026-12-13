@@ -7,6 +7,7 @@ import { Dashboard } from './pages/Dashboard';
 import { Landing } from './pages/Landing';
 import { Parkho } from './pages/Parkho';
 import { InvitePage } from './pages/InvitePage';
+import { SandboxDashboard } from './pages/SandboxDashboard';
 import { getDeviceLang } from './lib/prefs';
 import { startTrial } from './lib/trial';
 
@@ -78,6 +79,8 @@ export default function App() {
 
   // Anyone can try to break the engine here: a sample group in memory, never saved.
   if (route === '/parkho') return <Parkho go={go} />;
+  // The LokOS-style sandbox dashboard: a SIMULATION, labelled as one on every screen.
+  if (route === '/lokos-sandbox') return <SandboxDashboard user={user} go={go} />;
   if (route === '/demo') return <GroupApp key="demo" options={{ storageKey: 'app' }} onExit={() => go(user ? '/groups' : '/')} />;
 
   const group = /^\/g\/([\w-]+)$/.exec(route);

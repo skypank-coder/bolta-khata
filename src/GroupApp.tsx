@@ -15,6 +15,7 @@ import { Petals } from './components/Petals';
 import { VoiceSettings } from './components/VoiceSettings';
 import { Labs } from './components/Labs';
 import { InviteSheet } from './components/InviteSheet';
+import { SandboxPanel } from './components/SandboxPanel';
 import { api } from './lib/api';
 import { FaceCheck } from './components/FaceCheck';
 import { VoiceDebug, VoiceEnrol } from './components/VoiceEnrol';
@@ -212,6 +213,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
                   extra={{
                     voiceId: <VoiceEnrol lang={lang} group={app.storageKey} members={data.group.members} />,
                     debug: <VoiceDebug lang={lang} decision={app.voiceDebug} members={data.group.members} />,
+                    lokosSandbox: <SandboxPanel lang={lang} groupId={app.remoteId} />,
                     memberInvite: (
                       <button type="button" onClick={() => { setInviteOpen(true); setSettingsOpen(false); }}
                         className="min-h-[40px] rounded-lg bg-haldi px-3 text-sm font-semibold text-bahi-dark">

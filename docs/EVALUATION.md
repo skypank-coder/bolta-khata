@@ -10,7 +10,7 @@ Status key: ✅ strong · 🟡 covered, with a known gap · ❌ missing
 
 | Criterion | Weight | Status | One-line verdict |
 |---|---|---|---|
-| Build depth | 50% | ✅ | Everything after speech-to-text is our own engine, data and fallbacks, with 245 tests |
+| Build depth | 50% | ✅ | Everything after speech-to-text is our own engine, data and fallbacks, with 253 tests |
 | Live reliability | 20% | ✅ | Off-script phrases tested; survives a server wipe; awake when opened; honest about weak browsers |
 | Voice-first flow | 15% | ✅ | The whole meeting runs by voice; sign-up and group setup are still typed |
 | User fit for voice | 15% | ✅ | Women who cannot read the register; voice makes the group the checker |
@@ -27,7 +27,7 @@ Status key: ✅ strong · 🟡 covered, with a known gap · ❌ missing
 | Safety rules: only a clean yes saves, no means no, wait is never yes, large amounts confirmed twice, no loan beyond the cash box, the leader's "manzoor" | 98 off-script sentences · [try-to-break-it page](https://bolta-khata.onrender.com/#/parkho) shows the rule that decided |
 | Hash-chained ledger, re-verified by the server on every sync | [`ledger.ts`](../src/lib/ledger.ts) · [`server/app.ts`](../server/app.ts) |
 | Fallbacks: buttons for every spoken step, offline ledger, Hindi voice for Marathi, phone restores a wiped server, PIN after face, "aapka naam?" when the voice match is unsure | [`recover.ts`](../src/lib/recover.ts) and the README |
-| 245 tests: 600 random noisy meetings checked after every sentence, whole meetings in 3 languages, API over real HTTP | `npm test` |
+| 253 tests: 600 random noisy meetings checked after every sentence, whole meetings in 3 languages, API over real HTTP | `npm test` |
 
 **Open:** nothing blocking. On-device speech (so recognition also works offline) is on the roadmap.
 
@@ -94,7 +94,7 @@ Built this round:
 - Adoption: one-click trial, Sakhi onboarding, one phone per group, pilot with clear targets (slides 17–18).
 
 ### Technical depth and relevance ✅
-- The engine, the safety rules, the hash chain, offline sync and the try-to-break-it page (slides 5–8, 10), with 245 tests (slide 7).
+- The engine, the safety rules, the hash chain, offline sync and the try-to-break-it page (slides 5–8, 10), with 253 tests (slide 7).
 
 ### Risks and challenges ✅
 - Third-party dependencies with cost and fallbacks (slides 13–14).

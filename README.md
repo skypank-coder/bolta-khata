@@ -7,7 +7,7 @@
 **Every member speaks her own entry. The phone reads it back to the whole group. Nothing is written until the group says *"sahi hai"*, and after that nobody can quietly change it.**
 
 ![Voice-first](https://img.shields.io/badge/voice--first-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-9E1B1F?style=for-the-badge)
-![Tests](https://img.shields.io/badge/tests-245%20passing-1C7A48?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-253%20passing-1C7A48?style=for-the-badge)
 ![API keys](https://img.shields.io/badge/API%20keys-none-1D2766?style=for-the-badge)
 ![Run](https://img.shields.io/badge/docker%20compose%20up-port%203000-E0A100?style=for-the-badge)
 
@@ -102,7 +102,7 @@ The only outside API is the browser's speech-to-text. Everything after the words
 - **Safety rules on top of the words:** only a clean yes saves (*ruko, ek minute, haan lekin…, not approved* never move money), large amounts are confirmed twice, and every decision can be inspected live on the [try-to-break-it page](https://bolta-khata.onrender.com/#/parkho). [`xray.ts`](src/lib/xray.ts)
 - **Data that proves itself:** an append-only SHA-256 hash chain on the phone, re-verified field by field by the server on every sync; one changed rupee is caught at the exact entry. [`ledger.ts`](src/lib/ledger.ts) · [`server/app.ts`](server/app.ts)
 - **Fallbacks at every layer:** no mic or no recognition → every spoken step has a button; no network → the ledger lives on the phone and syncs later; no Marathi voice → the Hindi voice with text on screen; the server lost its data → the phone puts the group back (below); face check fails → PIN; voice match unsure → it asks the name.
-- **245 automated tests**, including 600 random noisy meetings checked after every sentence (chain valid, cash never negative, nothing saved without a yes), whole spoken meetings in three languages, 98 off-script sentences, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
+- **253 automated tests**, including 600 random noisy meetings checked after every sentence (chain valid, cash never negative, nothing saved without a yes), whole spoken meetings in three languages, 98 off-script sentences, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
 
 ### Live reliability (20%): mentors use it off-script and it holds up
 - **Built for off-script use:** 98 sentences a mentor might say ("not approved", "haan ruko ek minute", English and Marathi wordings) each have a tested answer, and the 600-meeting stress test feeds in half-sentences, silence and gibberish.
@@ -193,7 +193,7 @@ This exact meeting is the built-in demo, and it runs through the real engine in 
 ## Proof it works: stress-tested, not demo-tested
 
 ```
- 245 tests · all passing · npm test
+ 253 tests · all passing · npm test
  ├─ 91,000  spoken Hindi amounts (10 → 99,999) parsed back exactly
  ├─  2,000  random amounts × 3 formats (₹, rs, Indian digit grouping)
  ├─    600  seeded random meetings × 45 noisy utterances each
@@ -258,7 +258,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 
 ---
 
-## New for the finale: five features, each behind its own switch
+## New for the finale: features, each behind its own switch
 
 Turn them on in **☰ → ✨ नई सुविधाएँ (New features)**. Every switch is **off by default**, and with all of them off the app behaves exactly as before. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
 
@@ -269,8 +269,8 @@ Turn them on in **☰ → ✨ नई सुविधाएँ (New features)**. 
 | **Meri Passbook** | One page per member, built only from the ledger, read aloud on request. Not a credit score | Unit tests and Chrome |
 | **Face check before a loan** | After "manzoor", the leader's face must match and blink, on the phone; PIN after 2 misses; entry labelled face or PIN | Gate, PIN and blink logic tested; **not yet tested with a real face** (the test camera has none) |
 | **Voice differentiation** | A nameless entry ("do sau bachat") can be matched to an enrolled member's voice, then is always read back and needs "sahi hai"; otherwise it asks "aapka naam?" | Measured in Chrome on 5 voices: right for a clearly different voice, asks for similar voices, **can mistake an unenrolled voice**, which is why it never saves on its own |
-
 | **Invite members** | The leader sends each member her own link on WhatsApp (or a QR to scan, or an 8-letter code). She opens it, hears what she will see, says yes, and lands on **her own passbook** on her own phone, read-only. The leader sees "joined" live, and can cancel a link or remove access; a member can leave any time | 5 server tests over real HTTP plus 3 for the WhatsApp link and message (accept, decline, a new link replacing the old, expiry, the leader cannot accept her own invite, guessing cut off after 60 tries) and a two-browser Chrome run |
+| **Govt records sandbox (LokOS-style, simulated)** | One tap on **Connect** registers the group in a pretend government SHG register with fictional codes (`SBX-…`) and sends every money entry. After that, each entry the group confirms with "sahi hai" is sent on its own, only once. The dashboard at `/#/lokos-sandbox` shows the SHG profile, member codes, vouchers, a sync log and a check that its totals match the Saakshi ledger. It carries a permanent "SIMULATION, not LokOS" banner, and it is **not connected to the real LokOS or any government system** (that would need State Mission access) | 8 server tests over real HTTP (one-click link, auto-sync, reversals, a broken chain is never sent, kept across a restart; duplicates refused on repeat taps, a lost cursor, a replayed batch and five syncs at once) and a Chrome run |
 
 Details, measured results and how to test each one on a phone: [`docs/FINALE_FEATURES.md`](docs/FINALE_FEATURES.md).
 
@@ -310,7 +310,7 @@ Details, measured results and how to test each one on a phone: [`docs/FINALE_FEA
 npm install
 npm run dev:api   # API + SQLite on :8787 (Node 22.18+ runs the TypeScript directly)
 npm run dev       # website on http://localhost:3000, /api proxied to :8787
-npm test          # 245 tests
+npm test          # 253 tests
 ```
 
 Production without Docker: `npm run build && npm start` serves everything on port 3000. All settings in [`.env.example`](.env.example) are optional.
