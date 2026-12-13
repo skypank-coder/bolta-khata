@@ -49,11 +49,13 @@ const T: Record<Lang, {
 const nameOf = (m: Member, lang: Lang) => (lang === 'en' ? m.name : m.nameLocal ?? m.name);
 
 const SHARE: Record<Lang, {
-  whatsapp: string; other: string; copy: string; copied: string; inviteHer: (n: string) => string;
+  whatsapp: string; other: string; copy: string; copied: string; inviteHer: (n: string) => string; pdf: string; excel: string; all: string;
+  cols: [string, string, string, string];
   text: (name: string, group: string, p: PB, ok: boolean, demo: boolean) => string;
 }> = {
   hi: {
     whatsapp: 'WhatsApp पर भेजिए', other: 'और तरीके से', copy: 'कॉपी', copied: 'कॉपी हो गया', inviteHer: (n) => `${n} को उनका अपना लिंक भेजिए`,
+    pdf: 'PDF डाउनलोड', excel: 'Excel डाउनलोड', all: 'सारी एंट्री', cols: ['तारीख़', 'किस्म', 'रकम', 'कहाँ से'],
     text: (name, group, p, ok, demo) => [
       `📒 ${name} की पासबुक · ${group}${demo ? ' (डेमो)' : ''}`,
       `समूह में ${p.monthsActive} महीने · ${p.meetingsHeld} में से ${p.meetingsAttended} मीटिंग में हाज़िर`,
@@ -66,6 +68,7 @@ const SHARE: Record<Lang, {
   },
   mr: {
     whatsapp: 'WhatsApp वर पाठवा', other: 'दुसऱ्या मार्गाने', copy: 'कॉपी', copied: 'कॉपी झाले', inviteHer: (n) => `${n} यांना त्यांची लिंक पाठवा`,
+    pdf: 'PDF डाउनलोड', excel: 'Excel डाउनलोड', all: 'सर्व नोंदी', cols: ['तारीख', 'प्रकार', 'रक्कम', 'कुठून'],
     text: (name, group, p, ok, demo) => [
       `📒 ${name} यांचं पासबुक · ${group}${demo ? ' (डेमो)' : ''}`,
       `गटात ${p.monthsActive} महिने · ${p.meetingsHeld} पैकी ${p.meetingsAttended} बैठकींना हजर`,
@@ -78,6 +81,7 @@ const SHARE: Record<Lang, {
   },
   en: {
     whatsapp: 'Send on WhatsApp', other: 'Share another way', copy: 'Copy', copied: 'Copied', inviteHer: (n) => `Send ${n} her own link`,
+    pdf: 'Download PDF', excel: 'Download Excel', all: 'All entries', cols: ['Date', 'Type', 'Amount', 'Source'],
     text: (name, group, p, ok, demo) => [
       `📒 ${name}'s passbook · ${group}${demo ? ' (demo)' : ''}`,
       `${p.monthsActive} months in the group · attended ${p.meetingsAttended} of ${p.meetingsHeld} meetings`,
@@ -90,6 +94,35 @@ const SHARE: Record<Lang, {
   },
 };
 
+const fileDate = () => new Date().toISOString().slice(0, 10);
+const safe = (s: string) => s.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+
+/** PDF: the phone's own print screen, where "Save as PDF" is the choice. The title becomes the file name. */
+function printPassbook(name: string) {
+  const old = document.title;
+  document.title = `saakshi-passbook-${safe(name)}-${fileDate()}`;
+  window.addEventListener('afterprint', () => { document.title = old; }, { once: true });
+  window.print();
+  setTimeout(() => { document.title = old; }, 3000);
+}
+
+/** Excel: a CSV file (opens in Excel and Google Sheets), every entry of hers, made on the phone. */
+function downloadExcel(name: string, group: string, entries: PB['recent'], lang: Lang, cols: string[], carried: string) {
+  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [[`${name}, ${group}, ${fileDate()}`], cols, ...entries.map((e) => [
+    e.ts.slice(0, 10), typeLabel(e.type, lang), e.amount, e.carriedOver ? carried : 'Saakshi',
+  ])];
+  const csv = '\ufeff' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `saakshi-passbook-${safe(name)}-${fileDate()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Meri Passbook: one screen per member, made only from the ledger. */
 export function Passbook({ app, only, onInvite }: { app: App; only?: string; onInvite?: (memberId: string) => void }) {
   const { data, lang, chain } = app;
@@ -100,6 +133,8 @@ export function Passbook({ app, only, onInvite }: { app: App; only?: string; onI
   // A member who joined through her invite sees only her own page.
   const selected = only ?? picked;
   const pb = useMemo(() => (data && selected ? buildPassbook(data.ledger, selected) : null), [data, selected]);
+  // Every entry of hers, for the PDF and the Excel file.
+  const full = useMemo(() => (data && selected ? buildPassbook(data.ledger, selected, 100000).recent : []), [data, selected]);
   const { receipts, marks } = useReceipts(app.storageKey, app.receiptsVersion, features.voiceReceipt || features.faceCheck);
   const { playing, toggle } = usePlayer();
   const [copied, setCopied] = useState(false);
@@ -118,7 +153,7 @@ export function Passbook({ app, only, onInvite }: { app: App; only?: string; onI
 
   return (
     <div className={`mx-auto max-w-5xl gap-5 px-4 pb-16 pt-4 ${only ? 'max-w-3xl' : 'lg:grid lg:grid-cols-[260px_1fr]'}`}>
-      {!only && <nav aria-label={t.pick} className="mb-4 lg:mb-0">
+      {!only && <nav aria-label={t.pick} className="no-print mb-4 lg:mb-0">
         <p className="mb-2 font-display text-lg text-patra">{t.pick}</p>
         <ul className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
           {members.map((m) => (
@@ -161,7 +196,11 @@ export function Passbook({ app, only, onInvite }: { app: App; only?: string; onI
             // The leader sends it to the member herself; a member sends it wherever she likes.
             const to = only ? undefined : cleanPhone(member.phone) ?? undefined;
             return (
-              <div className="flex flex-wrap gap-2 bg-patra-deep/60 px-5 py-3" data-testid="passbook-share">
+              <div className="no-print flex flex-wrap gap-2 bg-patra-deep/60 px-5 py-3" data-testid="passbook-share">
+                <button type="button" onClick={() => printPassbook(nameOf(member, lang))}
+                  className="min-h-[44px] rounded-lg bg-bahi px-4 font-semibold text-patra">⬇ {sh.pdf}</button>
+                <button type="button" onClick={() => downloadExcel(nameOf(member, lang), group, full, lang, sh.cols, t.carriedTag)}
+                  className="min-h-[44px] rounded-lg px-4 font-semibold text-neel ring-1 ring-neel/40">⬇ {sh.excel}</button>
                 <a href={whatsappUrl(text, to)} target="_blank" rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] items-center rounded-lg bg-[#1f7a46] px-4 font-semibold text-white">💬 {sh.whatsapp}</a>
                 {typeof navigator.share === 'function' && (
@@ -214,6 +253,23 @@ export function Passbook({ app, only, onInvite }: { app: App; only?: string; onI
                 ))}
               </ol>
             )}
+            <section className="print-only mt-4">
+              <h2 className="font-display text-xl text-bahi">{SHARE[lang].all} ({full.length})</h2>
+              <table className="mt-1 w-full text-left text-sm">
+                <thead><tr>{SHARE[lang].cols.map((c) => <th key={c} className="border-b py-1 pr-2">{c}</th>)}</tr></thead>
+                <tbody>
+                  {full.map((e) => (
+                    <tr key={e.id}>
+                      <td className="border-b py-1 pr-2">{dateFmt(e.ts)}</td>
+                      <td className="border-b py-1 pr-2">{typeLabel(e.type, lang)}</td>
+                      <td className="border-b py-1 pr-2">{formatRupees(e.amount)}</td>
+                      <td className="border-b py-1 pr-2">{e.carriedOver ? t.carriedTag : 'Saakshi'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="pt-3 text-xs">Saakshi · {new Date().toLocaleString(lang === 'en' ? 'en-IN' : 'hi-IN')}</p>
+            </section>
             {pb.hasCarriedOver && <p className="mt-3 text-sm text-neel-soft">{t.carried}</p>}
             <p className="mt-3 rounded-lg bg-patra-deep/70 p-3 text-sm text-neel">{t.disclaimer}</p>
           </section>
