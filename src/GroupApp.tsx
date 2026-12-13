@@ -148,16 +148,16 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   return (
     <div className="min-h-screen">
       <header className="no-print cloth sticky top-0 z-30 border-b-4 border-haldi/70 shadow-[0_6px_20px_rgba(0,0,0,.3)]">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 pt-3 sm:gap-3 sm:px-4">
+        <div className="mx-auto flex max-w-6xl items-center gap-1.5 px-2 pt-3 sm:gap-3 sm:px-4">
           {onExit ? (
-            <button type="button" onClick={onExit} aria-label={gt.back} title={gt.back} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-2xl text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50">
+            <button type="button" onClick={onExit} aria-label={gt.back} title={gt.back} className="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-lg text-2xl text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50">
               ←
             </button>
           ) : (
             <img src="/icon.svg" alt="" className="h-10 w-10 rounded-lg ring-2 ring-patra/30" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 break-words font-display text-xl leading-tight text-patra sm:truncate sm:text-2xl sm:leading-none">
+            <p className="line-clamp-2 break-words font-display text-lg leading-tight text-patra sm:truncate sm:text-2xl sm:leading-none">
               {groupName}
               {app.isDemo && <span className="ml-2 rounded bg-haldi px-1.5 align-middle font-body text-xs font-semibold text-bahi-dark">{gt.demoBadge}</span>}
             </p>
@@ -172,14 +172,14 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
           </div>
           {canInvite && (
             <button type="button" onClick={() => { setInviteFocus(undefined); setInviteOpen(true); }} aria-label={MEMBER_TEXT[lang].invite}
-              className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 font-display text-lg text-patra ring-1 ring-patra/40 hover:bg-bahi-dark/50 sm:px-3">
+              className="flex h-10 min-w-10 sm:h-11 sm:min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 font-display text-lg text-patra ring-1 ring-patra/40 hover:bg-bahi-dark/50 sm:px-3">
               📲<span className="hidden sm:inline">{MEMBER_TEXT[lang].invite}</span>
             </button>
           )}
           {showSandbox && (
             <button type="button" onClick={() => { setSandboxOpen((v) => !v); setSettingsOpen(false); }}
               aria-expanded={sandboxOpen} aria-label={SANDBOX_BTN[lang].aria(sandboxPending)} title={SANDBOX_BTN[lang].aria(sandboxPending)}
-              className={`relative flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 font-display text-lg ring-1 sm:px-3 ${sandboxOpen ? 'bg-patra text-bahi ring-patra' : 'text-patra ring-patra/40 hover:bg-bahi-dark/50'}`}>
+              className={`relative flex h-10 min-w-10 sm:h-11 sm:min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 font-display text-lg ring-1 sm:px-3 ${sandboxOpen ? 'bg-patra text-bahi ring-patra' : 'text-patra ring-patra/40 hover:bg-bahi-dark/50'}`}>
               <span aria-hidden>🏛</span><span className="hidden lg:inline">{SANDBOX_BTN[lang].label}</span>
               {sandboxPending > 0 && (
                 <span aria-hidden className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-haldi px-1 font-body text-xs font-bold text-bahi-dark ring-2 ring-bahi">{sandboxPending > 99 ? '99+' : sandboxPending}</span>
@@ -191,7 +191,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
             data-tour="help"
             onClick={() => setHelpOpen(true)}
             aria-label={t.help}
-            className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-patra px-2 font-display text-lg text-bahi shadow-[0_3px_0_#4a0a0c] sm:px-3"
+            className="flex h-10 min-w-10 sm:h-11 sm:min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-patra px-2 font-display text-lg text-bahi shadow-[0_3px_0_#4a0a0c] sm:px-3"
           >
             <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-bahi text-sm text-patra">?</span>
             <span className="hidden min-[400px]:inline">{t.help}</span>
@@ -201,7 +201,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
             onClick={() => { setSettingsOpen((v) => !v); setSandboxOpen(false); }}
             aria-expanded={settingsOpen}
             aria-label={t.settings.title}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50"
+            className="grid h-10 w-10 sm:h-11 sm:w-11 shrink-0 place-items-center rounded-lg text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50"
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
               <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />

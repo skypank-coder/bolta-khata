@@ -292,7 +292,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 
 ## New for the finale: features, each behind its own switch
 
-**Passbook and invites are on from the start; voice receipts, face check and voice ID start off.** Each has its own switch in **☰ → ✨ नई सुविधाएँ (New features)**; with all of them off the app behaves exactly as before. Being on does not mean recording: the face check waits until the leader agrees and adds her face, voice ID waits until each member agrees and records her voice, and voice receipts wait until the group says yes once on the meeting screen. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
+**Passbook, invites and the govt records sandbox are on from the start; voice receipts, face check and voice ID start off.** Each has its own switch in **☰ → ✨ नई सुविधाएँ (New features)**; with all of them off the app behaves exactly as before. Being on does not mean recording: the face check waits until the leader agrees and adds her face, voice ID waits until each member agrees and records her voice, and voice receipts wait until the group says yes once on the meeting screen. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
 
 | Feature | What it does | Tested so far |
 |---|---|---|
@@ -303,7 +303,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 | **Voice differentiation** | A nameless entry ("do sau bachat") can be matched to an enrolled member's voice, then is always read back and needs "sahi hai"; otherwise it asks "aapka naam?" | Measured in Chrome on 5 voices: right for a clearly different voice, asks for similar voices, **can mistake an unenrolled voice**, which is why it never saves on its own |
 | **Invite members** | The leader sends each member her own link on WhatsApp (or a QR to scan, or an 8-letter code). She opens it, hears what she will see, says yes, and lands on **her own passbook** on her own phone, read-only. The leader sees "joined" live, and can cancel a link or remove access; a member can leave any time | 5 server tests over real HTTP plus 3 for the WhatsApp link and message (accept, decline, a new link replacing the old, expiry, the leader cannot accept her own invite, guessing cut off after 60 tries) and a two-browser Chrome run. From the offline demo, one tap makes an online group and opens this list; each member's passbook has a "send her own link" button |
 | **Share the passbook** | Each passbook has 💬 WhatsApp, 📤 share and 📋 copy: a short text with savings, loans, repayments, attendance and whether the ledger is intact, in Hindi, Marathi or English. A member can send her own to family or a bank officer | Checked in Chrome on a 390 px phone |
-| **Govt records sandbox (simulated)** | Off by default. One click links the group to a pretend LokOS-style register with a fictional SHG code; after that every entry confirmed with "sahi hai" is sent there once, in idempotent batches, and a live dashboard (/#/lokos-sandbox) checks its totals against the ledger. Clearly labelled: not LokOS, not a government system | 8 server tests (register, idempotent batches, reversals, reconciliation, access) and a Chrome run with a live meeting |
+| **Govt records sandbox (simulated)** | On from the start. One click links the group to a pretend LokOS-style register with a fictional SHG code; after that every entry confirmed with "sahi hai" is sent there once, in idempotent batches, and a live dashboard (/#/lokos-sandbox) checks its totals against the ledger. Clearly labelled: not LokOS, not a government system | 8 server tests (register, idempotent batches, reversals, reconciliation, access) and a Chrome run with a live meeting |
 
 Details, measured results and how to test each one on a phone: [`docs/FINALE_FEATURES.md`](docs/FINALE_FEATURES.md).
 
@@ -316,7 +316,7 @@ Today a bookkeeper types the paper register into LokOS days later, which is a se
 <td width="70%" valign="top"><img src="docs/screens/lokos-dashboard.jpg" alt="The sandbox dashboard: a yellow SIMULATION banner, the SHG profile with a fictional SBX code, and a check against the Bolta Khata ledger where cash ₹21,000, savings ₹31,000 and loans ₹10,000 match on both sides"></td>
 </tr></table>
 
-- **One click to link:** ☰ → ✨ New features → *Govt records sandbox* → 🏛 in the top bar → *Connect in one click*. The group gets a fictional SHG code and each member a member code.
+- **One click to link:** tap 🏛 in the top bar → *Connect in one click*. It is on from the start; nothing to switch on. The group gets a fictional SHG code and each member a member code.
 - **Only confirmed entries go**, and only after Bolta Khata re-checks the hash chain. A broken chain sends nothing.
 - **Each entry is stored once, ever:** the connector remembers how far it sent, every batch has an idempotency key, and the register keeps one row per entry. A double tap or a retry never makes a duplicate.
 - **Corrections stay honest:** a reversal is its own voucher that cancels the original, never an edit.

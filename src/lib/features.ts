@@ -27,10 +27,10 @@ export interface Features {
 export const NO_FEATURES: Features = { voiceReceipt: false, passbook: false, faceCheck: false, voiceId: false, debug: false, memberInvite: false, lokosSandbox: false };
 
 /** What a phone gets before anyone touches a switch. Only the tuning screen starts off. */
-// Demo-safe defaults: passbook and invites on; voice receipt, face check and voice ID stay off until switched on in the menu.
-export const DEFAULT_FEATURES: Features = { voiceReceipt: false, passbook: true, faceCheck: false, voiceId: false, debug: false, memberInvite: true, lokosSandbox: false };
+// Demo-safe defaults: passbook, invites and the govt records sandbox on; voice receipt, face check and voice ID stay off until switched on in the menu.
+export const DEFAULT_FEATURES: Features = { voiceReceipt: false, passbook: true, faceCheck: false, voiceId: false, debug: false, memberInvite: true, lokosSandbox: true };
 
-const KEY = 'bk.features.v2'; // v2: older saved switches (all on) are ignored so every phone starts demo-safe
+const KEY = 'bk.features.v3'; // v3: older saved switches are ignored so every phone starts with the demo defaults (sandbox on)
 const EVENT = 'bk-features';
 
 export function getFeatures(): Features {
