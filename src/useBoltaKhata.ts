@@ -67,6 +67,8 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(remoteId ? 'syncing' : 'local');
   const [role, setRole] = useState<Role>('owner');
   const [joinCode, setJoinCode] = useState<string | undefined>();
+  /** Which member this account is, when she joined through her own invite. */
+  const [memberId, setMemberId] = useState<string | undefined>();
   const [loadError, setLoadError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
   /** Bumped when a voice receipt is saved, so the ledger screen shows its play button. */
@@ -105,6 +107,7 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
     roleRef.current = r.role;
     setRole(r.role);
     setJoinCode(r.joinCode);
+    setMemberId(r.memberId);
     const settings = local?.settings ?? { lang: getDeviceLang(), handsFree: true, welcomed: true };
     const serverSeq = r.entries.at(-1)?.seq ?? 0;
     syncedRef.current = serverSeq;
@@ -557,7 +560,7 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
   return {
     data, lang, mstate, status, interim, exchanges, error, level, chain, balances, stampKey, petalKey,
     toggleTalk, say, updateSettings, resetDemo, tamper, undoTamper, stopLoop, playDemo, demoPlaying, startNewGroup,
-    isDemo: !remoteId, syncStatus, role, readOnly: !!remoteId && role === 'viewer', joinCode, loadError, conflict,
+    isDemo: !remoteId, syncStatus, role, readOnly: !!remoteId && role === 'viewer', joinCode, memberId, remoteId, loadError, conflict,
     storageKey, receiptsVersion, verifyReq, resolveVerify, voiceDebug,
     syncNow: push,
     lastExchange: exchanges[exchanges.length - 1] ?? null,

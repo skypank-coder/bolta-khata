@@ -1,5 +1,5 @@
 {
-  "name": "bolta-khata",
+  "name": "gawahi",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -15,6 +15,7 @@
   "dependencies": {
     "@huggingface/transformers": "^3.7.2",
     "@vladmandic/face-api": "^1.7.15",
+    "qrcode-generator": "^1.4.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

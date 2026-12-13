@@ -15,9 +15,11 @@ export interface Features {
   voiceId: boolean;
   /** Show voice-match scores so thresholds can be tuned. */
   debug: boolean;
+  /** The leader invites each member (WhatsApp link or QR) to see her own passbook on her own phone. */
+  memberInvite: boolean;
 }
 
-export const NO_FEATURES: Features = { voiceReceipt: false, passbook: false, faceCheck: false, voiceId: false, debug: false };
+export const NO_FEATURES: Features = { voiceReceipt: false, passbook: false, faceCheck: false, voiceId: false, debug: false, memberInvite: false };
 
 const KEY = 'bk.features';
 const EVENT = 'bk-features';
@@ -33,6 +35,7 @@ export function getFeatures(): Features {
       faceCheck: v.faceCheck === true,
       voiceId: v.voiceId === true,
       debug: v.debug === true,
+      memberInvite: v.memberInvite === true,
     };
   } catch {
     return NO_FEATURES;

@@ -5,6 +5,7 @@ import { AuthPage } from './pages/AuthPage';
 import { Dashboard } from './pages/Dashboard';
 import { Landing } from './pages/Landing';
 import { Parkho } from './pages/Parkho';
+import { InvitePage } from './pages/InvitePage';
 import { getDeviceLang } from './lib/prefs';
 import { startTrial } from './lib/trial';
 
@@ -49,6 +50,10 @@ export default function App() {
     if (user && (route === '/login' || route === '/signup')) go('/groups');
   }, [user, route, needsLogin, go]);
 
+  // A member's personal invite link: opens before she has an account.
+  const invite = /^\/invite\/([A-Za-z0-9]{8})$/.exec(route);
+  if (invite) return <InvitePage code={invite[1].toUpperCase()} user={user} onUser={setUser} go={go} />;
+
   // Anyone can try to break the engine here: a sample group in memory, never saved.
   if (route === '/parkho') return <Parkho go={go} />;
   if (route === '/demo') return <GroupApp key="demo" options={{ storageKey: 'app' }} onExit={() => go(user ? '/groups' : '/')} />;
@@ -66,7 +71,7 @@ export default function App() {
   if (needsLogin || user === undefined) {
     return (
       <div className="cloth grid min-h-screen place-items-center">
-        <p className="font-display text-4xl text-patra">बोलता खाता</p>
+        <p className="font-display text-4xl text-patra">गवाही</p>
       </div>
     );
   }

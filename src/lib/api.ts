@@ -1,7 +1,7 @@
 import type { LedgerEntry } from './ledger';
 import type { Group, Member } from './store';
 
-/** Thin client for the Bolta Khata server. The session lives in an HttpOnly cookie. */
+/** Thin client for the Gawahi server. The session lives in an HttpOnly cookie. */
 
 export interface User { id: string; phone: string; name: string; guest?: boolean }
 export type Role = 'owner' | 'viewer';
@@ -10,9 +10,18 @@ export interface GroupSummary {
   id: string; name: string; village: string; role: Role; joinCode?: string;
   members: number; entries: number; lastSeq: number; cash: number; savings: number; outstanding: number;
   lastMeeting: string | null; chainOk: boolean; updatedAt: string;
+  /** Set when this account joined as one member (through her invite). */
+  memberId?: string;
 }
 
-export interface RemoteGroup { group: Group & { id: string }; role: Role; joinCode?: string; entries: LedgerEntry[] }
+export interface RemoteGroup { group: Group & { id: string }; role: Role; joinCode?: string; memberId?: string; entries: LedgerEntry[] }
+
+export type InviteStatus = 'none' | 'pending' | 'accepted' | 'joined' | 'declined' | 'revoked' | 'expired';
+export interface MemberInvite { memberId: string; status: InviteStatus; code?: string; expiresAt?: string; joinedAt?: string; joinedAs?: string; answeredAt?: string }
+export interface InviteInfo {
+  group: { name: string; village: string }; member: { name: string; nameLocal?: string } | null;
+  status: Exclude<InviteStatus, 'none' | 'joined'>; expiresAt: string;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -55,4 +64,11 @@ export const api = {
   sync: (id: string, baseSeq: number, members: Member[], entries: LedgerEntry[]) =>
     call<{ lastSeq: number }>('POST', `/api/groups/${id}/sync`, { baseSeq, members, entries }),
   join: (code: string) => call<{ id: string; name: string; role: Role }>('POST', '/api/groups/join', { code }),
+  leave: (id: string) => call<{ ok: true }>('POST', `/api/groups/${id}/leave`),
+  invites: (id: string) => call<{ invites: MemberInvite[] }>('GET', `/api/groups/${id}/invites`),
+  invite: (id: string, memberId: string) => call<{ code: string; memberId: string; expiresAt: string }>('POST', `/api/groups/${id}/invites`, { memberId }),
+  revokeInvite: (id: string, memberId: string) => call<{ ok: true }>('POST', `/api/groups/${id}/invites/${encodeURIComponent(memberId)}/revoke`),
+  inviteInfo: (code: string) => call<InviteInfo>('GET', `/api/invites/${encodeURIComponent(code)}`),
+  acceptInvite: (code: string) => call<{ groupId: string; memberId: string }>('POST', `/api/invites/${encodeURIComponent(code)}/accept`),
+  declineInvite: (code: string) => call<{ ok: true }>('POST', `/api/invites/${encodeURIComponent(code)}/decline`),
 };

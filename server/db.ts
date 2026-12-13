@@ -47,6 +47,27 @@ const SCHEMA = `
     PRIMARY KEY (user_id, group_id)
   );
 
+  -- Personal invites from the leader to one member. Kept apart from the ledger; never part of its hashes.
+  CREATE TABLE IF NOT EXISTS member_invites (
+    code TEXT PRIMARY KEY,
+    group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'declined', 'revoked')),
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    answered_at TEXT
+  );
+
+  -- Which member of the group an account is (after she accepted her invite). Read-only access.
+  CREATE TABLE IF NOT EXISTS member_links (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+    member_id TEXT NOT NULL,
+    joined_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, group_id)
+  );
+
   -- The hash-chained ledger, append-only. Never updated, never deleted.
   CREATE TABLE IF NOT EXISTS entries (
     group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,

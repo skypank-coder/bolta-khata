@@ -30,7 +30,7 @@ Do two or three takes; keep the best one. Export as MP4 and upload to YouTube as
 
 | Time | On screen | What you do and say |
 |---|---|---|
-| **0:00–0:15** | Website hero (Hindi) | *"Nine crore women in India save money in Self-Help Groups. Every week, one woman writes it in a register that only she can read. Everyone else has to trust her. Bolta Khata runs that meeting by voice."* |
+| **0:00–0:15** | Website hero (Hindi) | *"Nine crore women in India save money in Self-Help Groups. Every week, one woman writes it in a register that only she can read. Everyone else has to trust her. Gawahi runs that meeting by voice."* |
 | **0:15–0:25** | Sakhi Didi appears | Let Sakhi speak her first line, then press **छोड़िए** (Skip). *"Sakhi, our guide, explains every screen aloud. Judges can try it in one click."* |
 | **0:25–0:35** | Press **▶ एक क्लिक में आज़माइए** | The group opens; when Sakhi starts the meeting tour, press **छोड़िए**. *"A real group with twelve members, saved online. Now I'll run a meeting, only by voice."* |
 | **0:35–0:55** | Press the mic once (it keeps listening) | "मीटिंग शुरू करो" → "मैं मीना हूँ" → "राधा हाज़िर" → "सुनीता". It asks *सुनीता कुमारी या सुनीता यादव?* → "यादव". *(Point at the seats filling in.)* "हाज़िरी पूरी" |
@@ -40,7 +40,7 @@ Do two or three takes; keep the best one. Export as MP4 and upload to YouTube as
 | **1:50–2:15** | Close and cash count | "मीटिंग बंद करो" → summary. "हाथ में अठारह हज़ार एक सौ है" → *it says ₹100 short and records it.* "सही है" → petals. *"Cash that does not match the register is where SHG money goes missing. Now it is checked at every meeting, by voice."* |
 | **2:15–2:35** | **खाता** (Ledger) tab, then **रिपोर्ट** (Report) | Scroll the ledger: *"Every entry is locked to the one before it with a hash, so nobody can quietly change it."* In Report, press **सुनाएँ** (Play) on one receipt. *"A bank-ready report, and a receipt every member can hear."* |
 | **2:35–2:50** | Switch language (☰ → English), then back | *"Hindi first, and also Marathi and English. It understands money the way villages say it: dedh hazaar, paune do hazaar."* |
-| **2:50–3:00** | Website hero | *"Bolta Khata. Speak, listen, sahi hai. The code runs with one command; the link is in the description."* |
+| **2:50–3:00** | Website hero | *"Gawahi. Speak, listen, sahi hai. The code runs with one command; the link is in the description."* |
 
 **The cash number:** the one-click group starts with ₹20,500 in cash. After Meena's ₹200 savings and Radha's ₹2,500 loan, it should hold ₹18,200, so saying **"अठारह हज़ार एक सौ"** (18,100) shows the "₹100 short" moment. If you change any amount, the screen shows the right total before you count.
 
@@ -53,5 +53,5 @@ Do two or three takes; keep the best one. Export as MP4 and upload to YouTube as
 
 ## 5. YouTube description (paste)
 
-> Bolta Khata (बोलता खाता): the Self-Help Group meeting, run by voice in Hindi, Marathi and English. Each member speaks her entry, the phone reads it back to the whole group, and it is written only after "sahi hai", then hash-locked. Built for India Runs on Voice (Scaler × Wispr Flow).
+> Gawahi (गवाही): the Self-Help Group meeting, run by voice in Hindi, Marathi and English. Each member speaks her entry, the phone reads it back to the whole group, and it is written only after "sahi hai", then hash-locked. Built for India Runs on Voice (Scaler × Wispr Flow).
 > Code: https://github.com/skypank-coder/bolta-khata · Run: `docker compose up` → http://localhost:3000

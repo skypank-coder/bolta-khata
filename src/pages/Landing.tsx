@@ -50,6 +50,7 @@ export function Landing({ user, go, onTrial }: { user: User | null; go: (to: str
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 lg:grid-cols-2 lg:py-20">
           <div className="text-patra">
             <h1 className="font-display text-6xl leading-none sm:text-7xl">{s.hero.title}</h1>
+            <p className="mt-2 text-lg font-semibold text-patra/85">{s.hero.meaning}</p>
             <p className="mt-4 font-display text-3xl leading-tight text-haldi-light sm:text-4xl">{s.hero.line}</p>
             <p className="mt-5 max-w-xl text-xl leading-relaxed text-patra/90">{s.hero.sub}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-start">

@@ -7,6 +7,8 @@ import { useDeviceLang } from '../lib/prefs';
 import { SITE } from '../lib/site';
 import { buildDemoData, buildNewGroup, saveData } from '../lib/store';
 
+const MEMBER_CHIP: Record<'hi' | 'mr' | 'en', string> = { hi: 'मेरी पासबुक', mr: 'माझं पासबुक', en: 'My passbook' };
+
 /** Every group this person runs or follows: a leader sees hers, an NGO worker sees all of theirs. */
 export function Dashboard({ user, go, onLogout, onUser }: { user: User; go: (to: string) => void; onLogout: () => void; onUser: (u: User) => void }) {
   const [lang] = useDeviceLang();
@@ -47,6 +49,8 @@ export function Dashboard({ user, go, onLogout, onUser }: { user: User; go: (to:
   const join = async (e: React.FormEvent) => {
     e.preventDefault();
     setMsg(null);
+    // An 8-letter code is a member's personal invite; 6 letters is the follow-the-group code.
+    if (code.length === 8) { go(`/invite/${code}`); return; }
     try {
       const r = await api.join(code);
       go(`/g/${r.id}`);
@@ -134,7 +138,7 @@ export function Dashboard({ user, go, onLogout, onUser }: { user: User; go: (to:
                     <span className="block truncate text-neel-soft">{g.village || '—'}</span>
                   </span>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${g.role === 'owner' ? 'bg-bahi text-patra' : 'bg-neel text-patra'}`}>
-                    {g.role === 'owner' ? d.owner : d.viewer}
+                    {g.role === 'owner' ? d.owner : g.memberId ? MEMBER_CHIP[lang] : d.viewer}
                   </span>
                 </span>
                 <span className="mt-3 grid grid-cols-3 gap-2 text-neel">
@@ -176,7 +180,7 @@ export function Dashboard({ user, go, onLogout, onUser }: { user: User; go: (to:
             <p className="text-sm text-patra/80">{d.joinHint}</p>
             <input
               className={`${input} font-mono uppercase tracking-[0.4em]`}
-              maxLength={6}
+              maxLength={8}
               required
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}

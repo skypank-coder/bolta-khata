@@ -8,7 +8,7 @@ import {
 import type { DB } from './db.ts';
 
 /**
- * The Bolta Khata API. Plain node:http so the container has no framework to patch.
+ * The Gawahi API. Plain node:http so the container has no framework to patch.
  *
  *   POST /api/auth/signup   {phone, name, pin}
  *   POST /api/auth/login    {phone, pin}
@@ -21,6 +21,15 @@ import type { DB } from './db.ts';
  *   GET  /api/groups/:id                  members + the full hash-chained ledger
  *   POST /api/groups/:id/sync {baseSeq, members, entries}   append-only, chain re-verified here
  *   POST /api/groups/join   {code}        follow a group read-only (NGO worker, bank officer)
+ *   POST /api/groups/:id/leave            stop following a group (members and followers)
+ *
+ *   Member invites (the leader invites each member to see her own passbook):
+ *   GET  /api/groups/:id/invites          leader: every member's invite status
+ *   POST /api/groups/:id/invites {memberId}            leader: a new personal invite (old one stops working)
+ *   POST /api/groups/:id/invites/:memberId/revoke      leader: cancel the invite and remove her access
+ *   GET  /api/invites/:code               anyone with the link: which group, which member
+ *   POST /api/invites/:code/accept        signed in: join as that member, read-only
+ *   POST /api/invites/:code/decline       anyone with the link: say no
  *   GET  /api/health
  */
 
@@ -200,6 +209,54 @@ export function sweepGuests(db: DB, now = Date.now()) {
   return old.length;
 }
 
+const INVITE_DAYS = 7;
+/** Opening invite links per address, so codes cannot be guessed by trying them all. */
+const inviteLimiter = new LoginLimiter(60, 10 * 60 * 1000);
+
+/** Eight easy-to-say characters: about a trillion codes, and only 60 tries per address every ten minutes. */
+function newInviteCode(db: DB): string {
+  let code = '';
+  do code = newJoinCode() + newJoinCode().slice(0, 2);
+  while (db.prepare('SELECT 1 FROM member_invites WHERE code = ?').get(code));
+  return code;
+}
+
+const needOwner = (c: Ctx, groupId: string): User => {
+  const user = needUser(c);
+  const role = roleIn(c.db, user.id, groupId);
+  if (!role) throw new HttpError(404, 'not_found');
+  if (role !== 'owner') throw new HttpError(403, 'leader_only');
+  return user;
+};
+
+function membersOf(db: DB, groupId: string): Array<{ id: string; name: string; nameLocal?: string; phone?: string }> {
+  const g = db.prepare('SELECT members_json FROM groups WHERE id = ?').get(groupId) as { members_json: string } | undefined;
+  return g ? JSON.parse(g.members_json) : [];
+}
+
+function memberIdOf(db: DB, userId: string, groupId: string): string | undefined {
+  const row = db.prepare('SELECT member_id FROM member_links WHERE user_id = ? AND group_id = ?').get(userId, groupId) as
+    { member_id: string } | undefined;
+  return row?.member_id;
+}
+
+type InviteRow = { code: string; group_id: string; member_id: string; created_at: string; expires_at: number; status: string; user_id: string | null; answered_at: string | null };
+
+function inviteByCode(c: Ctx, raw: string): InviteRow {
+  const ip = c.req.socket.remoteAddress ?? '';
+  if (inviteLimiter.blocked(ip)) throw new HttpError(429, 'too_many_tries');
+  const code = raw.toUpperCase();
+  const row = c.db.prepare('SELECT * FROM member_invites WHERE code = ?').get(code) as InviteRow | undefined;
+  if (!row) {
+    inviteLimiter.fail(ip);
+    throw new HttpError(404, 'bad_invite');
+  }
+  return row;
+}
+
+const inviteState = (row: InviteRow, now = Date.now()) =>
+  (row.status === 'pending' && row.expires_at <= now ? 'expired' : row.status);
+
 type Handler = (c: Ctx) => Promise<void> | void;
 const routes: Array<[string, RegExp, Handler]> = [
   ['GET', /^\/api\/health$/, ({ res }) => send(res, 200, { ok: true, time: new Date().toISOString() })],
@@ -282,6 +339,7 @@ const routes: Array<[string, RegExp, Handler]> = [
       return {
         id: g.id, name: g.name, village: g.village, role: g.role,
         joinCode: g.role === 'owner' ? g.join_code : undefined,
+        memberId: memberIdOf(c.db, user.id, g.id),
         members: JSON.parse(g.members_json).length,
         entries: ledger.length,
         lastSeq: ledger.at(-1)?.seq ?? 0,
@@ -315,6 +373,113 @@ const routes: Array<[string, RegExp, Handler]> = [
     send(c.res, 201, { id, joinCode: code, lastSeq: entries.at(-1)?.seq ?? 0 });
   }],
 
+  ['GET', /^\/api\/invites\/([A-Za-z0-9]{8})$/, (c) => {
+    const row = inviteByCode(c, c.params[0]);
+    const g = c.db.prepare('SELECT name, village FROM groups WHERE id = ?').get(row.group_id) as { name: string; village: string };
+    const m = membersOf(c.db, row.group_id).find((x) => x.id === row.member_id);
+    send(c.res, 200, {
+      group: { name: g.name, village: g.village }, member: m ? { name: m.name, nameLocal: m.nameLocal } : null,
+      status: inviteState(row), expiresAt: new Date(row.expires_at).toISOString(),
+    });
+  }],
+
+  ['POST', /^\/api\/invites\/([A-Za-z0-9]{8})\/accept$/, (c) => {
+    const row = inviteByCode(c, c.params[0]);
+    const user = needUser(c);
+    const state = inviteState(row);
+    if (state !== 'pending') throw new HttpError(410, `invite_${state}`);
+    if (roleIn(c.db, user.id, row.group_id) === 'owner') throw new HttpError(409, 'leader_cannot_accept');
+    if (!membersOf(c.db, row.group_id).some((m) => m.id === row.member_id)) throw new HttpError(410, 'invite_revoked');
+    const other = c.db.prepare('SELECT user_id FROM member_links WHERE group_id = ? AND member_id = ? AND user_id != ?')
+      .get(row.group_id, row.member_id, user.id) as { user_id: string } | undefined;
+    if (other) throw new HttpError(409, 'member_taken');
+    const now = new Date().toISOString();
+    tx(c.db, () => {
+      if (!roleIn(c.db, user.id, row.group_id)) {
+        c.db.prepare('INSERT INTO memberships (user_id, group_id, role) VALUES (?, ?, ?)').run(user.id, row.group_id, 'viewer');
+      }
+      c.db.prepare('INSERT OR REPLACE INTO member_links (user_id, group_id, member_id, joined_at) VALUES (?, ?, ?, ?)')
+        .run(user.id, row.group_id, row.member_id, now);
+      c.db.prepare("UPDATE member_invites SET status = 'accepted', user_id = ?, answered_at = ? WHERE code = ?").run(user.id, now, row.code);
+    });
+    send(c.res, 200, { groupId: row.group_id, memberId: row.member_id });
+  }],
+
+  ['POST', /^\/api\/invites\/([A-Za-z0-9]{8})\/decline$/, (c) => {
+    const row = inviteByCode(c, c.params[0]);
+    const state = inviteState(row);
+    if (state !== 'pending') throw new HttpError(410, `invite_${state}`);
+    c.db.prepare("UPDATE member_invites SET status = 'declined', answered_at = ? WHERE code = ?").run(new Date().toISOString(), row.code);
+    send(c.res, 200, { ok: true });
+  }],
+
+  ['GET', /^\/api\/groups\/([\w-]+)\/invites$/, (c) => {
+    const [id] = c.params;
+    needOwner(c, id);
+    const rows = c.db.prepare('SELECT * FROM member_invites WHERE group_id = ? ORDER BY created_at').all(id) as InviteRow[];
+    const latest = new Map<string, InviteRow>();
+    for (const r of rows) latest.set(r.member_id, r);
+    const links = c.db.prepare(
+      'SELECT l.member_id, l.joined_at, u.name FROM member_links l JOIN users u ON u.id = l.user_id WHERE l.group_id = ?',
+    ).all(id) as Array<{ member_id: string; joined_at: string; name: string }>;
+    const joined = new Map(links.map((l) => [l.member_id, l]));
+    const invites = membersOf(c.db, id).map((m) => {
+      const r = latest.get(m.id);
+      const link = joined.get(m.id);
+      const status = link ? 'joined' : r ? inviteState(r) : 'none';
+      return {
+        memberId: m.id, status,
+        code: status === 'pending' ? r!.code : undefined,
+        expiresAt: r && status === 'pending' ? new Date(r.expires_at).toISOString() : undefined,
+        joinedAt: link?.joined_at, joinedAs: link?.name, answeredAt: r?.answered_at ?? undefined,
+      };
+    });
+    send(c.res, 200, { invites });
+  }],
+
+  ['POST', /^\/api\/groups\/([\w-]+)\/invites$/, (c) => {
+    const [id] = c.params;
+    needOwner(c, id);
+    const memberId = typeof c.body.memberId === 'string' ? c.body.memberId : '';
+    if (!membersOf(c.db, id).some((m) => m.id === memberId)) throw new HttpError(400, 'bad_member');
+    const code = newInviteCode(c.db);
+    const expires = Date.now() + INVITE_DAYS * 86400_000;
+    tx(c.db, () => {
+      // Only the newest link works: an old one forwarded by mistake stops working.
+      c.db.prepare("UPDATE member_invites SET status = 'revoked' WHERE group_id = ? AND member_id = ? AND status = 'pending'").run(id, memberId);
+      c.db.prepare("INSERT INTO member_invites (code, group_id, member_id, created_at, expires_at, status) VALUES (?, ?, ?, ?, ?, 'pending')")
+        .run(code, id, memberId, new Date().toISOString(), expires);
+    });
+    send(c.res, 201, { code, memberId, expiresAt: new Date(expires).toISOString() });
+  }],
+
+  ['POST', /^\/api\/groups\/([\w-]+)\/invites\/([\w-]+)\/revoke$/, (c) => {
+    const [id, memberId] = c.params;
+    needOwner(c, id);
+    tx(c.db, () => {
+      c.db.prepare("UPDATE member_invites SET status = 'revoked' WHERE group_id = ? AND member_id = ? AND status = 'pending'").run(id, memberId);
+      const linked = c.db.prepare('SELECT user_id FROM member_links WHERE group_id = ? AND member_id = ?').all(id, memberId) as { user_id: string }[];
+      for (const { user_id } of linked) {
+        c.db.prepare('DELETE FROM member_links WHERE user_id = ? AND group_id = ?').run(user_id, id);
+        c.db.prepare("DELETE FROM memberships WHERE user_id = ? AND group_id = ? AND role = 'viewer'").run(user_id, id);
+      }
+    });
+    send(c.res, 200, { ok: true });
+  }],
+
+  ['POST', /^\/api\/groups\/([\w-]+)\/leave$/, (c) => {
+    const user = needUser(c);
+    const [id] = c.params;
+    const role = roleIn(c.db, user.id, id);
+    if (!role) throw new HttpError(404, 'not_found');
+    if (role === 'owner') throw new HttpError(409, 'leader_cannot_leave');
+    tx(c.db, () => {
+      c.db.prepare('DELETE FROM member_links WHERE user_id = ? AND group_id = ?').run(user.id, id);
+      c.db.prepare('DELETE FROM memberships WHERE user_id = ? AND group_id = ?').run(user.id, id);
+    });
+    send(c.res, 200, { ok: true });
+  }],
+
   ['POST', /^\/api\/groups\/join$/, (c) => {
     const user = needUser(c);
     const code = typeof c.body.code === 'string' ? c.body.code.trim().toUpperCase() : '';
@@ -336,6 +501,7 @@ const routes: Array<[string, RegExp, Handler]> = [
     send(c.res, 200, {
       group: { id: g.id, name: g.name, nameLocal: g.name, village: g.village, members: JSON.parse(g.members_json) },
       role, joinCode: role === 'owner' ? g.join_code : undefined,
+      memberId: memberIdOf(c.db, user.id, id),
       entries: ledgerOf(c.db, id),
     });
   }],
@@ -378,7 +544,7 @@ function serveStatic(res: ServerResponse, distDir: string, urlPath: string) {
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(root, 'index.html'); // single-page app
   if (!existsSync(file)) {
-    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Bolta Khata API is running. Build the app with `npm run build`.');
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Gawahi API is running. Build the app with `npm run build`.');
     return;
   }
   const immutable = urlPath.startsWith('/assets/');

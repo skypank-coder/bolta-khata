@@ -4,7 +4,8 @@ import type { Lang } from './store';
 const hi = {
   nav: { login: 'लॉग इन', signup: 'मुफ़्त खाता', dashboard: 'मेरे समूह', demo: 'डेमो' },
   hero: {
-    title: 'बोलता खाता',
+    title: 'गवाही',
+    meaning: 'जो पूरे समूह ने सुना, वही खाते में।',
     line: 'स्वयं सहायता समूह की मीटिंग, अब बोलकर।',
     sub: 'हर दीदी अपनी एंट्री खुद बोलती है। फ़ोन पूरे समूह को पढ़कर सुनाता है। “सही है” के बाद ही खाते में लिखा जाता है, और फिर कोई उसे चुपके से बदल नहीं सकता।',
     primary: 'मुफ़्त में समूह बनाइए',
@@ -93,7 +94,7 @@ const hi = {
     withDemo: '12 डेमो सदस्यों और उनके पुराने खाते के साथ शुरू करें (आज़माने के लिए)',
     create: 'समूह बनाइए',
     joinTitle: 'कोड से समूह देखिए',
-    joinHint: 'NGO या बैंक से हैं? समूह की लीडर से 6 अक्षर का कोड लीजिए।',
+    joinHint: 'NGO या बैंक से हैं? लीडर से 6 अक्षर का कोड लीजिए। सदस्य हैं? अपने बुलावे का 8 अक्षर का कोड लिखिए।',
     join: 'जुड़िए',
     badCode: 'यह कोड नहीं मिला।',
     guestTitle: 'आप अतिथि खाते में हैं',
@@ -108,7 +109,8 @@ const mr: SiteText = {
   ...hi,
   nav: { login: 'लॉग इन', signup: 'मोफत खाते', dashboard: 'माझे गट', demo: 'डेमो' },
   hero: {
-    title: 'बोलता खाता',
+    title: 'गवाही',
+    meaning: 'जे संपूर्ण गटाने ऐकलं, तेच खात्यात.',
     line: 'बचत गटाची मीटिंग, आता बोलून.',
     sub: 'प्रत्येक ताई आपली नोंद स्वतः सांगते. फोन संपूर्ण गटाला वाचून ऐकवतो. “बरोबर” म्हटल्यावरच खात्यात लिहिलं जातं, आणि मग ते कोणी गुपचूप बदलू शकत नाही.',
     primary: 'मोफत गट तयार करा',
@@ -195,7 +197,7 @@ const mr: SiteText = {
     withDemo: '12 डेमो सदस्य आणि त्यांच्या जुन्या खात्यासह सुरू करा (वापरून पाहण्यासाठी)',
     create: 'गट तयार करा',
     joinTitle: 'कोडने गट पाहा',
-    joinHint: 'NGO किंवा बँकेतून आहात? गटाच्या अध्यक्षांकडून 6 अक्षरी कोड घ्या.',
+    joinHint: 'NGO किंवा बँकेतून आहात? अध्यक्षांकडून 6 अक्षरी कोड घ्या. सदस्य आहात? तुमच्या निमंत्रणाचा 8 अक्षरी कोड लिहा.',
     join: 'जोडा',
     badCode: 'हा कोड सापडला नाही.',
     guestTitle: 'तुम्ही पाहुण्या खात्यात आहात',
@@ -207,7 +209,8 @@ const mr: SiteText = {
 const en: SiteText = {
   nav: { login: 'Log in', signup: 'Free account', dashboard: 'My groups', demo: 'Demo' },
   hero: {
-    title: 'Bolta Khata',
+    title: 'Gawahi',
+    meaning: 'गवाही means witness: what the whole group heard is what the ledger holds.',
     line: 'The Self-Help Group meeting, run by voice.',
     sub: 'Every member speaks her own entry. The phone reads it back to the whole group. It is written only after the group says “sahi hai”, and after that nobody can quietly change it.',
     primary: 'Create a group for free',
@@ -296,7 +299,7 @@ const en: SiteText = {
     withDemo: 'Start with 12 demo members and their history (to try it out)',
     create: 'Create group',
     joinTitle: 'Follow a group with a code',
-    joinHint: 'From an NGO or a bank? Ask the group leader for the 6-letter code.',
+    joinHint: 'From an NGO or a bank? Ask the leader for the 6-letter code. A member? Type the 8-letter code from your invite.',
     join: 'Follow',
     badCode: 'That code was not found.',
     guestTitle: 'You are using a guest account',

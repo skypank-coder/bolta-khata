@@ -48,12 +48,14 @@ const T: Record<Lang, {
 const nameOf = (m: Member, lang: Lang) => (lang === 'en' ? m.name : m.nameLocal ?? m.name);
 
 /** Meri Passbook: one screen per member, made only from the ledger. */
-export function Passbook({ app }: { app: App }) {
+export function Passbook({ app, only }: { app: App; only?: string }) {
   const { data, lang, chain } = app;
   const t = T[lang];
   const features = useFeatures();
   const members = data?.group.members ?? [];
-  const [selected, setSelected] = useState<string | null>(app.mstate.lastSpeaker ?? members[0]?.id ?? null);
+  const [picked, setSelected] = useState<string | null>(app.mstate.lastSpeaker ?? members[0]?.id ?? null);
+  // A member who joined through her invite sees only her own page.
+  const selected = only ?? picked;
   const pb = useMemo(() => (data && selected ? buildPassbook(data.ledger, selected) : null), [data, selected]);
   const { receipts, marks } = useReceipts(app.storageKey, app.receiptsVersion, features.voiceReceipt || features.faceCheck);
   const { playing, toggle } = usePlayer();
@@ -71,8 +73,8 @@ export function Passbook({ app }: { app: App }) {
   ] : [];
 
   return (
-    <div className="mx-auto max-w-5xl gap-5 px-4 pb-16 pt-4 lg:grid lg:grid-cols-[260px_1fr]">
-      <nav aria-label={t.pick} className="mb-4 lg:mb-0">
+    <div className={`mx-auto max-w-5xl gap-5 px-4 pb-16 pt-4 ${only ? 'max-w-3xl' : 'lg:grid lg:grid-cols-[260px_1fr]'}`}>
+      {!only && <nav aria-label={t.pick} className="mb-4 lg:mb-0">
         <p className="mb-2 font-display text-lg text-patra">{t.pick}</p>
         <ul className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible">
           {members.map((m) => (
@@ -88,7 +90,7 @@ export function Passbook({ app }: { app: App }) {
             </li>
           ))}
         </ul>
-      </nav>
+      </nav>}
 
       {member && pb && (
         <article className="overflow-hidden rounded-2xl bg-patra shadow-2xl ring-4 ring-bahi-dark/60">

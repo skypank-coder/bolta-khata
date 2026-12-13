@@ -13,6 +13,8 @@ import { HelpSheet } from './components/HelpSheet';
 import { Petals } from './components/Petals';
 import { VoiceSettings } from './components/VoiceSettings';
 import { Labs } from './components/Labs';
+import { InviteSheet } from './components/InviteSheet';
+import { api } from './lib/api';
 import { FaceCheck } from './components/FaceCheck';
 import { VoiceDebug, VoiceEnrol } from './components/VoiceEnrol';
 import { SakhiButton, Tour } from './components/Tour';
@@ -22,6 +24,12 @@ import { useBoltaKhata, type KhataOptions, type SyncStatus } from './useBoltaKha
 
 type Tab = 'sabha' | 'khata' | 'report' | 'passbook';
 const PASSBOOK_TAB: Record<Lang, string> = { hi: 'पासबुक', mr: 'पासबुक', en: 'Passbook' };
+
+const MEMBER_TEXT: Record<Lang, { banner: (n: string) => string; leave: string; leaveConfirm: string; invite: string; inviteOpen: string }> = {
+  hi: { banner: (n) => `आप ${n} के रूप में जुड़ी हैं। आपकी पासबुक सिर्फ़ देखने के लिए है; एंट्री मीटिंग में होती है।`, leave: 'यह समूह छोड़िए', leaveConfirm: 'यह समूह आपके फ़ोन से हट जाएगा। नेता दोबारा बुला सकती हैं। छोड़ें?', invite: 'बुलाइए', inviteOpen: '📲 सदस्यों की सूची खोलिए' },
+  mr: { banner: (n) => `तुम्ही ${n} म्हणून सामील आहात. तुमचं पासबुक फक्त पाहण्यासाठी आहे; नोंदी बैठकीत होतात.`, leave: 'हा गट सोडा', leaveConfirm: 'हा गट तुमच्या फोनवरून निघून जाईल. अध्यक्ष पुन्हा बोलावू शकतात. सोडायचा?', invite: 'बोलवा', inviteOpen: '📲 सदस्यांची यादी उघडा' },
+  en: { banner: (n) => `You joined as ${n}. Your passbook is view-only; entries are made in the meeting.`, leave: 'Leave this group', leaveConfirm: 'This group will be removed from your phone. The leader can invite you again. Leave?', invite: 'Invite', inviteOpen: '📲 Open the member list' },
+};
 
 const SYNC: Record<Lang, Record<SyncStatus, string>> = {
   hi: { local: 'सिर्फ़ इस फ़ोन पर', saved: 'सुरक्षित, ऑनलाइन', syncing: 'भेज रहे हैं…', offline: 'ऑफ़लाइन, फ़ोन पर सुरक्षित', error: 'भेजने में दिक्कत' },
@@ -48,9 +56,15 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   const { data, lang } = app;
   const t = UI[lang];
   const features = useFeatures();
-  const tabs: Tab[] = features.passbook ? ['sabha', 'khata', 'report', 'passbook'] : ['sabha', 'khata', 'report'];
+  const [inviteOpen, setInviteOpen] = useState(false);
+  // A member who joined through her invite opens straight on her own passbook (whatever the switches say).
+  const asMember = !!app.memberId && app.readOnly;
+  const tabs: Tab[] = asMember ? ['passbook', 'khata', 'report']
+    : features.passbook ? ['sabha', 'khata', 'report', 'passbook'] : ['sabha', 'khata', 'report'];
+  const canInvite = features.memberInvite && !app.readOnly;
+  useEffect(() => { if (asMember) setTab('passbook'); }, [asMember]);
   // Switching the passbook off while it is open goes back to the meeting.
-  useEffect(() => { if (tab === 'passbook' && !features.passbook) setTab('sabha'); }, [features.passbook, tab]);
+  useEffect(() => { if (tab === 'passbook' && !features.passbook && !asMember) setTab('sabha'); }, [features.passbook, tab, asMember]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -91,12 +105,14 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   if (!data) {
     return (
       <div className="cloth grid min-h-screen place-items-center">
-        <p className="font-display text-4xl text-patra">बोलता खाता</p>
+        <p className="font-display text-4xl text-patra">गवाही</p>
       </div>
     );
   }
 
   const groupName = lang === 'en' ? data.group.name : data.group.nameLocal;
+  const me = data.group.members.find((m) => m.id === app.memberId);
+  const memberName = me ? (lang === 'en' ? me.name : me.nameLocal ?? me.name) : '';
   const gt = G_TEXT[lang];
 
   return (
@@ -124,6 +140,12 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
               ) : SYNC[lang][app.syncStatus]}{data.group.village ? `, ${data.group.village}` : ''}
             </p>
           </div>
+          {canInvite && !app.isDemo && (
+            <button type="button" onClick={() => setInviteOpen(true)}
+              className="flex h-11 items-center gap-1 rounded-lg px-3 font-display text-lg text-patra ring-1 ring-patra/40 hover:bg-bahi-dark/50">
+              📲<span className="hidden sm:inline">{MEMBER_TEXT[lang].invite}</span>
+            </button>
+          )}
           <button
             type="button"
             data-tour="help"
@@ -162,7 +184,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
           ))}
         </nav>
         {settingsOpen && (
-          <div className="border-t border-patra/20 bg-bahi-dark/95 text-patra">
+          <div className="max-h-[calc(100vh-7.5rem)] overflow-y-auto overscroll-contain border-t border-patra/20 bg-bahi-dark/95 text-patra">
             <div className="mx-auto max-w-6xl space-y-4 px-4 py-4">
               <fieldset>
                 <legend className="mb-2 font-semibold">{t.settings.language}</legend>
@@ -189,6 +211,12 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
                   extra={{
                     voiceId: <VoiceEnrol lang={lang} group={app.storageKey} members={data.group.members} />,
                     debug: <VoiceDebug lang={lang} decision={app.voiceDebug} members={data.group.members} />,
+                    memberInvite: (
+                      <button type="button" onClick={() => { setInviteOpen(true); setSettingsOpen(false); }}
+                        className="min-h-[40px] rounded-lg bg-haldi px-3 text-sm font-semibold text-bahi-dark">
+                        {MEMBER_TEXT[lang].inviteOpen}
+                      </button>
+                    ),
                   }}
                 />
               )}
@@ -239,6 +267,18 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
                 </div>
                 <button type="submit" className="min-h-[44px] rounded-lg bg-haldi px-4 font-semibold text-bahi-dark">{t.settings.create}</button>
               </form>}
+              {app.readOnly && app.remoteId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!window.confirm(MEMBER_TEXT[lang].leaveConfirm)) return;
+                    void api.leave(app.remoteId!).then(() => onExit?.()).catch(() => {});
+                  }}
+                  className="rounded-lg px-4 py-2 text-sm ring-1 ring-haldi/60"
+                >
+                  🚪 {MEMBER_TEXT[lang].leave}
+                </button>
+              )}
               <p className="text-sm text-patra/80">{t.settings.privacy}</p>
               {app.isDemo && (
                 <button
@@ -256,7 +296,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
 
       {(app.readOnly || app.conflict) && (
         <p className="no-print bg-haldi px-4 py-2 text-center font-semibold text-bahi-dark" role="status">
-          {app.readOnly ? gt.viewer : gt.conflict}
+          {app.readOnly ? (asMember ? MEMBER_TEXT[lang].banner(memberName) : gt.viewer) : gt.conflict}
         </p>
       )}
 
@@ -270,6 +310,10 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
       )}
 
       <Petals trigger={app.petalKey} />
+
+      {inviteOpen && canInvite && (
+        <InviteSheet lang={lang} groupId={app.remoteId} groupName={groupName} members={data.group.members} onClose={() => setInviteOpen(false)} />
+      )}
 
       {app.verifyReq && <FaceCheck lang={lang} mode="verify" group={app.storageKey} onDone={app.resolveVerify} />}
 
@@ -304,7 +348,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
         {tab === 'sabha' && <Sabha app={app} onHelp={() => setHelpOpen(true)} />}
         {tab === 'khata' && <Khata app={app} />}
         {tab === 'report' && <Report app={app} />}
-        {tab === 'passbook' && features.passbook && <Passbook app={app} />}
+        {tab === 'passbook' && (features.passbook || asMember) && <Passbook app={app} only={asMember ? app.memberId : undefined} />}
       </main>
     </div>
   );

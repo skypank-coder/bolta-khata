@@ -1,6 +1,6 @@
 # Finale features: what works, what is not yet tested, and how to test on a phone
 
-All four features sit behind their own switch in **☰ menu → ✨ नई सुविधाएँ (New features)**. Every switch is **off by default**; with all of them off, the app behaves exactly as before (checked in Chrome: a full spoken meeting saves the same entries and stores no audio). Voice and face data stay in a separate on-phone database (`bolta-khata-media`), linked to ledger entries only by entry id. The ledger's hash format and the server sync are unchanged. Every new screen and spoken line is in Hindi, Marathi and English.
+All five features sit behind their own switch in **☰ menu → ✨ नई सुविधाएँ (New features)**. Every switch is **off by default**; with all of them off, the app behaves exactly as before (checked in Chrome: a full spoken meeting saves the same entries and stores no audio). Voice and face data stay in a separate on-phone database (`bolta-khata-media`), linked to ledger entries only by entry id. The ledger's hash format and the server sync are unchanged. Every new screen and spoken line is in Hindi, Marathi and English.
 
 Plus one safety fix that is always on (step 0): **only a clean yes saves.**
 
@@ -66,11 +66,27 @@ Each decision took 0.9 to 1.5 seconds. **Two limits, stated plainly:** similar v
 
 **On a phone:** turn on *आवाज़ से पहचान* and the debug switch, enrol 3 members, then in a meeting say "do sau rupaye bachat" without a name, once per member, and watch the scores. Raise *minMargin* if it guesses wrong, lower *minScore* if it never fills.
 
+## 5. Invite members (सदस्यों को बुलाइए)
+
+The leader turns on *सदस्यों को बुलाइए* and opens the member list (📲 in the top bar). Each member has an **Invite** button that makes her own link, valid for 7 days. The leader can:
+
+- send it on **WhatsApp** (straight to her chat if her number is typed in; the number is not saved),
+- show a **QR code** she scans with her phone camera,
+- or read out the **8-letter code**, which she can type on the sign-in page.
+
+The member opens the link without needing an account, sees which group invited her and what she will see, and can press 🔊 to hear it. She then says **yes** (making a mobile + PIN account if she has none) or **no**. After joining she lands on **her own passbook**, view-only: she cannot write to the ledger or invite anyone, and she can leave from the menu.
+
+The leader's list shows each member's status live: not invited, invite sent, joined, said no, cancelled, expired. **Remove** takes her access away. Making a new link cancels the old one, so a forwarded link stops working.
+
+Kept apart from the ledger: invites live in their own server tables (`member_invites`, `member_links`); the hash format and sync are unchanged. Codes are 8 characters (about a trillion possibilities) and one address gets 60 wrong tries per 10 minutes.
+
+**Tested:** 5 server tests over real HTTP plus 3 for the WhatsApp link and message (the full flow, decline, a new link replacing the old one, expiry, the leader cannot accept her own invite, a member already joined from another account, outsiders refused, a member leaving, guessing cut off). In Chrome, with two separate browsers: the leader invites, the member accepts on a 390 px phone screen and lands on her passbook, and the leader's list turns to "joined" within 5 seconds. **Not yet tested** on a real phone's WhatsApp.
+
 ---
 
 ## How these were checked
 
-- `npm test`: 231 tests (was 159), including 98 off-script sentences, whole meetings in natural Hindi, Marathi and English, and 8 tests for the try-to-break-it page.
+- `npm test`: 239 tests (was 159), including 98 off-script sentences, whole meetings in natural Hindi, Marathi and English, and 8 tests for the try-to-break-it page.
 - `npm run build`, and `docker compose up --build`: the container serves the app, the face models, and the speech runtime with the right content types (`.mjs` as JavaScript, `.wasm` as WebAssembly; this was a real bug found while testing and fixed).
 - Chrome end-to-end runs: live meeting with switches off (unchanged), voice receipts, passbook, face check to PIN, voice enrolment and identification, and the built-in demo player with every switch on (plays through, no camera).
 - The new face and voice code loads only when used: the offline pre-download is 450 KB (it was 386 KB).

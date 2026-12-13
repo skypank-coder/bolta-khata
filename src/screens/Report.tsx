@@ -49,12 +49,12 @@ function receiptText(lang: Lang, data: AppData, r: Row, date: string, lock: stri
   const group = lang === 'en' ? data.group.name : data.group.nameLocal;
   const m = formatRupees;
   if (lang === 'en') {
-    return `Bolta Khata receipt\n${group}, ${date}\n${name}: savings ${m(r.savingsToday)}, repayment ${m(r.repayToday)}${r.loanToday ? `, loan taken ${m(r.loanToday)}` : ''}.\nTotal savings ${m(r.totalSavings)}. Loan left ${m(r.loanLeft)}.\nLedger lock ${lock}`;
+    return `Gawahi receipt\n${group}, ${date}\n${name}: savings ${m(r.savingsToday)}, repayment ${m(r.repayToday)}${r.loanToday ? `, loan taken ${m(r.loanToday)}` : ''}.\nTotal savings ${m(r.totalSavings)}. Loan left ${m(r.loanLeft)}.\nLedger lock ${lock}`;
   }
   if (lang === 'mr') {
-    return `बोलता खाता पावती\n${group}, ${date}\n${name}: बचत ${m(r.savingsToday)}, हप्ता ${m(r.repayToday)}${r.loanToday ? `, कर्ज घेतलं ${m(r.loanToday)}` : ''}.\nएकूण बचत ${m(r.totalSavings)}. बाकी कर्ज ${m(r.loanLeft)}.\nखाते कुलूप ${lock}`;
+    return `गवाही पावती\n${group}, ${date}\n${name}: बचत ${m(r.savingsToday)}, हप्ता ${m(r.repayToday)}${r.loanToday ? `, कर्ज घेतलं ${m(r.loanToday)}` : ''}.\nएकूण बचत ${m(r.totalSavings)}. बाकी कर्ज ${m(r.loanLeft)}.\nखाते कुलूप ${lock}`;
   }
-  return `बोलता खाता रसीद\n${group}, ${date}\n${name}: बचत ${m(r.savingsToday)}, किस्त ${m(r.repayToday)}${r.loanToday ? `, लोन लिया ${m(r.loanToday)}` : ''}।\nकुल बचत ${m(r.totalSavings)}। बाकी लोन ${m(r.loanLeft)}।\nखाता ताला ${lock}`;
+  return `गवाही रसीद\n${group}, ${date}\n${name}: बचत ${m(r.savingsToday)}, किस्त ${m(r.repayToday)}${r.loanToday ? `, लोन लिया ${m(r.loanToday)}` : ''}।\nकुल बचत ${m(r.totalSavings)}। बाकी लोन ${m(r.loanLeft)}।\nखाता ताला ${lock}`;
 }
 
 function spokenReceipt(lang: Lang, r: Row): string {
@@ -78,7 +78,7 @@ function downloadCsv(data: AppData, rows: Row[], date: string) {
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `bolta-khata-${date.replace(/\W+/g, '-')}.csv`;
+  a.download = `gawahi-${date.replace(/\W+/g, '-')}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -188,7 +188,7 @@ export function Report({ app }: { app: App }) {
             </tbody>
           </table>
         </div>
-        <p className="print-only pt-6 text-sm">Bolta Khata, {opened.meetingId}. Ledger lock {lastHash}</p>
+        <p className="print-only pt-6 text-sm">Gawahi, {opened.meetingId}. Ledger lock {lastHash}</p>
       </article>
 
       <section className="no-print">
