@@ -13,7 +13,7 @@ const db = openDb(join(DATA_DIR, 'bolta-khata.db'));
 sweepGuests(db);
 setInterval(() => sweepGuests(db), 60 * 60 * 1000).unref();
 createServer(createHandler(db, DIST_DIR)).listen(PORT, () => {
-  console.log(`Saakshi on http://localhost:${PORT}  (data: ${DATA_DIR}, app: ${DIST_DIR})`);
+  console.log(`Bolta Khata on http://localhost:${PORT}  (data: ${DATA_DIR}, app: ${DIST_DIR})`);
 });
 
 /**

@@ -73,3 +73,38 @@ it('"yes close it" is not a yes to a money read-back with other words', async ()
   const { last } = await run([...ENTRIES, 'Meena 200 bachat', 'yes close it']);
   expect(last.key).toBe('saved'); // a clean yes with a filler: saving is what "yes" means here
 });
+
+// Ending the meeting must always reach the summary, whatever question is open, and "band karo" twice closes it.
+it.each([
+  ['a read-back', ['Meena 500 bachat']],
+  ['"savings or repayment?"', ['Meena 500']],
+  ['"how much?"', ['Meena ki bachat']],
+  ['an unapproved loan', ['Radha ko 2000 loan']],
+])('"meeting band karo" during %s goes to the summary', async (_, pre) => {
+  const { replies } = await run([...ENTRIES, ...pre, 'meeting band karo', 'haan']);
+  expect(replies.slice(-2).map((r) => r.key)).toEqual(['summary', 'closed']);
+});
+
+it.each(['meeting band karo', 'बैठक संपवा', 'आज की मीटिंग यहीं खत्म', 'मीटिंग समाप्त', 'बस इतना ही', "that's all", 'आजची बैठक संपली'])(
+  '"%s" ends the meeting even while "savings or repayment?" waits', async (end) => {
+    const { replies } = await run([...ENTRIES, 'Meena 500', end, 'haan']);
+    expect(replies.slice(-2).map((r) => r.key)).toEqual(['summary', 'closed']);
+  });
+
+it('saying "meeting band karo" again closes it instead of reading the summary twice', async () => {
+  const { replies, state } = await run([...ENTRIES, 'meeting band karo', 'meeting band karo']);
+  expect(replies.slice(-2).map((r) => r.key)).toEqual(['summary', 'closed']);
+  expect(state.phase).toBe('closed');
+});
+
+it('an unconfirmed read-back is not saved when the meeting ends', async () => {
+  const before = (await run([...ENTRIES])).ledger.filter((e) => e.type === 'savings').length;
+  const { ledger } = await run([...ENTRIES, 'Meena 500 bachat', 'meeting band karo', 'haan']);
+  expect(ledger.filter((e) => e.type === 'savings').length).toBe(before);
+});
+
+it.each(['sab aaye hain', 'सब आए हैं', 'सभी उपस्थित हैं', 'everyone present'])('"%s" marks everyone present', async (line) => {
+  const { last } = await run(['meeting shuru karo', line]);
+  expect(last.key).not.toBe('notUnderstood');
+  expect(last.key).not.toBe('needMember');
+});

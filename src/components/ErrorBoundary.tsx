@@ -17,7 +17,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     return (
       <div className="cloth grid min-h-screen place-items-center p-6 text-center text-patra" role="alert">
         <div className="max-w-md">
-          <p className="font-display text-4xl">साक्षी</p>
+          <p className="font-display text-4xl">बोलता खाता</p>
           <p className="mt-4 text-xl">कुछ गड़बड़ हुई। आपका खाता फ़ोन पर सुरक्षित है।</p>
           <p className="mt-1 text-patra/80">Something went wrong. Your ledger is safe on this phone.</p>
           <button

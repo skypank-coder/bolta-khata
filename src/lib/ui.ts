@@ -3,7 +3,7 @@ import type { Lang } from './store';
 
 /** Screen text. Short, plain, and the same words the app speaks. */
 const hi = {
-  appName: 'साक्षी',
+  appName: 'बोलता खाता',
   tabs: { sabha: 'सभा', khata: 'खाता', report: 'रिपोर्ट' },
   cash: 'ग्रुप के पास नकद',
   present: 'हाज़िर',
@@ -103,7 +103,7 @@ type Strings = typeof hi;
 
 const mr: Strings = {
   ...hi,
-  appName: 'साक्षी',
+  appName: 'बोलता खाता',
   tabs: { sabha: 'सभा', khata: 'खाते', report: 'अहवाल' },
   cash: 'गटाकडे रोख',
   present: 'हजर',
@@ -198,7 +198,7 @@ const mr: Strings = {
 
 const en: Strings = {
   ...hi,
-  appName: 'Saakshi',
+  appName: 'Bolta Khata',
   tabs: { sabha: 'Meeting', khata: 'Ledger', report: 'Report' },
   cash: 'Group cash',
   present: 'present',

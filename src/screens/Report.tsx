@@ -49,12 +49,12 @@ function receiptText(lang: Lang, data: AppData, r: Row, date: string, lock: stri
   const group = lang === 'en' ? data.group.name : data.group.nameLocal;
   const m = formatRupees;
   if (lang === 'en') {
-    return `Saakshi receipt\n${group}, ${date}\n${name}: savings ${m(r.savingsToday)}, repayment ${m(r.repayToday)}${r.loanToday ? `, loan taken ${m(r.loanToday)}` : ''}.\nTotal savings ${m(r.totalSavings)}. Loan left ${m(r.loanLeft)}.\nLedger lock ${lock}`;
+    return `Bolta Khata receipt\n${group}, ${date}\n${name}: savings ${m(r.savingsToday)}, repayment ${m(r.repayToday)}${r.loanToday ? `, loan taken ${m(r.loanToday)}` : ''}.\nTotal savings ${m(r.totalSavings)}. Loan left ${m(r.loanLeft)}.\nLedger lock ${lock}`;
   }
   if (lang === 'mr') {
-    return `साक्षी पावती\n${group}, ${date}\n${name}: बचत ${m(r.savingsToday)}, हप्ता ${m(r.repayToday)}${r.loanToday ? `, कर्ज घेतलं ${m(r.loanToday)}` : ''}.\nएकूण बचत ${m(r.totalSavings)}. बाकी कर्ज ${m(r.loanLeft)}.\nखाते कुलूप ${lock}`;
+    return `बोलता खाता पावती\n${group}, ${date}\n${name}: बचत ${m(r.savingsToday)}, हप्ता ${m(r.repayToday)}${r.loanToday ? `, कर्ज घेतलं ${m(r.loanToday)}` : ''}.\nएकूण बचत ${m(r.totalSavings)}. बाकी कर्ज ${m(r.loanLeft)}.\nखाते कुलूप ${lock}`;
   }
-  return `साक्षी रसीद\n${group}, ${date}\n${name}: बचत ${m(r.savingsToday)}, किस्त ${m(r.repayToday)}${r.loanToday ? `, लोन लिया ${m(r.loanToday)}` : ''}।\nकुल बचत ${m(r.totalSavings)}। बाकी लोन ${m(r.loanLeft)}।\nखाता ताला ${lock}`;
+  return `बोलता खाता रसीद\n${group}, ${date}\n${name}: बचत ${m(r.savingsToday)}, किस्त ${m(r.repayToday)}${r.loanToday ? `, लोन लिया ${m(r.loanToday)}` : ''}।\nकुल बचत ${m(r.totalSavings)}। बाकी लोन ${m(r.loanLeft)}।\nखाता ताला ${lock}`;
 }
 
 function spokenReceipt(lang: Lang, r: Row): string {
@@ -78,7 +78,7 @@ function downloadCsv(data: AppData, rows: Row[], date: string) {
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `saakshi-${date.replace(/\W+/g, '-')}.csv`;
+  a.download = `bolta-khata-${date.replace(/\W+/g, '-')}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -166,7 +166,27 @@ export function Report({ app }: { app: App }) {
             : r.cashNotCounted}
         </p>
 
-        <div className="overflow-x-auto">
+        {/* Phones: one card per member, nothing hidden off the right edge. Tablets, desktop and print keep the table. */}
+        <ul className="no-print grid gap-2 sm:hidden">
+          {rows.map((row) => (
+            <li key={row.member.id} className="rounded-lg border border-neel/15 bg-white/40 px-3 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="min-w-0 truncate font-semibold">{name(row.member)}</span>
+                <span className={`shrink-0 rounded px-1.5 text-sm ${row.present ? 'bg-mohar/15 text-mohar' : 'bg-bahi/10 text-bahi'}`}>{r.cols.present}: {row.present ? r.yes : r.no}</span>
+              </div>
+              <dl className="num mt-1 grid grid-cols-3 gap-x-2 text-sm">
+                <div><dt className="text-neel-soft">{r.cols.savingsToday}</dt><dd>{row.savingsToday ? formatRupees(row.savingsToday) : '—'}</dd></div>
+                <div><dt className="text-neel-soft">{r.cols.repayToday}</dt><dd>{row.repayToday ? formatRupees(row.repayToday) : '—'}</dd></div>
+                <div><dt className="text-neel-soft">{r.cols.loanToday}</dt><dd>{row.loanToday ? formatRupees(row.loanToday) : '—'}</dd></div>
+                <div className="col-span-3 mt-1 flex justify-between border-t border-neel/10 pt-1">
+                  <span><span className="text-neel-soft">{r.cols.totalSavings}</span> {formatRupees(row.totalSavings)}</span>
+                  <span><span className="text-neel-soft">{r.cols.loanLeft}</span> {formatRupees(row.loanLeft)}</span>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block print:block">
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
               <tr className="border-b-2 border-neel/30 text-neel-soft">
@@ -188,14 +208,16 @@ export function Report({ app }: { app: App }) {
             </tbody>
           </table>
         </div>
-        <p className="print-only pt-6 text-sm">Saakshi, {opened.meetingId}. Ledger lock {lastHash}</p>
+        <p className="print-only pt-6 text-sm">Bolta Khata, {opened.meetingId}. Ledger lock {lastHash}</p>
       </article>
 
       <section className="no-print">
         <h2 className="font-display text-2xl text-patra">{r.receipts}</h2>
         <p className="mb-3 text-patra/80">{r.receiptsHint}</p>
         <ul className="grid gap-2 sm:grid-cols-2">
-          {rows.filter((row) => row.present || row.savingsToday || row.repayToday || row.loanToday).map((row) => (
+          {rows.filter((row) => (row.present || row.savingsToday || row.repayToday || row.loanToday)
+            // A member who joined by her own link sees only her own receipt.
+            && (!(app.readOnly && app.memberId) || row.member.id === app.memberId)).map((row) => (
             <li key={row.member.id} className="flex items-center justify-between gap-2 rounded-lg bg-patra px-3 py-2 text-neel">
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{name(row.member)}</span>

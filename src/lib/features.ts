@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 
 /**
- * New features, each with its own switch. All are OFF until someone turns them on,
- * so with every switch off the app behaves exactly as before. Saved on this phone only.
+ * New features, each with its own switch, saved on this phone only. Most start ON. They are
+ * safe that way because nothing personal happens until someone agrees: the face check waits
+ * for the leader to add her face (with her consent), voice ID waits for each member to record
+ * her voice (with her consent), and voice receipts wait for the group to say yes once.
+ * With every switch off the app behaves exactly as before.
  */
 export interface Features {
   /** Record the "sahi hai" / "manzoor" reply and keep it with the saved entries. */
@@ -23,25 +26,31 @@ export interface Features {
 
 export const NO_FEATURES: Features = { voiceReceipt: false, passbook: false, faceCheck: false, voiceId: false, debug: false, memberInvite: false, lokosSandbox: false };
 
-const KEY = 'bk.features';
+/** What a phone gets before anyone touches a switch. Only the tuning screen starts off. */
+// Demo-safe defaults: passbook and invites on; voice receipt, face check and voice ID stay off until switched on in the menu.
+export const DEFAULT_FEATURES: Features = { voiceReceipt: false, passbook: true, faceCheck: false, voiceId: false, debug: false, memberInvite: true, lokosSandbox: false };
+
+const KEY = 'bk.features.v2'; // v2: older saved switches (all on) are ignored so every phone starts demo-safe
 const EVENT = 'bk-features';
 
 export function getFeatures(): Features {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return NO_FEATURES;
-    const v = JSON.parse(raw) as Partial<Features>;
+    if (!raw) return DEFAULT_FEATURES;
+    const v = JSON.parse(raw) as Partial<Record<keyof Features, unknown>>;
+    // A switch someone flipped keeps their choice; any other switch takes the default.
+    const pick = (k: keyof Features) => (typeof v[k] === 'boolean' ? (v[k] as boolean) : DEFAULT_FEATURES[k]);
     return {
-      voiceReceipt: v.voiceReceipt === true,
-      passbook: v.passbook === true,
-      faceCheck: v.faceCheck === true,
-      voiceId: v.voiceId === true,
-      debug: v.debug === true,
-      memberInvite: v.memberInvite === true,
-      lokosSandbox: v.lokosSandbox === true,
+      voiceReceipt: pick('voiceReceipt'),
+      passbook: pick('passbook'),
+      faceCheck: pick('faceCheck'),
+      voiceId: pick('voiceId'),
+      debug: pick('debug'),
+      memberInvite: pick('memberInvite'),
+      lokosSandbox: pick('lokosSandbox'),
     };
   } catch {
-    return NO_FEATURES;
+    return DEFAULT_FEATURES;
   }
 }
 
@@ -59,4 +68,34 @@ export function useFeatures(): Features {
     return () => { window.removeEventListener(EVENT, on); window.removeEventListener('storage', on); };
   }, []);
   return f;
+}
+
+/** The group's answer to "may we keep the sound of 'sahi hai'?", per group, on this phone. */
+export type ReceiptConsent = 'yes' | 'no' | null;
+const CONSENT = 'bk.receiptOk.';
+
+export function getReceiptConsent(group: string): ReceiptConsent {
+  try {
+    const v = localStorage.getItem(CONSENT + group);
+    return v === 'yes' || v === 'no' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setReceiptConsent(group: string, v: 'yes' | 'no'): void {
+  try { localStorage.setItem(CONSENT + group, v); } catch { /* storage blocked */ }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+export function useReceiptConsent(group: string): ReceiptConsent {
+  const [c, setC] = useState<ReceiptConsent>(() => getReceiptConsent(group));
+  useEffect(() => {
+    const on = () => setC(getReceiptConsent(group));
+    on();
+    window.addEventListener(EVENT, on);
+    window.addEventListener('storage', on);
+    return () => { window.removeEventListener(EVENT, on); window.removeEventListener('storage', on); };
+  }, [group]);
+  return c;
 }

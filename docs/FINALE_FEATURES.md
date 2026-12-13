@@ -1,6 +1,6 @@
 # Finale features: what works, what is not yet tested, and how to test on a phone
 
-All five features sit behind their own switch in **☰ menu → ✨ नई सुविधाएँ (New features)**. Every switch is **off by default**; with all of them off, the app behaves exactly as before (checked in Chrome: a full spoken meeting saves the same entries and stores no audio). Voice and face data stay in a separate on-phone database (`bolta-khata-media`), linked to ledger entries only by entry id. The ledger's hash format and the server sync are unchanged. Every new screen and spoken line is in Hindi, Marathi and English.
+Passbook and invites are **on from the start**; voice receipts, face check and voice ID **start off**. Each sits behind its own switch in **☰ menu → ✨ नई सुविधाएँ (New features)**. Nothing personal is recorded until someone says yes: the leader agrees before her face is added, each member agrees before her voice is recorded, and the group is asked once on the meeting screen before any voice receipt is kept. With all switches off, the app behaves exactly as before (checked in Chrome: a full spoken meeting saves the same entries and stores no audio). Voice and face data stay in a separate on-phone database (`bolta-khata-media`), linked to ledger entries only by entry id. The ledger's hash format and the server sync are unchanged. Every new screen and spoken line is in Hindi, Marathi and English.
 
 Plus one safety fix that is always on (step 0): **only a clean yes saves.**
 
@@ -86,7 +86,7 @@ Kept apart from the ledger: invites live in their own server tables (`member_inv
 
 ## How these were checked
 
-- `npm test`: 253 tests (was 159; 6 cover server-restart recovery and browser detection, 8 the records sandbox), including 98 off-script sentences, whole meetings in natural Hindi, Marathi and English, and 8 tests for the try-to-break-it page.
+- `npm test`: 275 tests (was 159), including 98 off-script sentences, whole meetings in natural Hindi, Marathi and English, and 8 tests for the try-to-break-it page.
 - `npm run build`, and `docker compose up --build`: the container serves the app, the face models, and the speech runtime with the right content types (`.mjs` as JavaScript, `.wasm` as WebAssembly; this was a real bug found while testing and fixed).
 - Chrome end-to-end runs: live meeting with switches off (unchanged), voice receipts, passbook, face check to PIN, voice enrolment and identification, and the built-in demo player with every switch on (plays through, no camera).
 - The new face and voice code loads only when used: the offline pre-download is 450 KB (it was 386 KB).

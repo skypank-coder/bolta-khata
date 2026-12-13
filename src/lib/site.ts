@@ -4,7 +4,7 @@ import type { Lang } from './store';
 const hi = {
   nav: { login: 'लॉग इन', signup: 'मुफ़्त खाता', dashboard: 'मेरे समूह', demo: 'डेमो' },
   hero: {
-    title: 'साक्षी',
+    title: 'बोलता खाता',
     meaning: 'जो पूरे समूह ने सुना, वही खाते में।',
     line: 'स्वयं सहायता समूह की मीटिंग, अब बोलकर।',
     sub: 'हर दीदी अपनी एंट्री खुद बोलती है। फ़ोन पूरे समूह को पढ़कर सुनाता है। “सही है” के बाद ही खाते में लिखा जाता है, और फिर कोई उसे चुपके से बदल नहीं सकता।',
@@ -110,7 +110,7 @@ const mr: SiteText = {
   ...hi,
   nav: { login: 'लॉग इन', signup: 'मोफत खाते', dashboard: 'माझे गट', demo: 'डेमो' },
   hero: {
-    title: 'साक्षी',
+    title: 'बोलता खाता',
     meaning: 'जे संपूर्ण गटाने ऐकलं, तेच खात्यात.',
     line: 'बचत गटाची मीटिंग, आता बोलून.',
     sub: 'प्रत्येक ताई आपली नोंद स्वतः सांगते. फोन संपूर्ण गटाला वाचून ऐकवतो. “बरोबर” म्हटल्यावरच खात्यात लिहिलं जातं, आणि मग ते कोणी गुपचूप बदलू शकत नाही.',
@@ -211,8 +211,8 @@ const mr: SiteText = {
 const en: SiteText = {
   nav: { login: 'Log in', signup: 'Free account', dashboard: 'My groups', demo: 'Demo' },
   hero: {
-    title: 'Saakshi',
-    meaning: 'साक्षी means witness: what the whole group heard is what the ledger holds.',
+    title: 'Bolta Khata',
+    meaning: 'What the whole group heard is what the ledger holds.',
     line: 'The Self-Help Group meeting, run by voice.',
     sub: 'Every member speaks her own entry. The phone reads it back to the whole group. It is written only after the group says “sahi hai”, and after that nobody can quietly change it.',
     primary: 'Create a group for free',

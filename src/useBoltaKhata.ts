@@ -12,7 +12,7 @@ import { api, type Role } from './lib/api';
 import { mergeLedgers } from './lib/sync';
 import { reconnect } from './lib/recover';
 import { getDeviceLang, setDeviceLang } from './lib/prefs';
-import { getFeatures } from './lib/features';
+import { getFeatures, getReceiptConsent } from './lib/features';
 import { startClip, type Clip } from './lib/recorder';
 import { getFace, saveReceipt, setMark, voicesOf, type Verified } from './lib/media';
 import { parseIntent } from './lib/intent';
@@ -434,7 +434,8 @@ export function useBoltaKhata(opts: KhataOptions = {}) {
       const feats = getFeatures();
       // Speaker ID needs every sentence, but only when members' voices are enrolled.
       const voiceOn = feats.voiceId && !recorderBrokenRef.current && (await voicesOf(storageKey)).length > 0;
-      const wantReceipt = !!yesKind && feats.voiceReceipt;
+      // Only once the group has said yes to keeping the sound of their reply.
+      const wantReceipt = !!yesKind && feats.voiceReceipt && getReceiptConsent(storageKey) === 'yes';
       const clipStart: Promise<Clip | null> | null = (wantReceipt || voiceOn) && !recorderBrokenRef.current
         ? startClip().catch(() => null) : null;
       let heard: Heard;

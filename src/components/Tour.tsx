@@ -94,7 +94,7 @@ export function Tour({ steps, lang, onDone }: { steps: TourStep[]; lang: Lang; o
         <div className="shrink-0 animate-pop">
           <Sakhi talking={talking} waving={i === 0} size={110} />
         </div>
-        <div key={i} className="animate-pop relative mb-6 flex-1 rounded-2xl bg-patra p-4 text-neel shadow-[0_12px_40px_rgba(0,0,0,.45)]" aria-live="polite">
+        <div key={i} className="animate-pop relative mb-6 min-w-0 flex-1 rounded-2xl bg-patra p-4 text-neel shadow-[0_12px_40px_rgba(0,0,0,.45)]" aria-live="polite">
           <span aria-hidden className="absolute -left-2 bottom-6 h-4 w-4 rotate-45 bg-patra" />
           <p className="font-display text-xl leading-snug">{step.say[lang]}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -131,12 +131,12 @@ export function SakhiButton({ onClick, label }: { onClick: () => void; label: st
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="no-print fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-full bg-patra py-1 pl-1 pr-3 font-display text-bahi shadow-[0_6px_20px_rgba(0,0,0,.4)] ring-2 ring-haldi"
+      className="no-print fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 z-40 flex items-center gap-1 rounded-full bg-patra p-1 font-display text-bahi shadow-[0_6px_20px_rgba(0,0,0,.4)] ring-2 ring-haldi sm:right-4 sm:pr-3"
     >
-      <span className="block h-12 w-12 overflow-hidden rounded-full bg-haldi/40">
+      <span className="block h-10 w-10 overflow-hidden rounded-full bg-haldi/40 sm:h-12 sm:w-12">
         <Sakhi talking={false} size={48} />
       </span>
-      {label}
+      <span className="hidden sm:inline">{label}</span>
     </button>
   );
 }

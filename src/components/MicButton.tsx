@@ -15,7 +15,7 @@ export function MicButton({ status, level, label, action, onClick }: Props) {
   const ring = status === 'listening' ? 1 + level * 0.55 : 1;
   return (
     <div className="relative flex flex-col items-center gap-2" data-tour="mic">
-      <div className="relative grid h-28 w-28 place-items-center">
+      <div className="relative grid h-24 w-24 place-items-center sm:h-28 sm:w-28">
         <span
           aria-hidden
           className={`absolute inset-0 rounded-full transition-transform duration-75 ${
@@ -31,7 +31,7 @@ export function MicButton({ status, level, label, action, onClick }: Props) {
           onClick={onClick}
           aria-pressed={active}
           aria-label={action}
-          className={`relative grid h-24 w-24 place-items-center rounded-full shadow-[0_6px_0_#4a0a0c,0_14px_30px_rgba(0,0,0,.35)] transition active:translate-y-1 active:shadow-[0_2px_0_#4a0a0c] ${
+          className={`relative grid h-20 w-20 place-items-center rounded-full sm:h-24 sm:w-24 shadow-[0_6px_0_#4a0a0c,0_14px_30px_rgba(0,0,0,.35)] transition active:translate-y-1 active:shadow-[0_2px_0_#4a0a0c] ${
             active ? 'bg-haldi text-bahi-dark' : 'bg-patra text-bahi'
           }`}
         >
@@ -45,7 +45,7 @@ export function MicButton({ status, level, label, action, onClick }: Props) {
           )}
         </button>
       </div>
-      <span className="font-display text-lg text-patra" aria-live="polite">{label}</span>
+      <span className="text-center font-display text-base leading-tight text-patra sm:text-lg" aria-live="polite">{label}</span>
     </div>
   );
 }

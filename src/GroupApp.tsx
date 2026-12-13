@@ -58,7 +58,13 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   const { data, lang } = app;
   const t = UI[lang];
   const features = useFeatures();
-  const [inviteOpen, setInviteOpen] = useState(false);
+  // "?invite=1" comes from making an online group out of the demo's invite button.
+  const [fromInvite] = useState(() => /[?&]invite=1/.test(window.location.hash));
+  const [inviteOpen, setInviteOpen] = useState(fromInvite);
+  const [inviteFocus, setInviteFocus] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (/[?&]invite=1/.test(window.location.hash)) history.replaceState(null, '', window.location.hash.split('?')[0]);
+  }, []);
   // A member who joined through her invite opens straight on her own passbook (whatever the switches say).
   const asMember = !!app.memberId && app.readOnly;
   const tabs: Tab[] = asMember ? ['passbook', 'khata', 'report']
@@ -77,7 +83,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   useEffect(() => {
     if (!data || app.readOnly) return;
     const welcomeFirst = app.isDemo && !data.settings.welcomed;
-    if ((startTour || !tourSeen('meeting')) && !welcomeFirst) {
+    if ((startTour || !tourSeen('meeting')) && !welcomeFirst && !fromInvite) {
       // Drop "?tour=1" so a reload does not start the tour again.
       if (window.location.hash.includes('?')) history.replaceState(null, '', window.location.hash.split('?')[0]);
       const t = setTimeout(() => setTouring(true), 700);
@@ -107,7 +113,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   if (!data) {
     return (
       <div className="cloth grid min-h-screen place-items-center">
-        <p className="font-display text-4xl text-patra">साक्षी</p>
+        <p className="font-display text-4xl text-patra">बोलता खाता</p>
       </div>
     );
   }
@@ -120,7 +126,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   return (
     <div className="min-h-screen">
       <header className="no-print cloth sticky top-0 z-30 border-b-4 border-haldi/70 shadow-[0_6px_20px_rgba(0,0,0,.3)]">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-3">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 pt-3 sm:gap-3 sm:px-4">
           {onExit ? (
             <button type="button" onClick={onExit} aria-label={gt.back} title={gt.back} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-2xl text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50">
               ←
@@ -129,11 +135,11 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
             <img src="/icon.svg" alt="" className="h-10 w-10 rounded-lg ring-2 ring-patra/30" />
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-2xl leading-none text-patra">
+            <p className="line-clamp-2 break-words font-display text-xl leading-tight text-patra sm:truncate sm:text-2xl sm:leading-none">
               {groupName}
               {app.isDemo && <span className="ml-2 rounded bg-haldi px-1.5 align-middle font-body text-xs font-semibold text-bahi-dark">{gt.demoBadge}</span>}
             </p>
-            <p className="flex items-center gap-1.5 truncate text-sm text-patra/80">
+            <p className="flex min-w-0 items-center gap-1.5 truncate text-xs text-patra/80 sm:text-sm">
               <span aria-hidden className={`inline-block h-2 w-2 rounded-full ${SYNC_DOT[app.syncStatus]}`} />
               {app.readOnly ? (
                 <span className="flex items-center gap-1 rounded bg-bahi-dark/60 px-1.5 font-semibold text-haldi-light">
@@ -142,9 +148,9 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
               ) : SYNC[lang][app.syncStatus]}{data.group.village ? `, ${data.group.village}` : ''}
             </p>
           </div>
-          {canInvite && !app.isDemo && (
-            <button type="button" onClick={() => setInviteOpen(true)}
-              className="flex h-11 items-center gap-1 rounded-lg px-3 font-display text-lg text-patra ring-1 ring-patra/40 hover:bg-bahi-dark/50">
+          {canInvite && (
+            <button type="button" onClick={() => { setInviteFocus(undefined); setInviteOpen(true); }} aria-label={MEMBER_TEXT[lang].invite}
+              className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 font-display text-lg text-patra ring-1 ring-patra/40 hover:bg-bahi-dark/50 sm:px-3">
               📲<span className="hidden sm:inline">{MEMBER_TEXT[lang].invite}</span>
             </button>
           )}
@@ -152,31 +158,32 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
             type="button"
             data-tour="help"
             onClick={() => setHelpOpen(true)}
-            className="flex h-11 items-center gap-1.5 rounded-lg bg-patra px-3 font-display text-lg text-bahi shadow-[0_3px_0_#4a0a0c]"
+            aria-label={t.help}
+            className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-patra px-2 font-display text-lg text-bahi shadow-[0_3px_0_#4a0a0c] sm:px-3"
           >
             <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-bahi text-sm text-patra">?</span>
-            {t.help}
+            <span className="hidden min-[400px]:inline">{t.help}</span>
           </button>
           <button
             type="button"
             onClick={() => setSettingsOpen((v) => !v)}
             aria-expanded={settingsOpen}
             aria-label={t.settings.title}
-            className="grid h-11 w-11 place-items-center rounded-lg text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-patra ring-1 ring-patra/30 hover:bg-bahi-dark/50"
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
               <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
             </svg>
           </button>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 px-4 pt-2" aria-label="Screens" data-tour="tabs">
+        <nav className="mx-auto flex max-w-6xl gap-1 px-2 pt-2 sm:px-4" aria-label="Screens" data-tour="tabs">
           {tabs.map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => setTab(k)}
               aria-current={tab === k ? 'page' : undefined}
-              className={`rounded-t-lg px-5 py-2 font-display text-lg transition ${
+              className={`min-w-0 flex-1 truncate rounded-t-lg px-2 py-2 font-display text-base transition sm:flex-none sm:px-5 sm:text-lg ${
                 tab === k ? 'bg-patra text-bahi' : 'text-patra/80 hover:text-patra'
               }`}
             >
@@ -316,7 +323,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
       <Petals trigger={app.petalKey} />
 
       {inviteOpen && canInvite && (
-        <InviteSheet lang={lang} groupId={app.remoteId} groupName={groupName} members={data.group.members} onClose={() => setInviteOpen(false)} />
+        <InviteSheet lang={lang} groupId={app.isDemo ? undefined : app.remoteId} groupName={groupName} members={data.group.members} focus={inviteFocus} onClose={() => setInviteOpen(false)} />
       )}
 
       {app.verifyReq && <FaceCheck lang={lang} mode="verify" group={app.storageKey} onDone={app.resolveVerify} />}
@@ -352,7 +359,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
         {tab === 'sabha' && <Sabha app={app} onHelp={() => setHelpOpen(true)} />}
         {tab === 'khata' && <Khata app={app} />}
         {tab === 'report' && <Report app={app} />}
-        {tab === 'passbook' && (features.passbook || asMember) && <Passbook app={app} only={asMember ? app.memberId : undefined} />}
+        {tab === 'passbook' && (features.passbook || asMember) && <Passbook app={app} only={asMember ? app.memberId : undefined} onInvite={canInvite ? (id) => { setInviteFocus(id); setInviteOpen(true); } : undefined} />}
       </main>
     </div>
   );

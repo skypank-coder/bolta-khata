@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type InviteStatus, type MemberInvite } from '../lib/api';
 import { cleanPhone, inviteMessage, inviteUrl, STATUS, STATUS_STYLE, whatsappUrl } from '../lib/invite';
+import { startTrial } from '../lib/trial';
 import type { Lang, Member } from '../lib/store';
 
 const T: Record<Lang, {
   title: string; intro: string; joined: (n: number, of: number) => string; invite: string; again: string; cancel: string; remove: string;
   removeConfirm: (name: string) => string; whatsapp: string; copy: string; copied: string; share: string; scan: string; code: string;
-  phone: string; phoneHint: string; close: string; offline: string; demoOnly: string; until: string; joinedAs: string;
+  phone: string; phoneHint: string; close: string; offline: string; demoOnly: string; until: string; joinedAs: string; makeOnline: string; making: string;
 }> = {
   hi: {
     title: 'सदस्यों को बुलाइए', intro: 'हर सदस्य को उसका अपना लिंक भेजिए। वह "हाँ" कहकर जुड़ेगी और अपने फ़ोन पर सिर्फ़ देख सकेगी: अपनी बचत, लोन और हाज़िरी। एंट्री मीटिंग में ही होगी।',
@@ -14,7 +15,7 @@ const T: Record<Lang, {
     removeConfirm: (n) => `${n} अब इस समूह को अपने फ़ोन पर नहीं देख पाएँगी। हटाएँ?`, whatsapp: 'WhatsApp पर भेजिए', copy: 'लिंक कॉपी', copied: 'कॉपी हो गया',
     share: 'और तरीके से भेजिए', scan: 'या सदस्य अपने फ़ोन के कैमरे से यह QR स्कैन करें', code: 'कोड', phone: 'सदस्य का मोबाइल (WhatsApp के लिए)',
     phoneHint: 'नंबर कहीं सहेजा नहीं जाता।', close: 'बंद कीजिए', offline: 'इंटरनेट नहीं है। जुड़ने पर दोबारा कोशिश कीजिए।',
-    demoOnly: 'बुलावा ऑनलाइन समूह में काम करता है। होम पेज पर "एक क्लिक में आज़माइए" से समूह बनाइए।', until: 'तक', joinedAs: 'खाता',
+    demoOnly: 'यह डेमो इसी फ़ोन में है, इसलिए यहाँ से लिंक नहीं भेजा जा सकता। एक टैप में ऑनलाइन समूह बनाइए, फिर हर सदस्य को उसका लिंक भेजिए।', until: 'तक', joinedAs: 'खाता', makeOnline: 'एक टैप में ऑनलाइन समूह बनाइए', making: 'समूह बन रहा है…',
   },
   mr: {
     title: 'सदस्यांना बोलवा', intro: 'प्रत्येक सदस्याला तिची स्वतःची लिंक पाठवा. ती "हो" म्हणून सामील होईल आणि तिच्या फोनवर फक्त पाहू शकेल: तिची बचत, कर्ज आणि हजेरी. नोंदी बैठकीतच होतील.',
@@ -22,7 +23,7 @@ const T: Record<Lang, {
     removeConfirm: (n) => `${n} आता हा गट त्यांच्या फोनवर पाहू शकणार नाहीत. काढायचं?`, whatsapp: 'WhatsApp वर पाठवा', copy: 'लिंक कॉपी', copied: 'कॉपी झाले',
     share: 'दुसऱ्या मार्गाने पाठवा', scan: 'किंवा सदस्याने तिच्या फोनच्या कॅमेऱ्याने हा QR स्कॅन करावा', code: 'कोड', phone: 'सदस्याचा मोबाइल (WhatsApp साठी)',
     phoneHint: 'नंबर कुठेही जतन होत नाही.', close: 'बंद करा', offline: 'इंटरनेट नाही. जोडल्यावर पुन्हा प्रयत्न करा.',
-    demoOnly: 'निमंत्रण ऑनलाइन गटात चालतं. मुख्य पानावर "एका क्लिकमध्ये वापरून पाहा" ने गट बनवा.', until: 'पर्यंत', joinedAs: 'खाते',
+    demoOnly: 'हा डेमो फक्त याच फोनवर आहे, म्हणून इथून लिंक पाठवता येत नाही. एका टॅपमध्ये ऑनलाइन गट बनवा, मग प्रत्येक सदस्याला तिची लिंक पाठवा.', until: 'पर्यंत', joinedAs: 'खाते', makeOnline: 'एका टॅपमध्ये ऑनलाइन गट बनवा', making: 'गट बनत आहे…',
   },
   en: {
     title: 'Invite members', intro: 'Send each member her own link. She says yes to join, and can then only view, on her own phone: her savings, loans and attendance. Entries are still made in the meeting.',
@@ -30,7 +31,7 @@ const T: Record<Lang, {
     removeConfirm: (n) => `${n} will no longer see this group on her phone. Remove?`, whatsapp: 'Send on WhatsApp', copy: 'Copy link', copied: 'Copied',
     share: 'Send another way', scan: 'Or the member scans this QR with her phone camera', code: 'Code', phone: 'Member\'s mobile (for WhatsApp)',
     phoneHint: 'The number is not saved anywhere.', close: 'Close', offline: 'No internet. Try again once connected.',
-    demoOnly: 'Invites work in an online group. Use "Try it in one click" on the home page to make one.', until: 'until', joinedAs: 'account',
+    demoOnly: 'This demo lives only on this phone, so links cannot be sent from it. Make an online group in one tap, then send each member her link.', until: 'until', joinedAs: 'account', makeOnline: 'Make an online group in one tap', making: 'Making the group…',
   },
 };
 
@@ -63,8 +64,10 @@ export function QrCode({ text, size = 200, label }: { text: string; size?: numbe
 }
 
 /** The leader's list: every member, whether she has joined, and a personal link to send her. */
-export function InviteSheet({ lang, groupId, groupName, members, onClose }: {
+export function InviteSheet({ lang, groupId, groupName, members, onClose, focus }: {
   lang: Lang; groupId?: string; groupName: string; members: Member[]; onClose: () => void;
+  /** Open straight on this member's link (making one if she has none). */
+  focus?: string;
 }) {
   const t = T[lang];
   const [invites, setInvites] = useState<Map<string, MemberInvite>>(new Map());
@@ -73,6 +76,22 @@ export function InviteSheet({ lang, groupId, groupName, members, onClose }: {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [phones, setPhones] = useState<Record<string, string>>({});
+  const [making, setMaking] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  /** From the offline demo: a real online group in one tap, opened on this list. */
+  const makeOnline = async () => {
+    setMaking(true);
+    try {
+      const r = await startTrial(lang);
+      window.location.hash = `#/g/${r.groupId}?invite=1`;
+      window.location.reload();
+    } catch {
+      setError(t.offline);
+      setMaking(false);
+    }
+  };
 
   const load = useCallback(async () => {
     if (!groupId) return;
@@ -80,6 +99,7 @@ export function InviteSheet({ lang, groupId, groupName, members, onClose }: {
       const r = await api.invites(groupId);
       setInvites(new Map(r.invites.map((i) => [i.memberId, i])));
       setError(null);
+      setLoaded(true);
     } catch (e) {
       setError(e instanceof ApiError && e.code === 'offline' ? t.offline : t.offline);
     }
@@ -110,6 +130,17 @@ export function InviteSheet({ lang, groupId, groupName, members, onClose }: {
 
   const joinedCount = [...invites.values()].filter((i) => i.status === 'joined').length;
 
+  // Opened from one member's passbook: show her link straight away.
+  useEffect(() => {
+    if (!focus || !loaded || focused || !groupId) return;
+    setFocused(true);
+    const m = members.find((x) => x.id === focus);
+    if (!m) return;
+    if (invites.get(focus)?.status === 'pending') setOpen(focus);
+    else void invite(m);
+    setTimeout(() => document.getElementById(`invite-${focus}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 300);
+  });
+
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="invite-title" className="fixed inset-0 z-50 overflow-y-auto bg-black/60 p-3 sm:p-6" onClick={onClose}>
       <div className="mx-auto max-w-2xl rounded-2xl bg-bahi-dark text-patra shadow-2xl ring-1 ring-patra/20" onClick={(e) => e.stopPropagation()}>
@@ -122,7 +153,15 @@ export function InviteSheet({ lang, groupId, groupName, members, onClose }: {
         </header>
         <div className="space-y-3 p-4 sm:p-5">
           <p className="text-patra/85">{t.intro}</p>
-          {!groupId && <p className="rounded-lg bg-haldi p-3 font-semibold text-bahi-dark">{t.demoOnly}</p>}
+          {!groupId && (
+            <div className="space-y-3 rounded-lg bg-haldi p-4 text-bahi-dark">
+              <p className="font-semibold">{t.demoOnly}</p>
+              <button type="button" disabled={making} onClick={() => void makeOnline()}
+                className="min-h-[52px] w-full rounded-xl bg-bahi px-4 font-display text-xl text-patra shadow-[0_4px_0_#4a0a0c] disabled:opacity-60 sm:w-auto">
+                {making ? t.making : `▶ ${t.makeOnline}`}
+              </button>
+            </div>
+          )}
           {error && <p role="alert" className="rounded-lg bg-haldi p-3 font-semibold text-bahi-dark">{error}</p>}
           {groupId && (
             <ul className="space-y-2">
@@ -133,7 +172,7 @@ export function InviteSheet({ lang, groupId, groupName, members, onClose }: {
                 const url = inv?.code ? inviteUrl(window.location.origin, inv.code) : '';
                 const msg = inv?.code ? inviteMessage(lang, nameOf(m, lang), groupName, url, inv.code) : '';
                 return (
-                  <li key={m.id} className="rounded-xl bg-bahi/50 p-3 ring-1 ring-patra/15">
+                  <li key={m.id} id={`invite-${m.id}`} className={`scroll-mt-40 rounded-xl bg-bahi/50 p-3 ring-1 ${focus === m.id ? 'ring-2 ring-haldi' : 'ring-patra/15'}`}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="min-w-0 flex-1 truncate font-display text-xl">{nameOf(m, lang)}</span>
                       <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${STATUS_STYLE[status]}`}>

@@ -42,14 +42,14 @@ export function RegisterPage({ entries, allEntries, members, lang, stampKey }: P
         const cancelled = reversed.has(e.id);
         const isLast = e === lastMoney && e.type !== 'reversal' && e.type !== 'cash_count';
         return (
-          <li key={e.id} className="relative flex h-[44px] animate-write items-center gap-3 pl-16 pr-4">
+          <li key={e.id} className="relative flex h-[44px] animate-write items-center gap-2 pl-16 pr-3 sm:gap-3 sm:pr-4">
             <span className="absolute left-0 w-[52px] pr-2 text-right text-sm text-bahi/90 num">{e.seq}</span>
-            <span className={`flex-1 truncate text-lg ${cancelled ? 'text-neel-faint line-through' : ''}`}>
+            <span className={`order-1 min-w-0 flex-1 truncate text-base sm:order-none sm:text-lg ${cancelled ? 'text-neel-faint line-through' : ''}`}>
               <span className="font-semibold">{name(e.memberId)}</span>{' '}
               <span className={e.type === 'reversal' ? 'text-bahi' : 'text-neel-soft'}>{t.typeLabel[e.type]}</span>
             </span>
             <span
-              className={`font-display text-2xl num animate-ink ${
+              className={`order-3 shrink-0 font-display text-xl num animate-ink sm:order-none sm:text-2xl ${
                 cancelled ? 'text-neel-faint line-through' : e.type === 'loan' || e.type === 'reversal' ? 'text-bahi' : 'text-neel'
               }`}
             >
@@ -59,7 +59,7 @@ export function RegisterPage({ entries, allEntries, members, lang, stampKey }: P
               <span
                 key={stampKey}
                 aria-hidden
-                className="pointer-events-none absolute right-24 top-0 rotate-[-9deg] animate-stamp rounded-md border-[3px] border-mohar px-2 font-display text-xl leading-8 text-mohar opacity-90 mix-blend-multiply"
+                className="pointer-events-none order-2 shrink-0 rotate-[-9deg] animate-stamp rounded-md border-[3px] border-mohar px-1.5 font-display text-lg leading-7 text-mohar opacity-90 mix-blend-multiply sm:absolute sm:right-24 sm:top-0 sm:order-none sm:px-2 sm:text-xl sm:leading-8"
               >
                 {t.stampOk}
               </span>
