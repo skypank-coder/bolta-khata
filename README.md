@@ -22,7 +22,7 @@
 ---
 
 ## Contents
-[60-second review](#for-reviewers-the-60-second-path) · [Rules checklist](#submission-rules-checklist) · [Pain point](#the-pain-point-being-solved) · [Impact](#impact-in-real-world-india) · [Scorecard](#how-it-meets-each-judging-criterion) · [A meeting, spoken](#a-real-meeting-spoken) · [Screens](#screens) · [New for the finale](#new-for-the-finale-four-features-each-behind-its-own-switch) · [Proof it works](#proof-it-works-stress-tested-not-demo-tested) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Dependencies](#what-it-depends-on-and-what-happens-if-it-gets-costly-or-stops) · [Limits](#honest-limitations) · [Run without Docker](#run-without-docker)
+[60-second review](#for-reviewers-the-60-second-path) · [Rules checklist](#submission-rules-checklist) · [Pain point](#the-pain-point-being-solved) · [Impact](#impact-in-real-world-india) · [Scorecard](#how-it-meets-each-finale-judging-area-25-each) · [A meeting, spoken](#a-real-meeting-spoken) · [Screens](#screens) · [New for the finale](#new-for-the-finale-five-features-each-behind-its-own-switch) · [Proof it works](#proof-it-works-stress-tested-not-demo-tested) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Dependencies](#what-it-depends-on-and-what-happens-if-it-gets-costly-or-stops) · [Limits](#honest-limitations) · [Run without Docker](#run-without-docker)
 
 ---
 
@@ -50,7 +50,13 @@ docker compose up --build
 
 ## Submission rules checklist
 
-| Rule | Status |
+| Finale Round 1 | Status |
+|---|---|
+| GitHub link | ✅ [github.com/skypank-coder/bolta-khata](https://github.com/skypank-coder/bolta-khata) |
+| PowerPoint presentation | ✅ submitted through the form, built on the four judging areas below |
+| Live app (optional) | ✅ [bolta-khata.onrender.com](https://bolta-khata.onrender.com) |
+
+| Earlier rounds | Status |
 |---|---|
 | Public GitHub project | ✅ |
 | `docker-compose.yml` starts the app with one command | ✅ `docker compose up --build` |
@@ -89,33 +95,41 @@ The meeting already happens out loud. **Bolta Khata makes the record happen out 
 
 ---
 
-## How it meets each judging criterion
+## How it meets each finale judging area (25% each)
 
-### Voice-first experience (30%)
-- **The whole meeting runs by voice**, hands-free: tap once and it listens, answers, and listens again. [`useBoltaKhata.ts`](src/useBoltaKhata.ts)
-- **Voice is the safety mechanism**, not just input: every entry is read back to the group and saved only after *"sahi hai"*; large amounts are confirmed twice; only the leader's *"manzoor"* releases a loan. [`meeting.ts`](src/lib/meeting.ts)
-- **The speaker's own words light up** as they are understood: name underlined, amount in green, *bachat/kist/loan* in red. [`Understood.tsx`](src/components/Understood.tsx)
-- **Clear voice:** picks the most natural voice on the device (Edge's neural Hindi voices, Google हिन्दी), speaks one sentence at a time, with a per-phone voice and speed choice. [`speech.ts`](src/lib/speech.ts)
-- **Nobody needs training:** a coach under every reply says the exact words to say next (a test proves every suggested phrase is understood in its state), help cards read themselves aloud, and **Sakhi Didi** tours each screen by voice. [`coach.ts`](src/lib/coach.ts) · [`Tour.tsx`](src/components/Tour.tsx)
+### 1 · Problem and market opportunity
+- **Who exactly:** the leader and 10 to 15 women of a rural Self-Help Group in Hindi- and Marathi-speaking districts, who meet every week or month to save, repay and lend. Many cannot read the register kept in their name.
+- **The pain, every meeting:** one member writes, nobody else can check; errors surface months later; an SHG may pay its bookkeeper up to ₹300 a month ([Tripura SRLM](https://trlm.tripura.gov.in/sites/default/files/2024-04/Grading%20Instrucction%20of%20SHG%20VO%20CLF%20on%20monthly%20quarterly%20and%20annual%20basis.pdf)); messy books cost the group bank credit.
+- **Market:** 10 crore women in 90.9 lakh SHGs ([PIB, 2025](https://pib.gov.in/PressReleasePage.aspx?PRID=2154249)). 143.3 lakh SHGs save with a bank but only 84.9 lakh have a loan outstanding ([Sa-Dhan / NABARD 2025](https://www.sa-dhan.net/BMR/2025/5.php)): about **58 lakh groups save but have no bank loan**, while bad loans on SHG lending are only 1.74%.
+- **Evidence:** NABARD built e-Shakti because poor bookkeeping blocks bank credit decisions ([Business Standard](https://www.business-standard.com/article/government-press-release/e-shakti-initiative-of-nabard-117080800983_1.html)); a study found better-kept records go with more credit linkage ([i-scholar](https://i-scholar.in/index.php/Microfinance/article/view/203246)). **Not yet:** a field test with a real SHG; that is the pilot below.
 
-### India relevance (25%)
-- **Money as villages say it:** *dedh hazaar, dhai sau, saade teen hazaar, paune do hazaar, sava sau*, all 99 irregular Hindi numbers, Marathi *पाचशे / दीड हजार / शंभर*, Indian digit grouping. Tested on **91,000 spoken amounts**. [`numbers.ts`](src/lib/numbers.ts)
-- **Indian names as recognisers hear them:** Sunita = Suneeta = Sunitha = सुनीता; Marathi case endings (*राधाला*); two Sunitas → it asks which. [`phonetic.ts`](src/lib/phonetic.ts)
-- **Devanagari and Hinglish in one sentence**, including Hindi schwa deletion (*कितना → kitnaa*). [`translit.ts`](src/lib/translit.ts)
-- **Fits how SHGs actually work:** weekly meeting flow, leader approval for loans, overpaid loans closed with the rest moved to savings, the **cash box counted by voice** and checked against the khata, bank-ready report and WhatsApp receipts.
-- **Hindi first**, with Marathi and English, everywhere: speech, screens, website, receipts.
+### 2 · Competitive edge and adoption potential
+- **Today:** paper register (one reader), LokOS (typed by the bookkeeper later), e-Shakti and bank apps (records for banks, not the meeting), khata apps (built for shopkeepers). In all of them the group never hears or confirms an entry.
+- **Why switch, and why voice:** the meeting already happens out loud, and every woman can speak and listen even if she cannot read. Each entry is read back to the group and saved only after *"sahi hai"*. Free for groups, ₹0 per meeting, no training: a coach shows the next words and **Sakhi Didi** tours each screen by voice.
+- **Hard to copy:** *trust* (group-confirmed, hash-chained records nobody can quietly change), *distribution* (community resource persons who already attend these meetings), *data* (months of verified meeting history per group, shared only with consent).
+- **Realistic adoption:** 30 groups in a 3-month pilot → 2,000 in year 1 → 10,000 in year 2 → 50,000 in year 3 (about 0.5% of SHGs), through NGO and SRLM partners. Institutions pay ₹600 per group a year (proposed); groups never pay.
 
-### Working product (25%)
-- **A full product, not a mock-up:** website, mobile + PIN accounts, a groups dashboard, roles with join codes, offline-first cloud sync, guest trials. All in one container.
-- **261 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
-- **Works without network:** the ledger lives on the phone (IndexedDB) and syncs when signal returns; installable as an app (PWA).
-- **Every spoken question also has a big button**, for noisy rooms and for judges without a mic.
+### 3 · Technical depth and relevance
+- **What we built on top of the APIs** (the only outside service is the browser's free speech recognition and voice):
+  - **Money parser:** *dedh hazaar, dhai sau, saade teen hazaar*, all 99 irregular Hindi numbers, Marathi *पाचशे / दीड हजार*, digits and ₹. Tested on **91,000 spoken amounts**. [`numbers.ts`](src/lib/numbers.ts)
+  - **Name matcher:** Sunita = Suneeta = सुनीता; two Sunitas → it asks which. [`phonetic.ts`](src/lib/phonetic.ts) · Devanagari and Hinglish in one sentence. [`translit.ts`](src/lib/translit.ts)
+  - **Meeting engine:** a pure state machine (attendance, savings, repayments, loans with *"manzoor"* and a cash check, corrections, cash count, close). No LLM decides money, so no invented amounts. [`meeting.ts`](src/lib/meeting.ts)
+  - **Tamper-evident ledger:** every entry stores the SHA-256 of the one before; the server re-verifies the chain on every sync. [`ledger.ts`](src/lib/ledger.ts) · [`server/app.ts`](server/app.ts)
+- **The main task, end to end by voice:** *"meeting shuru karo" → "sab aa gaye" → "Meena 500 bachat" → "sahi hai" → "Radha ko 2000 ka loan chahiye" → "manzoor" → "meeting band karo" → "haan"*. Bank report, receipts and passbooks are produced automatically. [A real meeting, spoken](#a-real-meeting-spoken)
+- **In their language:** Hindi first, Marathi and English, in speech, screens, receipts and the website.
+- **Proof:** **261 automated tests**, including 600 random noisy meetings and 98 off-script sentences. [Details](#proof-it-works-stress-tested-not-demo-tested)
 
-### Originality (20%)
-- **A register nobody can quietly edit:** every entry stores the SHA-256 of the one before it, and **the server re-verifies the chain on every sync**, refusing an edited entry even from the owner. [`ledger.ts`](src/lib/ledger.ts) · [`server/app.ts`](server/app.ts)
-- **The group hears every entry before it exists**: group read-back as the confirmation step, which a typing app cannot do.
-- **The meeting as it looks:** members seated in a circle on a durrie, coins flying from a member's seat into the group pot, a stitched cloth register, a green *सही* stamp, marigold petals when the meeting closes.
-- **Sakhi Didi**, an original illustrated guide who speaks, blinks and waves while spotlighting each part of the screen.
+### 4 · Risks and challenges
+| Risk | Fallback |
+|---|---|
+| Speech service fails or gets limited | Every step has a big button and typing; the engine only needs text, so an on-device model or Bhashini can replace it behind one function |
+| Speech becomes paid | Worst case about ₹5–15 a meeting (assumed ₹0.5–1.5 per audio minute); on-device speech brings it back to ₹0 |
+| Wrong number or name heard | Read back to all; only *"sahi hai"* saves; it asks when unsure; corrections are reversals, never silent edits |
+| Consent and privacy | Voice and face features are off by default, need a yes, stay on the phone and can be deleted in settings |
+| No internet | Offline-first: the ledger lives on the phone and syncs later |
+| Groups do not adopt | Onboard through trusted CRPs; paper register side by side in the pilot |
+
+**What we do not know yet:** accuracy in a noisy room with many voices; whether quieter members speak up; whether missions and NGOs will pay; speech quality on the cheapest phones. The 30-group pilot measures it: 80% of members state their own balance without help, under 2% mismatch with paper, a 15-member meeting in under 30 minutes, 70% still using it by choice after 3 months.
 
 ---
 
