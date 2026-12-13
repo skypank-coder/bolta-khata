@@ -44,6 +44,8 @@ docker compose up --build
 
 **Try to break it:** open **[bolta-khata.onrender.com/#/parkho](https://bolta-khata.onrender.com/#/parkho)** and type or say anything ("not approved", "haan ruko ek minute", "Sunita 300 bachat"). The real engine shows the words it heard, what it understood, which safety rule decided, its reply, and the hash-chained entry. One button changes an old amount, and the chain check catches it. It runs on a sample group in memory; nothing is saved.
 
+**Judging criteria, one page:** [`docs/EVALUATION.md`](docs/EVALUATION.md) maps every Round 1 and Round 2 criterion to the proof you can check.
+
 **Two-screen live demo:** in the group's ☰ menu, copy the 6-letter code. In a second browser, sign up, choose *Follow a group with a code*, and open it: it shows **LIVE**, and every entry made on the first screen appears within seconds, coins flying into the pot.
 
 ---
