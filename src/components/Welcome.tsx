@@ -6,7 +6,7 @@ import { LANG_NAMES } from '../lib/ui';
 
 const COPY: Record<Lang, { title: string; lines: [string, string][]; demo: string; start: string; spoken: string }> = {
   hi: {
-    title: 'साक्षी',
+    title: 'बोलता खाता',
     lines: [
       ['🎙️', 'माइक दबाइए और बोलिए: नाम, रकम, और बचत या किस्त।'],
       ['👂', 'हर एंट्री पूरे समूह को पढ़कर सुनाई जाती है।'],
@@ -14,10 +14,10 @@ const COPY: Record<Lang, { title: string; lines: [string, string][]; demo: strin
     ],
     demo: 'डेमो मीटिंग देखिए',
     start: 'अपनी मीटिंग शुरू कीजिए',
-    spoken: 'नमस्ते दीदी। साक्षी में आपका स्वागत है। बोलिए, सुनिए, और सही है बोलिए।',
+    spoken: 'नमस्ते दीदी। बोलता खाता में आपका स्वागत है। बोलिए, सुनिए, और सही है बोलिए।',
   },
   mr: {
-    title: 'साक्षी',
+    title: 'बोलता खाता',
     lines: [
       ['🎙️', 'माइक दाबा आणि सांगा: नाव, रक्कम, आणि बचत किंवा हप्ता.'],
       ['👂', 'प्रत्येक नोंद संपूर्ण गटाला वाचून ऐकवली जाते.'],
@@ -25,10 +25,10 @@ const COPY: Record<Lang, { title: string; lines: [string, string][]; demo: strin
     ],
     demo: 'डेमो मीटिंग पाहा',
     start: 'आपली मीटिंग सुरू करा',
-    spoken: 'नमस्कार ताई. साक्षीमध्ये आपलं स्वागत आहे. बोला, ऐका, आणि बरोबर म्हणा.',
+    spoken: 'नमस्कार ताई. बोलता खात्यात आपलं स्वागत आहे. बोला, ऐका, आणि बरोबर म्हणा.',
   },
   en: {
-    title: 'Saakshi',
+    title: 'Bolta Khata',
     lines: [
       ['🎙️', 'Tap the mic and say a name, an amount, and savings or repayment.'],
       ['👂', 'Every entry is read back to the whole group.'],
@@ -36,7 +36,7 @@ const COPY: Record<Lang, { title: string; lines: [string, string][]; demo: strin
     ],
     demo: 'Watch a demo meeting',
     start: 'Start your own meeting',
-    spoken: 'Welcome to Saakshi, the Self-Help Group register you run by voice.',
+    spoken: 'Welcome to Bolta Khata, the Self-Help Group register you run by voice.',
   },
 };
 

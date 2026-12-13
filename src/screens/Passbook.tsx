@@ -63,7 +63,7 @@ const SHARE: Record<Lang, {
       `लोन लिए: ${p.loansTaken} बार, ${formatRupees(p.loanAmountTaken)} · वापस किया: ${formatRupees(p.amountRepaid)}`,
       `बाकी लोन: ${formatRupees(p.outstanding)}`,
       ok ? '✓ खाता सुरक्षित: हर एंट्री समूह ने "सही है" बोलकर पक्की की, चुपके से कोई बदलाव नहीं।' : '! खाते में छेड़छाड़ मिली: ये आँकड़े अभी भरोसे लायक नहीं।',
-      'साक्षी से भेजा गया',
+      'बोलता खाता से भेजा गया',
     ].join('\n'),
   },
   mr: {
@@ -76,7 +76,7 @@ const SHARE: Record<Lang, {
       `कर्ज घेतलं: ${p.loansTaken} वेळा, ${formatRupees(p.loanAmountTaken)} · परत केलं: ${formatRupees(p.amountRepaid)}`,
       `बाकी कर्ज: ${formatRupees(p.outstanding)}`,
       ok ? '✓ खाते सुरक्षित: प्रत्येक नोंद गटाने "बरोबर" म्हणून पक्की केली, गुपचूप बदल नाही.' : '! खात्यात छेडछाड आढळली: हे आकडे सध्या विश्वासार्ह नाहीत.',
-      'साक्षीमधून पाठवलं',
+      'बोलता खात्यातून पाठवलं',
     ].join('\n'),
   },
   en: {
@@ -89,7 +89,7 @@ const SHARE: Record<Lang, {
       `Loans taken: ${p.loansTaken}, ${formatRupees(p.loanAmountTaken)} · repaid: ${formatRupees(p.amountRepaid)}`,
       `Loan outstanding: ${formatRupees(p.outstanding)}`,
       ok ? '✓ Ledger intact: the group confirmed every entry by saying "sahi hai"; nothing was quietly changed.' : '! Ledger tampering found: these figures cannot be trusted right now.',
-      'Sent from Saakshi',
+      'Sent from Bolta Khata',
     ].join('\n'),
   },
 };
@@ -100,7 +100,7 @@ const safe = (s: string) => s.replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|
 /** PDF: the phone's own print screen, where "Save as PDF" is the choice. The title becomes the file name. */
 function printPassbook(name: string) {
   const old = document.title;
-  document.title = `saakshi-passbook-${safe(name)}-${fileDate()}`;
+  document.title = `bolta-khata-passbook-${safe(name)}-${fileDate()}`;
   window.addEventListener('afterprint', () => { document.title = old; }, { once: true });
   window.print();
   setTimeout(() => { document.title = old; }, 3000);
@@ -110,13 +110,13 @@ function printPassbook(name: string) {
 function downloadExcel(name: string, group: string, entries: PB['recent'], lang: Lang, cols: string[], carried: string) {
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
   const rows = [[`${name}, ${group}, ${fileDate()}`], cols, ...entries.map((e) => [
-    e.ts.slice(0, 10), typeLabel(e.type, lang), e.amount, e.carriedOver ? carried : 'Saakshi',
+    e.ts.slice(0, 10), typeLabel(e.type, lang), e.amount, e.carriedOver ? carried : 'Bolta Khata',
   ])];
   const csv = '\ufeff' + rows.map((r) => r.map(esc).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = `saakshi-passbook-${safe(name)}-${fileDate()}.csv`;
+  a.download = `bolta-khata-passbook-${safe(name)}-${fileDate()}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -263,12 +263,12 @@ export function Passbook({ app, only, onInvite }: { app: App; only?: string; onI
                       <td className="border-b py-1 pr-2">{dateFmt(e.ts)}</td>
                       <td className="border-b py-1 pr-2">{typeLabel(e.type, lang)}</td>
                       <td className="border-b py-1 pr-2">{formatRupees(e.amount)}</td>
-                      <td className="border-b py-1 pr-2">{e.carriedOver ? t.carriedTag : 'Saakshi'}</td>
+                      <td className="border-b py-1 pr-2">{e.carriedOver ? t.carriedTag : 'Bolta Khata'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="pt-3 text-xs">Saakshi · {new Date().toLocaleString(lang === 'en' ? 'en-IN' : 'hi-IN')}</p>
+              <p className="pt-3 text-xs">Bolta Khata · {new Date().toLocaleString(lang === 'en' ? 'en-IN' : 'hi-IN')}</p>
             </section>
             {pb.hasCarriedOver && <p className="mt-3 text-sm text-neel-soft">{t.carried}</p>}
             <p className="mt-3 rounded-lg bg-patra-deep/70 p-3 text-sm text-neel">{t.disclaimer}</p>

@@ -8,7 +8,7 @@ import {
 import type { DB } from './db.ts';
 
 /**
- * The Saakshi API. Plain node:http so the container has no framework to patch.
+ * The Bolta Khata API. Plain node:http so the container has no framework to patch.
  *
  *   POST /api/auth/signup   {phone, name, pin}
  *   POST /api/auth/login    {phone, pin}
@@ -544,7 +544,7 @@ function serveStatic(res: ServerResponse, distDir: string, urlPath: string) {
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(root, 'index.html'); // single-page app
   if (!existsSync(file)) {
-    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Saakshi API is running. Build the app with `npm run build`.');
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Bolta Khata API is running. Build the app with `npm run build`.');
     return;
   }
   const immutable = urlPath.startsWith('/assets/');

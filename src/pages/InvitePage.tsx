@@ -24,7 +24,7 @@ const T: Record<Lang, {
     states: { accepted: 'यह बुलावा पहले ही इस्तेमाल हो चुका है।', declined: 'इस बुलावे को मना किया जा चुका है। नेता से नया बुलावा माँगिए।', revoked: 'यह बुलावा अब काम नहीं करता: नेता ने नया लिंक भेजा है या रद्द किया है।', expired: 'यह बुलावा 7 दिन बाद ख़त्म हो गया। नेता से नया बुलावा माँगिए।' },
     errors: { leader_cannot_accept: 'आप इस समूह की नेता हैं। यह लिंक सदस्य के अपने फ़ोन पर खोलिए।', member_taken: 'यह सदस्य पहले से दूसरे खाते से जुड़ी हैं। नेता से बात कीजिए।', pin_mismatch: 'दोनों PIN एक जैसे नहीं हैं।' },
     home: 'होम पेज', myGroups: 'मेरे समूह',
-    say: (m, g) => `${m} जी, ${g} ने आपको साक्षी पर बुलाया है। जुड़ने के बाद आप अपनी बचत, लोन और हाज़िरी अपने फ़ोन पर देख सकेंगी। सिर्फ़ देख सकेंगी, बदल नहीं सकेंगी। जुड़ना है तो, हाँ जुड़िए, दबाइए।`,
+    say: (m, g) => `${m} जी, ${g} ने आपको बोलता खाता पर बुलाया है। जुड़ने के बाद आप अपनी बचत, लोन और हाज़िरी अपने फ़ोन पर देख सकेंगी। सिर्फ़ देख सकेंगी, बदल नहीं सकेंगी। जुड़ना है तो, हाँ जुड़िए, दबाइए।`,
   },
   mr: {
     loading: 'निमंत्रण उघडत आहे…', notFound: 'हे निमंत्रण सापडलं नाही. लिंक किंवा कोड तपासा, किंवा अध्यक्षांकडे नवीन निमंत्रण मागा.',
@@ -36,7 +36,7 @@ const T: Record<Lang, {
     states: { accepted: 'हे निमंत्रण आधीच वापरलं गेलं आहे.', declined: 'या निमंत्रणाला नकार दिला गेला आहे. अध्यक्षांकडे नवीन निमंत्रण मागा.', revoked: 'हे निमंत्रण आता चालत नाही: अध्यक्षांनी नवीन लिंक पाठवली किंवा रद्द केलं.', expired: 'हे निमंत्रण 7 दिवसांनी संपलं. अध्यक्षांकडे नवीन निमंत्रण मागा.' },
     errors: { leader_cannot_accept: 'तुम्ही या गटाच्या अध्यक्ष आहात. ही लिंक सदस्याच्या फोनवर उघडा.', member_taken: 'ही सदस्य आधीच दुसऱ्या खात्याने जोडलेली आहे. अध्यक्षांशी बोला.', pin_mismatch: 'दोन्ही PIN सारखे नाहीत.' },
     home: 'मुख्य पान', myGroups: 'माझे गट',
-    say: (m, g) => `${m} ताई, ${g} ने तुम्हाला साक्षी वर बोलावलं आहे. सामील झाल्यावर तुम्ही तुमची बचत, कर्ज आणि हजेरी तुमच्या फोनवर पाहू शकाल. फक्त पाहू शकाल, बदलू शकणार नाही. सामील व्हायचं असेल तर, हो सामील व्हा, दाबा.`,
+    say: (m, g) => `${m} ताई, ${g} ने तुम्हाला बोलता खात्यावर बोलावलं आहे. सामील झाल्यावर तुम्ही तुमची बचत, कर्ज आणि हजेरी तुमच्या फोनवर पाहू शकाल. फक्त पाहू शकाल, बदलू शकणार नाही. सामील व्हायचं असेल तर, हो सामील व्हा, दाबा.`,
   },
   en: {
     loading: 'Opening the invite…', notFound: 'This invite was not found. Check the link or code, or ask the leader for a new one.',
@@ -48,7 +48,7 @@ const T: Record<Lang, {
     states: { accepted: 'This invite has already been used.', declined: 'This invite was declined. Ask the leader for a new one.', revoked: 'This invite no longer works: the leader sent a new link or cancelled it.', expired: 'This invite ended after 7 days. Ask the leader for a new one.' },
     errors: { leader_cannot_accept: 'You are the leader of this group. Open this link on the member\'s own phone.', member_taken: 'This member is already joined from another account. Talk to the leader.', pin_mismatch: 'The two PINs do not match.' },
     home: 'Home', myGroups: 'My groups',
-    say: (m, g) => `${m}, ${g} has invited you to Saakshi. Once you join, you can see your savings, loans and attendance on your own phone. You can only view, not change anything. To join, press: yes, join.`,
+    say: (m, g) => `${m}, ${g} has invited you to Bolta Khata. Once you join, you can see your savings, loans and attendance on your own phone. You can only view, not change anything. To join, press: yes, join.`,
   },
 };
 

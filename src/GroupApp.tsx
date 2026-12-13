@@ -111,7 +111,7 @@ export default function GroupApp({ options, onExit, startTour = false }: { optio
   if (!data) {
     return (
       <div className="cloth grid min-h-screen place-items-center">
-        <p className="font-display text-4xl text-patra">साक्षी</p>
+        <p className="font-display text-4xl text-patra">बोलता खाता</p>
       </div>
     );
   }
