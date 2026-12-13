@@ -8,8 +8,10 @@
 
 ![Voice-first](https://img.shields.io/badge/voice--first-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-9E1B1F?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/tests-275%20passing-1C7A48?style=for-the-badge)
+![Cost](https://img.shields.io/badge/cost%20per%20meeting-%E2%82%B90-1C7A48?style=for-the-badge)
 ![API keys](https://img.shields.io/badge/API%20keys-none-1D2766?style=for-the-badge)
 ![Run](https://img.shields.io/badge/docker%20compose%20up-port%203000-E0A100?style=for-the-badge)
+![Phone first](https://img.shields.io/badge/works%20on-any%20phone%20%C2%B7%20offline-9E1B1F?style=for-the-badge)
 
 ### ▶ Try it live: **[bolta-khata.onrender.com](https://bolta-khata.onrender.com)** · 🎬 [3-minute demo video](https://youtu.be/O0-KN264s1s)
 
@@ -17,12 +19,25 @@
 
 <img src="docs/screens/website.jpg" width="900" alt="The Bolta Khata website in Hindi: the headline, a meeting playing live in the hero with the member's words highlighted, the one-click trial button and key numbers">
 
+<table>
+<tr>
+<td align="center"><h2>10 crore</h2>women in 90.9 lakh SHGs</td>
+<td align="center"><h2>58 lakh</h2>groups save with a bank<br/>but have no bank loan</td>
+<td align="center"><h2>1 → 12</h2>from one woman who can read the register<br/>to every member checking her own entry</td>
+<td align="center"><h2>₹0</h2>per meeting: no paid API,<br/>no keys, works offline</td>
+</tr>
+</table>
+
+| 🎙️ **Speak it** | 🔊 **Hear it back** | ✅ **Group says *"sahi hai"*** | 🔒 **Locked forever** | 🏛 **Into official records** |
+|:---:|:---:|:---:|:---:|:---:|
+| *"Meena, paanch sau bachat"* | *"मीना देवी: बचत ₹500। सही है?"* | Only a clean yes saves; a loan also needs the leader's *"manzoor"* | SHA-256 hash chain, re-checked by the server on every sync | Sent once to a LokOS-style register, totals reconciled ([simulated](#straight-into-government-style-records-lokos-sandbox-simulated)) |
+
 </div>
 
 ---
 
 ## Contents
-[60-second review](#for-reviewers-the-60-second-path) · [Rules checklist](#submission-rules-checklist) · [Pain point](#the-pain-point-being-solved) · [Impact](#impact-in-real-world-india) · [Scorecard](#how-it-meets-each-finale-judging-area-25-each) · [A meeting, spoken](#a-real-meeting-spoken) · [Screens](#screens) · [New for the finale](#new-for-the-finale-five-features-each-behind-its-own-switch) · [Proof it works](#proof-it-works-stress-tested-not-demo-tested) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Dependencies](#what-it-depends-on-and-what-happens-if-it-gets-costly-or-stops) · [Limits](#honest-limitations) · [Run without Docker](#run-without-docker)
+[60-second review](#for-reviewers-the-60-second-path) · [Rules checklist](#submission-rules-checklist) · [Pain point](#the-pain-point-being-solved) · [Impact](#impact-in-real-world-india) · [Scorecard](#how-it-meets-each-finale-judging-area-25-each) · [A meeting, spoken](#a-real-meeting-spoken) · [Screens](#screens) · [New for the finale](#new-for-the-finale-features-each-behind-its-own-switch) · [Proof it works](#proof-it-works-stress-tested-not-demo-tested) · [How it works](#how-it-works) · [Security](#security-and-privacy) · [Dependencies](#what-it-depends-on-and-what-happens-if-it-gets-costly-or-stops) · [Limits](#honest-limitations) · [Run without Docker](#run-without-docker)
 
 ---
 
@@ -63,7 +78,7 @@ docker compose up --build
 | App on a port in `docker-compose.yml`, showing the app (not a default page) | ✅ `3000:3000`, serves the website and the app |
 | Starts and shows its main screen **without any secret keys** | ✅ no keys exist anywhere in the project |
 | `.env.example` if environment variables are used; starts without `.env` | ✅ every variable is optional with a default ([`.env.example`](.env.example)) |
-| Own code written during the hackathon (about 300+ lines) | ✅ **6,826 lines** of app and server code plus **992 lines of tests**, in **62 commits** from 27 to 28 Nov 2026 |
+| Own code written during the hackathon (about 300+ lines) | ✅ **10,538 lines** of app and server code in 72 files, plus **1,990 lines of tests** in 23 files (275 tests), in **111 commits** by two team members from 27 Nov to 13 Dec 2026 (non-blank lines, counted with `git ls-files`) |
 | Demo video ≤ 3 min, pitch deck PDF | ✅ [`docs/Bolta-Khata-Pitch-Deck.pdf`](docs/Bolta-Khata-Pitch-Deck.pdf): 16 pages covering problem and solution, addressable market, third-party dependencies with cost and availability risks, and go-to-market, video script in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), form text in [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
 | Main task done by speaking | ✅ the whole meeting (attendance, money, questions, loans, corrections, cash count, closing) runs by voice |
 
@@ -71,7 +86,7 @@ docker compose up --build
 
 ## The pain point being solved
 
-Over **9 crore** rural women in India save and borrow through about **90 lakh Self-Help Groups (SHGs)**. Every week, 10 to 15 members sit together and hand over money, and **one member writes it into a paper register that often only she can read**.
+About **10 crore** rural women in India save and borrow through **90.9 lakh Self-Help Groups (SHGs)** ([PIB, 2025](https://pib.gov.in/PressReleasePage.aspx?PRID=2154249)). Every week, 10 to 15 members sit together and hand over money, and **one member writes it into a paper register that often only she can read**.
 
 - Members **cannot check** what was written against their own name.
 - Mistakes and misuse surface **months later**, as fights or missing money.
@@ -82,11 +97,19 @@ Over **9 crore** rural women in India save and borrow through about **90 lakh Se
 
 The meeting already happens out loud. **Bolta Khata makes the record happen out loud too.**
 
+<table><tr>
+<td width="50%"><img src="docs/charts/1-shg-savings-vs-credit.png" alt="Bar chart from Sa-Dhan and NABARD 2025 data: 143.3 lakh SHGs save with a bank, 84.9 lakh have a bank loan outstanding (about 58 lakh save but have no loan), and 55.6 lakh got a new bank loan in 2024-25"></td>
+<td width="50%"><img src="docs/charts/2-today-vs-bolta-khata.png" alt="Comparison of a meeting today, written by one person in a paper register, with a Bolta Khata meeting, where every entry is read back to the group and confirmed before it is saved"></td>
+</tr><tr>
+<td align="center"><sub>Savings reach far more groups than bank credit (Sa-Dhan / NABARD 2025)</sub></td>
+<td align="center"><sub>Today's meeting vs a Bolta Khata meeting</sub></td>
+</tr></table>
+
 ## Impact in real-world India
 
 | Who | What changes |
 |---|---|
-| **SHG members** (9 crore+) | Each woman hears her own entry read back before it is saved, and can ask *"mera kitna jama hai?"* at any meeting. Trust no longer depends on one person's handwriting. |
+| **SHG members** (10 crore) | Each woman hears her own entry read back before it is saved, and can ask *"mera kitna jama hai?"* at any meeting. Trust no longer depends on one person's handwriting. |
 | **Group leaders and bookkeepers** | No writing the register twice, no carrying it alone; the meeting summary, bank report and every member's receipt are produced automatically. |
 | **NGO workers and CRPs** | Follow every group they support with a 6-letter code, live, on one dashboard: cash, savings, loans out, last meeting, and whether the ledger is intact. |
 | **Banks and federations** | Records that cannot be quietly changed, with the cash count checked at every meeting: cleaner books before a loan. |
@@ -212,6 +235,10 @@ This exact meeting is the built-in demo, and it runs through the real engine in 
  ├─     12  API tests over real HTTP: sign-up, PIN lockout, guest trial and claim, groups,
  │          sync, tampered or nonsensical entries refused, stale copies refused,
  │          read-only followers, JSON-only writes, safe headers
+ ├─      8  LokOS-style sandbox tests: register, idempotent batches, reversals, reconciliation, access
+ ├─      5  recovery tests: a wiped server is restored from the phone, chain re-verified
+ ├─      5  member-invite tests over real HTTP (accept, decline, expiry, guessing cut off)
+ ├─     98  off-script sentences a real meeting throws at it ("not approved", "ruko")
  └─     …   phone ↔ server merge, voice ranking, every on-screen example in every language
 ```
 
@@ -263,7 +290,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 
 ---
 
-## New for the finale: five features, each behind its own switch
+## New for the finale: features, each behind its own switch
 
 **Passbook and invites are on from the start; voice receipts, face check and voice ID start off.** Each has its own switch in **☰ → ✨ नई सुविधाएँ (New features)**; with all of them off the app behaves exactly as before. Being on does not mean recording: the face check waits until the leader agrees and adds her face, voice ID waits until each member agrees and records her voice, and voice receipts wait until the group says yes once on the meeting screen. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
 
@@ -274,12 +301,28 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 | **Meri Passbook** | One page per member, built only from the ledger, read aloud on request. Not a credit score | Unit tests and Chrome |
 | **Face check before a loan** | After "manzoor", the leader's face must match and blink, on the phone; PIN after 2 misses; entry labelled face or PIN | Gate, PIN and blink logic tested; **not yet tested with a real face** (the test camera has none) |
 | **Voice differentiation** | A nameless entry ("do sau bachat") can be matched to an enrolled member's voice, then is always read back and needs "sahi hai"; otherwise it asks "aapka naam?" | Measured in Chrome on 5 voices: right for a clearly different voice, asks for similar voices, **can mistake an unenrolled voice**, which is why it never saves on its own |
-
 | **Invite members** | The leader sends each member her own link on WhatsApp (or a QR to scan, or an 8-letter code). She opens it, hears what she will see, says yes, and lands on **her own passbook** on her own phone, read-only. The leader sees "joined" live, and can cancel a link or remove access; a member can leave any time | 5 server tests over real HTTP plus 3 for the WhatsApp link and message (accept, decline, a new link replacing the old, expiry, the leader cannot accept her own invite, guessing cut off after 60 tries) and a two-browser Chrome run. From the offline demo, one tap makes an online group and opens this list; each member's passbook has a "send her own link" button |
 | **Share the passbook** | Each passbook has 💬 WhatsApp, 📤 share and 📋 copy: a short text with savings, loans, repayments, attendance and whether the ledger is intact, in Hindi, Marathi or English. A member can send her own to family or a bank officer | Checked in Chrome on a 390 px phone |
 | **Govt records sandbox (simulated)** | Off by default. One click links the group to a pretend LokOS-style register with a fictional SHG code; after that every entry confirmed with "sahi hai" is sent there once, in idempotent batches, and a live dashboard (/#/lokos-sandbox) checks its totals against the ledger. Clearly labelled: not LokOS, not a government system | 8 server tests (register, idempotent batches, reversals, reconciliation, access) and a Chrome run with a live meeting |
 
 Details, measured results and how to test each one on a phone: [`docs/FINALE_FEATURES.md`](docs/FINALE_FEATURES.md).
+
+### Straight into government-style records (LokOS sandbox, simulated)
+
+Today a bookkeeper types the paper register into LokOS days later, which is a second chance for mistakes. Here the entries the group already confirmed out loud go across on their own, with nobody typing them again.
+
+<table><tr>
+<td width="30%" valign="top"><img src="docs/screens/lokos-panel.jpg" alt="On the phone: the Govt records panel says Linked: SBX code, Totals match the ledger, 19 transactions sent, 0 new entries waiting, with Sync now and Open sandbox dashboard buttons"></td>
+<td width="70%" valign="top"><img src="docs/screens/lokos-dashboard.jpg" alt="The sandbox dashboard: a yellow SIMULATION banner, the SHG profile with a fictional SBX code, and a check against the Bolta Khata ledger where cash ₹21,000, savings ₹31,000 and loans ₹10,000 match on both sides"></td>
+</tr></table>
+
+- **One click to link:** ☰ → ✨ New features → *Govt records sandbox* → 🏛 in the top bar → *Connect in one click*. The group gets a fictional SHG code and each member a member code.
+- **Only confirmed entries go**, and only after Bolta Khata re-checks the hash chain. A broken chain sends nothing.
+- **Each entry is stored once, ever:** the connector remembers how far it sent, every batch has an idempotency key, and the register keeps one row per entry. A double tap or a retry never makes a duplicate.
+- **Corrections stay honest:** a reversal is its own voucher that cancels the original, never an edit.
+- **Reconciled live:** the dashboard sums cash, savings and loans on both sides and shows ✓ Matches.
+- **Private by design:** voice clips, faces and phone numbers are never sent.
+- **Honest label:** this is a simulation built by us. It is **not LokOS** and is not connected to any government system; every code is fictional. Connecting for real needs State Livelihood Mission access, and only the connector's records interface would change. Code: [`server/lokos.ts`](server/lokos.ts), tested in [`server/__tests__/lokos.test.ts`](server/__tests__/lokos.test.ts) (8 tests).
 
 
 ## Security and privacy
@@ -324,12 +367,14 @@ Production without Docker: `npm run build && npm start` serves everything on por
 
 Every instruction, feature idea and bug report for this build was spoken to an AI coding assistant through Wispr Flow, in Hinglish. Sakhi Didi, the clearer voice, the redesigned sign-up form and the stress tests that found nine bugs all started as spoken requests. Speaking everything out loud meant describing the product the way an SHG member experiences it, and switching between Hindi and English mid-sentence, exactly what Bolta Khata has to handle. The full note is in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 
-## Roadmap for the finale
+## Roadmap after the finale
 
+- A 30-group pilot in two districts alongside the paper register (targets in [Impact](#impact-in-real-world-india))
+- Real LokOS access through a State Livelihood Mission, replacing the sandbox's records interface
 - On-device speech recognition for full offline use, and Bhashini for more Indian languages
 - Missed-call / IVR mode so members with feature phones hear their own balance
 - Real-phone tuning of the face check and voice differentiation built for this round (see above)
-- Encrypted backup and LokOS-format export
+- Encrypted backup
 
 ## License
 

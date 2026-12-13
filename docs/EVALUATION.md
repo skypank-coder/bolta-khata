@@ -1,4 +1,4 @@
-# Saakshi against the judging criteria
+# Bolta Khata against the judging criteria
 
 Two rounds, two rubrics. **Round 1 (live product) comes first; Round 2 (pitch) second.** Each criterion below says where it stands, the proof a judge can check, and what is still open.
 
@@ -34,7 +34,7 @@ Status key: ✅ strong · 🟡 covered, with a known gap · ❌ missing
 ### Live reliability (20%) ✅
 Mentors will use it themselves, off-script. What holds up, checked against the real engine:
 
-| A mentor says | Saakshi does |
+| A mentor says | Bolta Khata does |
 |---|---|
 | "not approved" / "manzoor nahi hai" after a loan | Not saved; asks again |
 | "haan ruko ek minute" during a read-back | Waits; nothing saved |
@@ -89,7 +89,7 @@ Built this round:
 - **Gap:** no field evidence. Two or three short quotes from SHG members, a bookkeeper or an NGO worker on slide 1 or 2 would lift this criterion more than anything else left.
 
 ### Competitive edge and adoption potential ✅
-- Slide 9 compares paper, LokOS and bank apps, a general voice AI app and Saakshi on who records, who checks and what decides the amount.
+- Slide 9 compares paper, LokOS and bank apps, a general voice AI app and Bolta Khata on who records, who checks and what decides the amount.
 - Moat: the "sahi hai" habit in the meeting, a locked history that grows into the record banks read, distribution through resource persons, the Indian-speech test corpus, ₹0 per meeting. It says honestly that code alone is not the moat.
 - Adoption: one-click trial, Sakhi onboarding, one phone per group, pilot with clear targets (slides 17–18).
 

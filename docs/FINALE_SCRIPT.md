@@ -20,7 +20,7 @@ Two parts: **Part 1, the live demo** (Round 1: build depth, live reliability, vo
 ## Part 1: the live demo (5 minutes) · Round 1, priority 1
 
 ### 0:00–0:30 · Who it is for (user fit)
-*"Nine crore women in India save in Self-Help Groups. Every week, 10 to 15 of them sit together and hand over money, and one woman writes it in a register that often only she can read. Everyone else has to trust her. The meeting already happens out loud. Saakshi, which means witness, makes the record happen out loud too: the whole group is the witness."*
+*"Ten crore women in India save in Self-Help Groups. Every week, 10 to 15 of them sit together and hand over money, and one woman writes it in a register that often only she can read. Everyone else has to trust her. The meeting already happens out loud. Bolta Khata, which means witness, makes the record happen out loud too: the whole group is the witness."*
 
 ### 0:30–0:45 · One click in
 Press **▶ एक क्लिक में आज़माइए**, then **छोड़िए** when Sakhi starts.
@@ -57,7 +57,7 @@ Let them. If they want something to try, offer from the list below. While they d
 
 ### 4:30–5:00 · Close
 Open the group code (☰ menu) in the second browser. *"An NGO worker or bank officer follows the group live with this code."* Then:
-*"Saakshi. Speak, listen, sahi hai."*
+*"Bolta Khata. Speak, listen, sahi hai."*
 
 **If short on time:** cut the live view (4:30) and the tamper button. **Never cut** the read-back, "ruko" and "sahi hai": that is the product.
 
@@ -87,16 +87,16 @@ Open the group code (☰ menu) in the second browser. *"An NGO worker or bank of
 ---
 
 ## Part 2: the pitch (5 minutes) · Round 2, priority 2
-About a quarter of the time on each judged area. Slide numbers match `docs/Saakshi-Pitch-Deck.pdf`.
+About a quarter of the time on each judged area. Slide numbers match `docs/Bolta-Khata-Pitch-Deck.pdf`.
 
 ### Problem and market (0:00–1:15) · slides 1, 2, 11
 *"In every Self-Help Group meeting, one woman writes the register and everyone else has to trust her. Members cannot check their own entries, mistakes surface months later, cash rarely matches the book, and messy books cost the group bank credit. LokOS, the government app, is typed by the same bookkeeper, so the same one woman stays in control."*
 *"Five people feel this at every meeting: the member, the bookkeeper, the leader, the NGO resource person, and the bank."*
-*"About 90 lakh groups and 9 crore women. Groups never pay; Missions, NGOs and banks pay ₹600 per group per year for the dashboard, live view and reports. That is a ₹540 crore a year market, ₹210 to 270 crore in the Hindi and Marathi states where it works today, and our 3-year target of 50,000 groups is about ₹3 crore a year."*
+*"About 91 lakh groups and 10 crore women. Groups never pay; Missions, NGOs and banks pay ₹600 per group per year for the dashboard, live view and reports. That is a ₹540 crore a year market, ₹210 to 270 crore in the Hindi and Marathi states where it works today, and our 3-year target of 50,000 groups is about ₹3 crore a year."*
 
 ### Competitive edge and moat (1:15–2:30) · slides 4, 9
 *"Why voice? Most members cannot read a screen, but every woman can speak and listen. Reading each entry aloud makes the whole group the checker. A typing app cannot do that."*
-*"Against paper and LokOS, the bookkeeper records and nobody checks until weeks later. Against a general voice AI app, a model can guess an amount and you pay per minute. In Saakshi each member speaks her own entry, the whole group hears it before it is saved, and fixed rules decide, at zero cost per meeting."*
+*"Against paper and LokOS, the bookkeeper records and nobody checks until weeks later. Against a general voice AI app, a model can guess an amount and you pay per minute. In Bolta Khata each member speaks her own entry, the whole group hears it before it is saved, and fixed rules decide, at zero cost per meeting."*
 *"What gets harder to copy every week: 'sahi hai' becomes how the group meets; the locked history grows into the record a bank reads before lending; resource persons follow all their groups on one dashboard; and our Indian-speech know-how lives in tests. Honestly, a funded team could rebuild the code in months. The moat is groups using it every week, which is why the pilot comes first."*
 
 ### Technical depth (2:30–3:45) · slides 5, 7, 8
@@ -109,7 +109,7 @@ About a quarter of the time on each judged area. Slide numbers match `docs/Saaks
 *"And the biggest one: no real group has used it yet. So the ask is a 30-group pilot next to the paper register, with clear targets: 80% of members know their balance, under 2% mismatch, under 30 minutes a meeting, 70% still using it after three months."*
 
 ### Close (4:45–5:00) · slide 19
-*"We are asking for an NGO or State Livelihood Mission partner for that pilot, and introductions to banks that lend to Self-Help Groups. Saakshi: speak, listen, sahi hai."*
+*"We are asking for an NGO or State Livelihood Mission partner for that pilot, and introductions to banks that lend to Self-Help Groups. Bolta Khata: speak, listen, sahi hai."*
 
 ---
 
@@ -125,10 +125,9 @@ About a quarter of the time on each judged area. Slide numbers match `docs/Saaks
 
 **Noisy room, many voices?** *"One entry per turn, read back by name; a wrong one is caught at 'sahi hai'. Every step has a button. Real-room accuracy is something the pilot will measure."*
 
-**Why would the bookkeeper agree?** *"Today she is blamed for every mismatch and writes everything twice. With Saakshi she runs the meeting, the group shares the checking, and the report and receipts are made for her."*
+**Why would the bookkeeper agree?** *"Today she is blamed for every mismatch and writes everything twice. With Bolta Khata she runs the meeting, the group shares the checking, and the report and receipts are made for her."*
 
 **Privacy?** *"The server keeps only the ledger. Voice clips, face data and voice profiles stay on the phone, need consent and can be deleted. PINs are stored only as hashes."*
 
 **What happens if your server goes down?** *"The meeting carries on; the ledger is on the phone and syncs later. If the server comes back empty, the phone restores the group with the same chain."*
 
-**Why the name change?** *"Many teams used 'bolta khata'-style names. Saakshi means witness: in an SHG meeting the whole group is the witness. The live address still says bolta-khata so existing links keep working."*
