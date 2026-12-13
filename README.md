@@ -1,9 +1,9 @@
 <div align="center">
 
-# साक्षी · Saakshi
+# बोलता खाता · Bolta Khata
 
 ### The Self-Help Group meeting, run by voice.
-*साक्षी (saakshi) means **witness**. In an SHG meeting the whole group is the witness: what everyone heard is what the ledger holds.*
+*बोलता खाता means **the ledger that speaks**. In an SHG meeting the whole group is the witness: what everyone heard is what the ledger holds.*
 **Every member speaks her own entry. The phone reads it back to the whole group. Nothing is written until the group says *"sahi hai"*, and after that nobody can quietly change it.**
 
 ![Voice-first](https://img.shields.io/badge/voice--first-Hindi%20%C2%B7%20Marathi%20%C2%B7%20English-9E1B1F?style=for-the-badge)
@@ -15,7 +15,7 @@
 
 *India Runs on Voice* (Scaler × Wispr Flow) · Theme: **Livelihoods and small business**
 
-<img src="docs/screens/website.jpg" width="900" alt="The Saakshi website in Hindi: the headline, a meeting playing live in the hero with the member's words highlighted, the one-click trial button and key numbers">
+<img src="docs/screens/website.jpg" width="900" alt="The Bolta Khata website in Hindi: the headline, a meeting playing live in the hero with the member's words highlighted, the one-click trial button and key numbers">
 
 </div>
 
@@ -58,7 +58,7 @@ docker compose up --build
 | Starts and shows its main screen **without any secret keys** | ✅ no keys exist anywhere in the project |
 | `.env.example` if environment variables are used; starts without `.env` | ✅ every variable is optional with a default ([`.env.example`](.env.example)) |
 | Own code written during the hackathon (about 300+ lines) | ✅ **6,826 lines** of app and server code plus **992 lines of tests**, in **62 commits** from 27 to 28 Nov 2026 |
-| Demo video ≤ 3 min, pitch deck PDF | ✅ [`docs/Saakshi-Pitch-Deck.pdf`](docs/Saakshi-Pitch-Deck.pdf): 16 pages covering problem and solution, addressable market, third-party dependencies with cost and availability risks, and go-to-market, video script in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), form text in [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
+| Demo video ≤ 3 min, pitch deck PDF | ✅ [`docs/Bolta-Khata-Pitch-Deck.pdf`](docs/Bolta-Khata-Pitch-Deck.pdf): 16 pages covering problem and solution, addressable market, third-party dependencies with cost and availability risks, and go-to-market, video script in [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), form text in [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
 | Main task done by speaking | ✅ the whole meeting (attendance, money, questions, loans, corrections, cash count, closing) runs by voice |
 
 ---
@@ -74,7 +74,7 @@ Over **9 crore** rural women in India save and borrow through about **90 lakh Se
 - Banks want clean books before lending, so a messy register **costs the whole group credit**.
 - Today's apps (such as the government's LokOS) are typed by the bookkeeper, so **the same one woman stays in control**.
 
-The meeting already happens out loud. **Saakshi makes the record happen out loud too.**
+The meeting already happens out loud. **Bolta Khata makes the record happen out loud too.**
 
 ## Impact in real-world India
 
@@ -107,7 +107,7 @@ The meeting already happens out loud. **Saakshi makes the record happen out loud
 
 ### Working product (25%)
 - **A full product, not a mock-up:** website, mobile + PIN accounts, a groups dashboard, roles with join codes, offline-first cloud sync, guest trials. All in one container.
-- **244 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
+- **261 automated tests**, including whole spoken meetings in three languages, 600 random noisy meetings, and API tests over real HTTP. [Proof below](#proof-it-works-stress-tested-not-demo-tested).
 - **Works without network:** the ledger lives on the phone (IndexedDB) and syncs when signal returns; installable as an app (PWA).
 - **Every spoken question also has a big button**, for noisy rooms and for judges without a mic.
 
@@ -185,7 +185,7 @@ This exact meeting is the built-in demo, and it runs through the real engine in 
 ## Proof it works: stress-tested, not demo-tested
 
 ```
- 244 tests · all passing · npm test
+ 261 tests · all passing · npm test
  ├─ 91,000  spoken Hindi amounts (10 → 99,999) parsed back exactly
  ├─  2,000  random amounts × 3 formats (₹, rs, Indian digit grouping)
  ├─    600  seeded random meetings × 45 noisy utterances each
@@ -251,7 +251,7 @@ The heart is `step(state, heard, ledger) → (state, reply, entries)`: a pure fu
 
 ## New for the finale: five features, each behind its own switch
 
-They are **on from the start**, and each has its own switch in **☰ → ✨ नई सुविधाएँ (New features)**; with all of them off the app behaves exactly as before. Being on does not mean recording: the face check waits until the leader agrees and adds her face, voice ID waits until each member agrees and records her voice, and voice receipts wait until the group says yes once on the meeting screen. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
+**Passbook and invites are on from the start; voice receipts, face check and voice ID start off.** Each has its own switch in **☰ → ✨ नई सुविधाएँ (New features)**; with all of them off the app behaves exactly as before. Being on does not mean recording: the face check waits until the leader agrees and adds her face, voice ID waits until each member agrees and records her voice, and voice receipts wait until the group says yes once on the meeting screen. Voice and face data stay in a separate database on the phone, are never sent anywhere, need consent, and can be deleted from settings. The ledger's hash format and the server sync are unchanged.
 
 | Feature | What it does | Tested so far |
 |---|---|---|
@@ -266,7 +266,6 @@ They are **on from the start**, and each has its own switch in **☰ → ✨ न
 
 Details, measured results and how to test each one on a phone: [`docs/FINALE_FEATURES.md`](docs/FINALE_FEATURES.md).
 
-> **About the name.** The project was first called *Bolta Khata*. Many teams used similar "bolta / khata" names, so it is now **Saakshi**. The 3-minute demo video and a few older screenshots still show the first name; the live address (`bolta-khata.onrender.com`) and the GitHub repository keep it so existing links keep working.
 
 ## Security and privacy
 
@@ -275,7 +274,7 @@ Details, measured results and how to test each one on a phone: [`docs/FINALE_FEA
 - **Write routes accept only JSON**; every synced entry is checked field by field (known type, amount between ₹0 and ₹1 crore, real hashes) **and** against the hash chain.
 - **Followers are read-only** on the server and on their phone.
 - The **offline demo never leaves the phone**; groups in an account are saved to the server you run. Guest trials are deleted after 3 days unless claimed.
-- **New features (on by default, nothing recorded without a yes):** voice clips, the leader's face descriptor (128 numbers, not a photo) and members' voice profiles are kept only on the phone, in a separate database, after consent, and can be deleted from settings. The leader's backup PIN is kept only as a salted PBKDF2 hash.
+- **New features (voice and face ones off by default, nothing recorded without a yes):** voice clips, the leader's face descriptor (128 numbers, not a photo) and members' voice profiles are kept only on the phone, in a separate database, after consent, and can be deleted from settings. The leader's backup PIN is kept only as a salted PBKDF2 hash.
 
 ## What it depends on, and what happens if it gets costly or stops
 
@@ -301,14 +300,14 @@ Details, measured results and how to test each one on a phone: [`docs/FINALE_FEA
 npm install
 npm run dev:api   # API + SQLite on :8787 (Node 22.18+ runs the TypeScript directly)
 npm run dev       # website on http://localhost:3000, /api proxied to :8787
-npm test          # 244 tests
+npm test          # 261 tests
 ```
 
 Production without Docker: `npm run build && npm start` serves everything on port 3000. All settings in [`.env.example`](.env.example) are optional.
 
 ## Built by voice with Wispr Flow
 
-Every instruction, feature idea and bug report for this build was spoken to an AI coding assistant through Wispr Flow, in Hinglish. Sakhi Didi, the clearer voice, the redesigned sign-up form and the stress tests that found nine bugs all started as spoken requests. Speaking everything out loud meant describing the product the way an SHG member experiences it, and switching between Hindi and English mid-sentence, exactly what Saakshi has to handle. The full note is in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
+Every instruction, feature idea and bug report for this build was spoken to an AI coding assistant through Wispr Flow, in Hinglish. Sakhi Didi, the clearer voice, the redesigned sign-up form and the stress tests that found nine bugs all started as spoken requests. Speaking everything out loud meant describing the product the way an SHG member experiences it, and switching between Hindi and English mid-sentence, exactly what Bolta Khata has to handle. The full note is in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 
 ## Roadmap for the finale
 

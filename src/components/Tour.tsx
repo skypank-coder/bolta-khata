@@ -94,7 +94,7 @@ export function Tour({ steps, lang, onDone }: { steps: TourStep[]; lang: Lang; o
         <div className="shrink-0 animate-pop">
           <Sakhi talking={talking} waving={i === 0} size={110} />
         </div>
-        <div key={i} className="animate-pop relative mb-6 flex-1 rounded-2xl bg-patra p-4 text-neel shadow-[0_12px_40px_rgba(0,0,0,.45)]" aria-live="polite">
+        <div key={i} className="animate-pop relative mb-6 min-w-0 flex-1 rounded-2xl bg-patra p-4 text-neel shadow-[0_12px_40px_rgba(0,0,0,.45)]" aria-live="polite">
           <span aria-hidden className="absolute -left-2 bottom-6 h-4 w-4 rotate-45 bg-patra" />
           <p className="font-display text-xl leading-snug">{step.say[lang]}</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
